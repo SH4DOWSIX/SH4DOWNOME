@@ -60,7 +60,13 @@ Run with `timing-check` on real devices at the end of phases 2 and 3, before eac
 | Interruptions | Plug and unplug headphones, change output device, sleep and wake, phone call | Recovers or stops cleanly. Never plays unevenly |
 | Before and after | Same recording of the Qt app | Reported side by side |
 
-First check the tool on a file with known, deliberate errors, so a pass can be trusted.
+First check the tool on a file with known, deliberate errors, so a pass can be trusted: `cargo timing-check prove`. The same errors are part of `cargo xtask check`.
+
+`cargo timing-check` lists the commands. Keep everything else silent while it records, because it records all sound.
+
+- **The card's clock offset** needs no correction in a digital recording. Clicks are counted in the card's own samples, so any drift that shows is the app's own.
+- **A dropout** shows as every later click being late by the same amount.
+- **Not measured:** clicks less than 3 ms apart, and full volume with overlapping clicks, where the limiter changes their shape. "Rendered audio" covers those.
 
 Each run saves a short report in `docs/timing-reports/`: device, app version, settings, worst gap, average gap, drift and dropouts. A result that was not measured is written as "not tested".
 

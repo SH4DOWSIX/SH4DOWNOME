@@ -15,3 +15,7 @@ unsafe_code = "deny"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 undocumented_unsafe_blocks = "warn"
+
+# Compares sound sample by sample, which takes far too long in tests without this.
+[profile.dev.package.timing-check]
+opt-level = 2

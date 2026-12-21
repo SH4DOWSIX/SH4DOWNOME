@@ -8,10 +8,8 @@ use std::thread;
 use std::time::Duration;
 
 use sh4downome_audio::{Command, Player, PlayerEvent, SoundSet, Volume};
-use sh4downome_core::{
-    Accents, BarPlan, BeatUnit, Polyrhythm, PolyrhythmSpan, Practice, Rhythm, Tempo, TimeSignature,
-    built_in_subdivisions,
-};
+use sh4downome_core::{Accents, BarPlan, Practice, TimeSignature};
+use timing_check::parse::{self, RHYTHM_HELP};
 
 const HELP: &str = "\
 Plays a bar of 4/4 over and over, with the first beat accented.
@@ -21,17 +19,7 @@ Plays a bar of 4/4 over and over, with the first beat accented.
   cargo listen \"wooden 2\" 140 eighths    with a tempo and rhythm
 
 Tempo:   1 to 300. Without one, 120.
-Rhythm:  quarters, eighths, triplets, sixteenths, or a polyrhythm such as 3:2.
-         Without one, quarters.
-Sounds:  ";
-
-/// What to type for some of the built-in subdivisions, and their names.
-const RHYTHMS: [(&str, &str); 4] = [
-    ("quarters", "Quarter Note"),
-    ("eighths", "Eighth Notes"),
-    ("triplets", "Eighth Triplets"),
-    ("sixteenths", "Sixteenth Notes"),
-];
+";
 
 const REFRESH_EVERY: Duration = Duration::from_millis(20);
 
@@ -43,7 +31,8 @@ fn main() -> ExitCode {
         [sound, tempo] => listen(sound, tempo, "quarters"),
         [sound, tempo, rhythm] => listen(sound, tempo, rhythm),
         _ => {
-            println!("{HELP}{}", SoundSet::ALL.map(SoundSet::name).join(", "));
+            println!("{HELP}{RHYTHM_HELP}");
+            println!("Sounds:  {}", SoundSet::ALL.map(SoundSet::name).join(", "));
             return ExitCode::SUCCESS;
         }
     };
@@ -56,17 +45,16 @@ fn main() -> ExitCode {
 
 fn listen(sound: &str, tempo: &str, rhythm: &str) -> Result<(), Box<dyn Error>> {
     let sets = sound_sets(sound)?;
-    let bpm = tempo
-        .parse()
-        .map_err(|_| format!("\"{tempo}\" is not a tempo"))?;
+    let tempo = parse::tempo(tempo)?;
+    let signature = TimeSignature::new(4, 4)?;
     let bar = BarPlan::new(
-        TimeSignature::new(4, 4)?,
-        &find_rhythm(rhythm)?,
+        signature,
+        &parse::rhythm(rhythm, signature.beat_unit())?,
         Accents::NONE.with(0, true),
     )?;
-    let mut player = Player::open(sets[0], Volume::FULL, bar, Tempo::new(bpm)?)?;
+    let mut player = Player::open(sets[0], Volume::FULL, bar, tempo)?;
     let enter = enter_presses();
-    println!("{bpm} BPM, {rhythm}");
+    println!("{} BPM, {rhythm}", tempo.bpm());
     for (index, &set) in sets.iter().enumerate() {
         player.send(Command::ChangeSound(set));
         player.send(Command::Start(Practice::default()));
@@ -100,30 +88,9 @@ fn enter_presses() -> Receiver<()> {
     presses
 }
 
-fn sound_sets(name: &str) -> Result<Vec<SoundSet>, String> {
+fn sound_sets(name: &str) -> Result<Vec<SoundSet>, Box<dyn Error>> {
     if name.eq_ignore_ascii_case("all") {
         return Ok(SoundSet::ALL.to_vec());
     }
-    let plain = |name: &str| name.replace([' ', '_', '-'], "").to_lowercase();
-    SoundSet::ALL
-        .into_iter()
-        .find(|set| plain(set.name()) == plain(name))
-        .map(|set| vec![set])
-        .ok_or_else(|| format!("There is no sound set called \"{name}\""))
-}
-
-fn find_rhythm(name: &str) -> Result<Rhythm, Box<dyn Error>> {
-    if let Some((main, secondary)) = name.split_once(':') {
-        let ratio = Polyrhythm::new(main.parse()?, secondary.parse()?, PolyrhythmSpan::Bar)?;
-        return Ok(Rhythm::Polyrhythm(ratio));
-    }
-    let (_, full_name) = RHYTHMS
-        .into_iter()
-        .find(|(short, _)| short.eq_ignore_ascii_case(name))
-        .ok_or_else(|| format!("There is no rhythm called \"{name}\""))?;
-    built_in_subdivisions(BeatUnit::Quarter)?
-        .into_iter()
-        .find(|built_in| built_in.name == full_name)
-        .map(|built_in| Rhythm::Subdivision(built_in.pattern))
-        .ok_or_else(|| format!("\"{full_name}\" is missing").into())
+    Ok(vec![parse::sound_set(name)?])
 }

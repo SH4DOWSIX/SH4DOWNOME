@@ -7,3 +7,8 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+cpal = { version = "0.18.2", features = ["realtime"] }
+sh4downome-audio = { path = "../audio" }
+sh4downome-core = { path = "../core" }

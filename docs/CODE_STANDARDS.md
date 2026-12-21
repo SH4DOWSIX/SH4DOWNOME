@@ -37,10 +37,18 @@ engine/                     Rust workspace
       output.rs             The system's default sound device
       supervisor.rs         Moves to another device when one is lost or changed
       player.rs             All of it together, playing through the speakers
-    audio/examples/         `cargo listen`, to judge the sounds by ear
     audio/tests/            Rendered audio, changes while playing, changing device, audio thread safety and speed
     bridge/                 Flutter interface to the engine
-    timing-check/           Plays, records and measures
+    timing-check/src/
+      parse.rs              Rhythms and settings as typed on the command line
+      recorder.rs           Records what Windows sends to the speakers
+      finder.rs             Finds the clicks in recorded sound
+      expected.rs           Where the clicks should be, worked out separately from the engine
+      measure.rs            Compares the two, and holds the limits
+      known_errors.rs       Recordings with deliberate errors, to prove the measuring
+      report.rs             Writes and saves the reports
+      computer.rs           The version measured, and keeping the computer busy
+    timing-check/examples/  `cargo listen`, to judge the sounds by ear
     xtask/                  The command that runs every check
 app/                        Flutter
   lib/

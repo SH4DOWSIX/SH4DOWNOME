@@ -3,6 +3,7 @@
 pub struct Recording {
     /// From -1 to 1.
     pub samples: Vec<f32>,
+    /// Samples per second.
     pub hz: u32,
 }
 

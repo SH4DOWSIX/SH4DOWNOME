@@ -43,6 +43,17 @@ impl Beats {
         }
     }
 
+    /// The number of beats, for working out times. Not exact, but closer than any clock can measure.
+    ///
+    /// ```
+    /// use sh4downome_core::Beats;
+    ///
+    /// assert_eq!(Beats::ONE.divided_by(4).unwrap().to_f64(), 0.25);
+    /// ```
+    pub const fn to_f64(self) -> f64 {
+        self.ticks as f64 / Self::TICKS_PER_BEAT as f64
+    }
+
     pub(crate) const fn from_ticks(ticks: u64) -> Self {
         Self { ticks }
     }

@@ -25,6 +25,7 @@ pub use output::OutputError;
 pub use player::Player;
 pub use renderer::Renderer;
 pub use sounds::{ClickSounds, SoundError, SoundSet};
+pub use wav::{Recording, decode as decode_wav};
 
 use sh4downome_core::SampleRate;
 

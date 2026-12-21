@@ -627,6 +627,11 @@ dependencies = [
 [[package]]
 name = "timing-check"
 version = "0.1.0"
+dependencies = [
+ "cpal",
+ "sh4downome-audio",
+ "sh4downome-core",
+]
 
 [[package]]
 name = "toml_datetime"
