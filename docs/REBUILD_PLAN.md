@@ -26,7 +26,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
-| 3. Prove the risky parts | Not started |
+| 3. Prove the risky parts | Not started. Windows parts are next, Android parts come after phase 5 |
 | 4. Main screens | Not started |
 | 5. Remaining features | Not started |
 | 6. Release | Not started |
@@ -105,7 +105,12 @@ Everything in `core`. Each step is written with its tests before the next one st
 
 ## Phase 3: prove the risky parts
 
-Install Flutter and the Rust Android targets, then build a bare app with Start, Stop and tempo.
+The owner chose Windows first, to have a usable app sooner. The order is:
+
+1. Install Flutter in `D:\flutter`, and build a bare Windows app with Start, Stop and tempo.
+2. Prove the Beat Window.
+3. Phases 4 and 5 on Windows.
+4. Install the Rust Android targets, and prove the two Android parts below. Then finish phases 4 and 5 on Android.
 
 - **Beat Window:** open a second window on Windows, capture it in OBS, keep it on top. Fallback: a small separate program that receives beats from the main app.
 - **Android background play:** keep playing with the screen off, using a media playback foreground service with a notification. Handle calls, audio focus and unplugged headphones.
@@ -193,6 +198,6 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 | Question | Needed by |
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
-| Which Android phone to test on | Phase 3 |
+| Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
 | What happens when the count-in, speed trainer or timer is changed during playback. For now the engine uses the settings from when playback started. The Qt app stops playback when speed trainer values change or it is switched off | Phase 5 |
 | Whether the unused pendulum view should become a Beat Window style. It is left out unless wanted | Phase 4 |
