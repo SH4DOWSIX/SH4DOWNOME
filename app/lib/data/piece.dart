@@ -47,19 +47,27 @@ class Piece {
   );
 
   /// Gives the chosen section the tempo [range] starts from, and puts copies of it at the other
-  /// tempos below it, in the order they are played. The chosen section stays chosen.
-  Piece addRange(SectionRange range) => _with(
-    [...sections]
-      ..[selected] = section.copyWith(bpm: range.from)
-      ..insertAll(selected + 1, [
-        for (final (place, bpm) in range.newTempos.indexed)
-          section.copyWith(
-            label: 'Section ${sections.length + 1 + place}',
-            bpm: bpm,
-          ),
-      ]),
-    selected,
-  );
+  /// tempos next to it: above it when the range rises, below it when it falls. Either way, the
+  /// tempos go up towards the top. The chosen section stays chosen.
+  Piece addRange(SectionRange range) {
+    final added = [
+      for (final (place, bpm) in range.newTempos.indexed)
+        section.copyWith(
+          label: 'Section ${sections.length + 1 + place}',
+          bpm: bpm,
+        ),
+    ];
+    final chosen = section.copyWith(bpm: range.from);
+    final above = range.isFalling ? <Section>[] : added.reversed.toList();
+    final below = range.isFalling ? added : <Section>[];
+    return _with([
+      ...sections.take(selected),
+      ...above,
+      chosen,
+      ...below,
+      ...sections.skip(selected + 1),
+    ], selected + above.length);
+  }
 
   /// Removes the chosen section, and chooses the one that takes its place. The last one stays.
   Piece removeSection() {

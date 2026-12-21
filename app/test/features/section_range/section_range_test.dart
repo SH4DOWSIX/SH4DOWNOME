@@ -59,27 +59,28 @@ void main() {
     );
   });
 
-  testWidgets('Add puts them below the chosen section, which stays chosen', (
-    tester,
-  ) async {
-    final engine = await open(tester);
-    await press(tester, 'Add 7 sections');
-    expect(sections(tester).take(9), [
-      ('Section 1', 43),
-      ('Section 9', 48),
-      ('Section 10', 53),
-      ('Section 11', 58),
-      ('Section 12', 63),
-      ('Section 13', 68),
-      ('Section 14', 73),
-      ('Section 15', 78),
-      ('Section 2', 118),
-    ]);
-    expect(chosen(tester), 'Section 1');
-    expect(find.text('Add section range'), findsNothing);
-    // What plays is the same.
-    expect(engine.commands, isEmpty);
-  });
+  testWidgets(
+    'Add puts a rising range above the chosen section, which stays chosen',
+    (tester) async {
+      final engine = await open(tester);
+      await press(tester, 'Add 7 sections');
+      expect(sections(tester).take(9), [
+        ('Section 15', 78),
+        ('Section 14', 73),
+        ('Section 13', 68),
+        ('Section 12', 63),
+        ('Section 11', 58),
+        ('Section 10', 53),
+        ('Section 9', 48),
+        ('Section 1', 43),
+        ('Section 2', 118),
+      ]);
+      expect(chosen(tester), 'Section 1');
+      expect(find.text('Add section range'), findsNothing);
+      // What plays is the same.
+      expect(engine.commands, isEmpty);
+    },
+  );
 
   testWidgets('a new start becomes the tempo of the chosen section', (
     tester,
@@ -89,15 +90,15 @@ void main() {
     expect(engine.commands, isEmpty);
     await press(tester, 'Add 3 sections');
     expect(sections(tester).take(4), [
-      ('Section 1', 60),
-      ('Section 9', 65),
-      ('Section 10', 70),
       ('Section 11', 75),
+      ('Section 10', 70),
+      ('Section 9', 65),
+      ('Section 1', 60),
     ]);
     expect(engine.commands, ['tempo 60']);
   });
 
-  testWidgets('below the start, the range goes down', (tester) async {
+  testWidgets('below the start, the range goes down below it', (tester) async {
     await open(tester);
     await type(tester, 'Up to', '30');
     expect(find.text('Down to'), findsOneWidget);
@@ -115,7 +116,7 @@ void main() {
     await open(tester);
     await type(tester, 'Up to', '48');
     await press(tester, 'Add 1 section');
-    expect(sections(tester).take(2), [('Section 1', 43), ('Section 9', 48)]);
+    expect(sections(tester).take(2), [('Section 9', 48), ('Section 1', 43)]);
   });
 
   testWidgets('with nothing to add, Add cannot be pressed', (tester) async {

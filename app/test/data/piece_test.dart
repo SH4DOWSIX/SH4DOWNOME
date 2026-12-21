@@ -47,17 +47,33 @@ void main() {
     expect(labels(down.moveSection(-5)), ['1', '2', '3']);
   });
 
-  test('a range puts copies below the chosen section, in the order played', () {
+  test(
+    'a rising range puts copies above the chosen section, fastest at the top',
+    () {
+      final piece = pieceWith(
+        3,
+        selected: 1,
+      ).addRange(const SectionRange(from: 102, to: 110, step: 4));
+      expect(labels(piece), ['1', 'Section 5', 'Section 4', '2', '3']);
+      expect(
+        [for (final section in piece.sections) section.bpm],
+        [101, 110, 106, 102, 103],
+      );
+      expect(piece.section.label, '2');
+    },
+  );
+
+  test('a falling range puts copies below the chosen section, slowest at the bottom', () {
     final piece = pieceWith(
       3,
       selected: 1,
-    ).addRange(const SectionRange(from: 102, to: 110, step: 4));
+    ).addRange(const SectionRange(from: 102, to: 94, step: 4));
     expect(labels(piece), ['1', '2', 'Section 4', 'Section 5', '3']);
     expect(
       [for (final section in piece.sections) section.bpm],
-      [101, 102, 106, 110, 103],
+      [101, 102, 98, 94, 103],
     );
-    expect(piece.selected, 1);
+    expect(piece.section.label, '2');
   });
 
   test('a range starting elsewhere gives the chosen section its tempo', () {
