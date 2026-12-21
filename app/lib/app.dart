@@ -13,6 +13,7 @@ import 'features/pieces/new_piece.dart';
 import 'features/pieces/pieces_screen.dart';
 import 'features/player/player_screen.dart';
 import 'features/rhythm/rhythm_screen.dart';
+import 'features/section_range/section_range_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'shared/theme.dart';
 import 'shared/window_frame.dart';
@@ -165,6 +166,7 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
       onSettingsPressed: () => _open(SettingsScreen(onClose: _close)),
       onTimePressed: () => _openRhythm(RhythmTab.time),
       onSubdivisionPressed: () => _openRhythm(RhythmTab.subdivision),
+      onAddRangePressed: () => _open(SectionRangeScreen(onClose: _close)),
       onBeatWindowPressed: _openBeatWindow,
     );
   }

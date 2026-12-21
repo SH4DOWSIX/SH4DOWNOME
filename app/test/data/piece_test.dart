@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/data/piece.dart';
+import 'package:sh4downome/data/section_range.dart';
 import 'package:sh4downome/engine/engine.dart';
 
 import '../support/fake_engine.dart';
@@ -44,6 +45,42 @@ void main() {
     expect(down.selected, 1);
     expect(labels(down.moveSection(5)), ['2', '3', '1']);
     expect(labels(down.moveSection(-5)), ['1', '2', '3']);
+  });
+
+  test('a range puts copies below the chosen section, in the order played', () {
+    final piece = pieceWith(
+      3,
+      selected: 1,
+    ).addRange(const SectionRange(from: 102, to: 110, step: 4));
+    expect(labels(piece), ['1', '2', 'Section 4', 'Section 5', '3']);
+    expect(
+      [for (final section in piece.sections) section.bpm],
+      [101, 102, 106, 110, 103],
+    );
+    expect(piece.selected, 1);
+  });
+
+  test('a range starting elsewhere gives the chosen section its tempo', () {
+    final piece = pieceWith(1)
+        .addRange(const SectionRange(from: 80, to: 70, step: 5));
+    expect([for (final section in piece.sections) section.bpm], [80, 75, 70]);
+    expect(piece.section.label, '1');
+  });
+
+  test('the sections of a range copy the rest of the chosen one', () {
+    const ratio = Polyrhythm(main: 3, secondary: 2, isPerBeat: true);
+    final chosen = sectionWith(
+      beats: 3,
+      notes: sixteenths,
+    ).withPolyrhythm(ratio).copyWith(accents: [true, false, true]);
+    final added = Piece(
+      name: 'Piece',
+      sections: [chosen],
+    ).addRange(const SectionRange(from: 60, to: 65, step: 5)).sections.last;
+    expect(added.timeTop, 3);
+    expect(added.notes, sixteenths);
+    expect(added.accents, [true, false, true]);
+    expect(added.polyrhythm, ratio);
   });
 
   test('an edit keeps the rest of the section', () {

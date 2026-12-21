@@ -19,6 +19,7 @@ class PlayerScreen extends StatelessWidget {
     required this.onSettingsPressed,
     required this.onTimePressed,
     required this.onSubdivisionPressed,
+    required this.onAddRangePressed,
     required this.onBeatWindowPressed,
     this.sheet,
     super.key,
@@ -33,6 +34,7 @@ class PlayerScreen extends StatelessWidget {
   final VoidCallback onSettingsPressed;
   final VoidCallback onTimePressed;
   final VoidCallback onSubdivisionPressed;
+  final VoidCallback onAddRangePressed;
   final VoidCallback onBeatWindowPressed;
 
   /// Open over the main screen. In a wide window, it only takes the place of the sections.
@@ -74,7 +76,7 @@ class PlayerScreen extends StatelessWidget {
           child: _dial(DialSize.main),
         ),
         const TempoRuler(),
-        const Expanded(child: SectionList()),
+        Expanded(child: _sections()),
       ],
     );
   }
@@ -96,7 +98,7 @@ class PlayerScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _header(isWide: true),
-                  const Expanded(child: SectionList()),
+                  Expanded(child: _sections()),
                 ],
               ),
         ),
@@ -120,6 +122,8 @@ class PlayerScreen extends StatelessWidget {
     onNewPiecePressed: onNewPiecePressed,
     onSettingsPressed: onSettingsPressed,
   );
+
+  Widget _sections() => SectionList(onAddRangePressed: onAddRangePressed);
 
   Widget _dial(DialSize size) => DialArea(
     size: size,

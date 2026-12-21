@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../engine/engine.dart';
 import 'library_editor.dart';
 import 'piece.dart';
+import 'section_range.dart';
 
 /// The open piece. Every edit is heard straight away.
 final pieceProvider = NotifierProvider<PieceEditor, Piece>(PieceEditor.new);
@@ -61,6 +62,14 @@ class PieceEditor extends Notifier<Piece> {
   }
 
   void addSection() => _play(_piece.addSection());
+
+  /// The chosen section goes on, at the tempo the range starts from.
+  void addRange(SectionRange range) {
+    if (ref.read(isSpeedTrainerRunningProvider)) return;
+    final tempo = _piece.section.bpm;
+    _keep(_piece.addRange(range));
+    if (range.from != tempo) _engine.changeTempo(range.from);
+  }
 
   void removeSection() => _play(_piece.removeSection());
 

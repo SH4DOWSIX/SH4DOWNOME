@@ -64,7 +64,8 @@ app/                        Flutter
       generated/            Written by `cargo xtask bridge`. Never edit it
     data/                   Pieces, settings, import and export
     features/               One folder per screen: player, rhythm, pattern_editor,
-                            pieces, practice, settings, beat_window, gallery
+                            pieces, section_range, practice, settings, beat_window,
+                            gallery
     shared/                 Theme, controls, notation, dial
   fonts/                    Barlow Semi Condensed, and its licence
   test/                     Fast tests, some with the real engine, played silently

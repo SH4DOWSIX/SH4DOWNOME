@@ -13,7 +13,9 @@ import 'section_row.dart';
 
 /// The sections of the piece, and the buttons to move, add and remove them.
 class SectionList extends ConsumerStatefulWidget {
-  const SectionList({super.key});
+  const SectionList({required this.onAddRangePressed, super.key});
+
+  final VoidCallback onAddRangePressed;
 
   /// Enough for the buttons and one section.
   static const smallestHeight = _Header.height + SectionRow.height;
@@ -64,7 +66,7 @@ class _SectionListState extends ConsumerState<SectionList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Header(),
+        _Header(onAddRangePressed: widget.onAddRangePressed),
         Expanded(
           child: ScrollConfiguration(
             behavior: ScrollConfiguration.of(context)
@@ -95,9 +97,11 @@ class _SectionListState extends ConsumerState<SectionList> {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header();
+  const _Header({required this.onAddRangePressed});
 
   static const height = 44.0;
+
+  final VoidCallback onAddRangePressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -139,8 +143,11 @@ class _Header extends ConsumerWidget {
             piece.isLastSelected ? null : () => editor.moveSection(1),
           ),
           button(AppIcons.addSection, 'Add section', editor.addSection),
-          // Its screen comes in phase 5.
-          button(AppIcons.addSectionRange, 'Add section range', null),
+          button(
+            AppIcons.addSectionRange,
+            'Add section range',
+            onAddRangePressed,
+          ),
           button(
             AppIcons.removeSection,
             'Remove section',

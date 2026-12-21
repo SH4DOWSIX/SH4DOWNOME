@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../engine/engine.dart';
+import 'section_range.dart';
 
 /// A list of sections to practise, and the one that is chosen. It never changes: edits give a new
 /// one.
@@ -43,6 +44,21 @@ class Piece {
       section.copyWith(label: 'Section ${sections.length + 1}'),
     ),
     selected + 1,
+  );
+
+  /// Gives the chosen section the tempo [range] starts from, and puts copies of it at the other
+  /// tempos below it, in the order they are played. The chosen section stays chosen.
+  Piece addRange(SectionRange range) => _with(
+    [...sections]
+      ..[selected] = section.copyWith(bpm: range.from)
+      ..insertAll(selected + 1, [
+        for (final (place, bpm) in range.newTempos.indexed)
+          section.copyWith(
+            label: 'Section ${sections.length + 1 + place}',
+            bpm: bpm,
+          ),
+      ]),
+    selected,
   );
 
   /// Removes the chosen section, and chooses the one that takes its place. The last one stays.
