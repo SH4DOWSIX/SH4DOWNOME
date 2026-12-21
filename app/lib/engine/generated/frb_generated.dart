@@ -67,7 +67,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1392052998;
+  int get rustContentHash => 1569647403;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -81,9 +81,17 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 abstract class RustLibApi extends BaseApi {
   void crateApiChangeTempo({required int bpm});
 
+  void crateApiCloseBeatWindow();
+
   Future<void> crateApiClosePlayer();
 
+  void crateApiFollowMainWindow();
+
+  void crateApiKeepBeatWindowOnTop({required bool isOnTop});
+
   PlatformInt64 crateApiNowUs();
+
+  void crateApiOpenBeatWindow();
 
   void crateApiOpenPlayer({
     required int bpm,
@@ -132,6 +140,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "change_tempo", argNames: ["bpm"]);
 
   @override
+  void crateApiCloseBeatWindow() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiCloseBeatWindowConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCloseBeatWindowConstMeta =>
+      const TaskConstMeta(debugName: "close_beat_window", argNames: []);
+
+  @override
   Future<void> crateApiClosePlayer() {
     return handler.executeNormal(
       NormalTask(
@@ -140,7 +170,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 3,
             port: port_,
           );
         },
@@ -159,12 +189,60 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "close_player", argNames: []);
 
   @override
+  void crateApiFollowMainWindow() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiFollowMainWindowConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFollowMainWindowConstMeta =>
+      const TaskConstMeta(debugName: "follow_main_window", argNames: []);
+
+  @override
+  void crateApiKeepBeatWindowOnTop({required bool isOnTop}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(isOnTop, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiKeepBeatWindowOnTopConstMeta,
+        argValues: [isOnTop],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKeepBeatWindowOnTopConstMeta =>
+      const TaskConstMeta(
+        debugName: "keep_beat_window_on_top",
+        argNames: ["isOnTop"],
+      );
+
+  @override
   PlatformInt64 crateApiNowUs() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_i_64,
@@ -181,6 +259,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "now_us", argNames: []);
 
   @override
+  void crateApiOpenBeatWindow() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiOpenBeatWindowConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiOpenBeatWindowConstMeta =>
+      const TaskConstMeta(debugName: "open_beat_window", argNames: []);
+
+  @override
   void crateApiOpenPlayer({
     required int bpm,
     required int beatsPerBar,
@@ -193,7 +293,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_u_16(bpm, serializer);
           sse_encode_u_8(beatsPerBar, serializer);
           sse_encode_u_8(volumePercent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -217,7 +317,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -239,7 +339,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -263,7 +363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_StreamSink_beat_Sse(sink, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -288,7 +388,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_StreamSink_status_Sse(sink, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -379,13 +479,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Status dco_decode_status(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return Status(
       isPlaying: dco_decode_bool(arr[0]),
       bpm: dco_decode_u_16(arr[1]),
       beatsPerBar: dco_decode_u_8(arr[2]),
       message: dco_decode_opt_String(arr[3]),
+      isBeatWindowOpen: dco_decode_bool(arr[4]),
+      isBeatWindowOnTop: dco_decode_bool(arr[5]),
     );
   }
 
@@ -511,11 +613,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_bpm = sse_decode_u_16(deserializer);
     var var_beatsPerBar = sse_decode_u_8(deserializer);
     var var_message = sse_decode_opt_String(deserializer);
+    var var_isBeatWindowOpen = sse_decode_bool(deserializer);
+    var var_isBeatWindowOnTop = sse_decode_bool(deserializer);
     return Status(
       isPlaying: var_isPlaying,
       bpm: var_bpm,
       beatsPerBar: var_beatsPerBar,
       message: var_message,
+      isBeatWindowOpen: var_isBeatWindowOpen,
+      isBeatWindowOnTop: var_isBeatWindowOnTop,
     );
   }
 
@@ -654,6 +760,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_16(self.bpm, serializer);
     sse_encode_u_8(self.beatsPerBar, serializer);
     sse_encode_opt_String(self.message, serializer);
+    sse_encode_bool(self.isBeatWindowOpen, serializer);
+    sse_encode_bool(self.isBeatWindowOnTop, serializer);
   }
 
   @protected

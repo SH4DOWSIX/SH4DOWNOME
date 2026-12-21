@@ -18,10 +18,19 @@ abstract interface class Engine {
   /// Applies from the next note.
   void changeTempo(int bpm);
 
+  void openBeatWindow();
+
+  /// The status tells when it is gone.
+  void closeBeatWindow();
+
+  /// Whether it stays above all other windows, now or once it is opened.
+  void keepBeatWindowOnTop(bool isOnTop);
+
   /// Every note from now on, each reported shortly before it is heard.
   Stream<Beat> watchBeats();
 
-  /// The status now, and again each time it changes.
+  /// The status now, and again each time it changes. In the Beat Window, it ends when the window
+  /// should close.
   Stream<Status> watchStatus();
 
   /// The time now in microseconds, on the clock that beats are reported with.

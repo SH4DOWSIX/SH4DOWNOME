@@ -2,8 +2,43 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include <algorithm>
+#include <memory>
+
+#include "beat_window.h"
 #include "flutter_window.h"
 #include "utils.h"
+
+namespace {
+
+// How the main window starts the Beat Window. Also known to
+// engine/crates/bridge/src/beat_window.rs.
+constexpr char kBeatWindowOption[] = "--beat-window";
+
+// OBS finds the Beat Window by this title and class name, so changing them
+// breaks people's scenes.
+constexpr wchar_t kBeatWindowTitle[] = L"SH4DOWNOME Beat Window";
+constexpr wchar_t kBeatWindowClass[] = L"SH4DOWNOME_BEAT_WINDOW";
+
+std::unique_ptr<Win32Window> OpenMainWindow(flutter::DartProject& project) {
+  auto window = std::make_unique<FlutterWindow>(project);
+  bool is_open = window->Create(L"SH4DOWNOME", Win32Window::Point(10, 10),
+                                Win32Window::Size(480, 640));
+  return is_open ? std::move(window) : nullptr;
+}
+
+std::unique_ptr<Win32Window> OpenBeatWindow(flutter::DartProject& project) {
+  // In app/lib/main.dart.
+  project.set_dart_entrypoint("beatWindowMain");
+  Win32Window::SetClassName(kBeatWindowClass);
+  auto window = std::make_unique<BeatWindow>(project);
+  // Just right of where the main window opens.
+  bool is_open = window->Create(kBeatWindowTitle, Win32Window::Point(500, 10),
+                                Win32Window::Size(480, 480));
+  return is_open ? std::move(window) : nullptr;
+}
+
+}  // namespace
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
@@ -22,15 +57,18 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   std::vector<std::string> command_line_arguments =
       GetCommandLineArguments();
 
+  bool is_beat_window =
+      std::find(command_line_arguments.begin(), command_line_arguments.end(),
+                kBeatWindowOption) != command_line_arguments.end();
+
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
-  FlutterWindow window(project);
-  Win32Window::Point origin(10, 10);
-  Win32Window::Size size(480, 640);
-  if (!window.Create(L"SH4DOWNOME", origin, size)) {
+  std::unique_ptr<Win32Window> window =
+      is_beat_window ? OpenBeatWindow(project) : OpenMainWindow(project);
+  if (!window) {
     return EXIT_FAILURE;
   }
-  window.SetQuitOnClose(true);
+  window->SetQuitOnClose(true);
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {
@@ -38,6 +76,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
+  window = nullptr;
   ::CoUninitialize();
   return EXIT_SUCCESS;
 }

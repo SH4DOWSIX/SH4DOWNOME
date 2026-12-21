@@ -25,6 +25,9 @@ class Win32Window {
         : width(width), height(height) {}
   };
 
+  // Names the kind of window, for other programs. Call it before creating any.
+  static void SetClassName(const wchar_t* class_name);
+
   Win32Window();
   virtual ~Win32Window();
 

@@ -5,19 +5,18 @@ import 'engine.dart';
 import 'generated/api.dart' as api;
 import 'generated/frb_generated.dart';
 
-/// The real engine. All windows of the app share one player.
+/// The real engine. Only the main window has a player. The Beat Window is told what happens.
 class RustEngine implements Engine {
   RustEngine._();
 
   static const _library = 'sh4downome_bridge.dll';
 
-  /// Has to be done once in every window.
   static Future<RustEngine> load({String library = _library}) async {
     await RustLib.init(externalLibrary: ExternalLibrary.open(library));
     return RustEngine._();
   }
 
-  /// Gets ready to play quarter notes. Only for the window that owns the player.
+  /// Gets ready to play quarter notes. For the main window.
   void open({
     required int bpm,
     required int beatsPerBar,
@@ -28,6 +27,9 @@ class RustEngine implements Engine {
     volumePercent: volumePercent,
   );
 
+  /// Has the main window tell this one what happens. For the Beat Window.
+  void followMainWindow() => api.followMainWindow();
+
   @override
   void start() => api.start();
 
@@ -36,6 +38,16 @@ class RustEngine implements Engine {
 
   @override
   void changeTempo(int bpm) => api.changeTempo(bpm: bpm);
+
+  @override
+  void openBeatWindow() => api.openBeatWindow();
+
+  @override
+  void closeBeatWindow() => api.closeBeatWindow();
+
+  @override
+  void keepBeatWindowOnTop(bool isOnTop) =>
+      api.keepBeatWindowOnTop(isOnTop: isOnTop);
 
   @override
   Stream<Beat> watchBeats() => api.watchBeats();

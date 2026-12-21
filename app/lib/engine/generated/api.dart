@@ -7,7 +7,7 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `playback`, `us_on_clock`
+// These functions are ignored because they are not marked as `pub`: `lock`, `us_on_clock`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`
 
 /// Gets ready to play quarter notes, with the first beat accented. Does nothing if that was done
@@ -40,8 +40,22 @@ void changeTempo({required int bpm}) =>
 /// Every note from now on.
 Stream<Beat> watchBeats() => RustLib.instance.api.crateApiWatchBeats();
 
-/// The status now, and again each time it changes.
+/// The status now, and again each time it changes. In the Beat Window, it ends when the window
+/// should close.
 Stream<Status> watchStatus() => RustLib.instance.api.crateApiWatchStatus();
+
+/// Opens the Beat Window. It closes together with the main window.
+void openBeatWindow() => RustLib.instance.api.crateApiOpenBeatWindow();
+
+/// Closes the Beat Window. The status tells when it is gone.
+void closeBeatWindow() => RustLib.instance.api.crateApiCloseBeatWindow();
+
+/// Whether the Beat Window stays above all other windows, now or once it is opened.
+void keepBeatWindowOnTop({required bool isOnTop}) =>
+    RustLib.instance.api.crateApiKeepBeatWindowOnTop(isOnTop: isOnTop);
+
+/// For the Beat Window itself: has the main window tell it what happens.
+void followMainWindow() => RustLib.instance.api.crateApiFollowMainWindow();
 
 /// The time now, on the clock that beats are reported with.
 PlatformInt64 nowUs() => RustLib.instance.api.crateApiNowUs();
@@ -111,11 +125,19 @@ class Status {
   /// Something the user should know, such as why there is no sound.
   final String? message;
 
+  /// Whether the Beat Window is there.
+  final bool isBeatWindowOpen;
+
+  /// Whether the Beat Window stays above all other windows, now or once it is opened.
+  final bool isBeatWindowOnTop;
+
   const Status({
     required this.isPlaying,
     required this.bpm,
     required this.beatsPerBar,
     this.message,
+    required this.isBeatWindowOpen,
+    required this.isBeatWindowOnTop,
   });
 
   @override
@@ -123,7 +145,9 @@ class Status {
       isPlaying.hashCode ^
       bpm.hashCode ^
       beatsPerBar.hashCode ^
-      message.hashCode;
+      message.hashCode ^
+      isBeatWindowOpen.hashCode ^
+      isBeatWindowOnTop.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -133,7 +157,9 @@ class Status {
           isPlaying == other.isPlaying &&
           bpm == other.bpm &&
           beatsPerBar == other.beatsPerBar &&
-          message == other.message;
+          message == other.message &&
+          isBeatWindowOpen == other.isBeatWindowOpen &&
+          isBeatWindowOnTop == other.isBeatWindowOnTop;
 }
 
 /// How a note is played.

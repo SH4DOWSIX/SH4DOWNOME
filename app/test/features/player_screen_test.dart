@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
 import 'package:sh4downome/engine/engine.dart';
+import 'package:sh4downome/shared/beat_row.dart';
 import 'package:sh4downome/shared/theme.dart';
 
 import '../support/fake_engine.dart';
@@ -30,7 +31,7 @@ void main() {
     final colors = tester
         .widgetList<Container>(
           find.descendant(
-            of: find.byType(Row),
+            of: find.byType(BeatRow),
             matching: find.byType(Container),
           ),
         )
@@ -102,12 +103,7 @@ void main() {
     final engine = FakeEngine();
     await open(tester, engine);
     engine.show(
-      const Status(
-        isPlaying: false,
-        bpm: 120,
-        beatsPerBar: 4,
-        message: 'No sound: no speakers or headphones were found',
-      ),
+      statusWith(message: 'No sound: no speakers or headphones were found'),
     );
     await tester.pump();
     await tester.pump();
@@ -117,7 +113,7 @@ void main() {
   testWidgets('it works with the keyboard alone', (tester) async {
     final engine = FakeEngine();
     await open(tester, engine);
-    for (var button = 0; button < 5; button++) {
+    for (var button = 0; button < 7; button++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.space);

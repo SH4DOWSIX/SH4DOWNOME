@@ -4,8 +4,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'engine/engine.dart';
+import 'features/beat_window/beat_window_screen.dart';
+import 'features/beat_window/follow_main_window.dart';
 import 'features/player/player_screen.dart';
+import 'shared/theme.dart';
 import 'shared/window_frame.dart';
+
+class BeatWindow extends StatelessWidget {
+  const BeatWindow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const WindowFrame(
+      title: 'SH4DOWNOME Beat Window',
+      background: AppColors.beatWindow,
+      child: FollowMainWindow(child: BeatWindowScreen()),
+    );
+  }
+}
 
 class MainWindow extends ConsumerStatefulWidget {
   const MainWindow({super.key});

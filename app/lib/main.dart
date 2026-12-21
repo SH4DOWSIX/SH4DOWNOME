@@ -24,3 +24,17 @@ Future<void> main() async {
     ),
   );
 }
+
+/// Where the Beat Window starts. It is a program of its own, and only hears from the main window.
+@pragma('vm:entry-point')
+Future<void> beatWindowMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final engine = await RustEngine.load();
+  engine.followMainWindow();
+  runApp(
+    ProviderScope(
+      overrides: [engineProvider.overrideWithValue(engine)],
+      child: const BeatWindow(),
+    ),
+  );
+}

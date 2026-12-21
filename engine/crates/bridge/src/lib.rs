@@ -6,6 +6,7 @@
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
 pub mod api;
+mod beat_window;
 #[allow(
     missing_docs,
     unsafe_code,
@@ -18,6 +19,9 @@ pub mod api;
 )]
 #[rustfmt::skip]
 mod frb_generated;
+mod message;
+mod news;
 mod playback;
 
+pub use news::News;
 pub use playback::Playback;

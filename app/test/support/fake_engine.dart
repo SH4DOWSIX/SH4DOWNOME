@@ -5,7 +5,7 @@ import 'package:sh4downome/engine/engine.dart';
 /// Follows commands at once, and reports only the beats a test gives it.
 class FakeEngine implements Engine {
   FakeEngine({bool isPlaying = false, int bpm = 120})
-    : _status = Status(isPlaying: isPlaying, bpm: bpm, beatsPerBar: 4);
+    : _status = statusWith(isPlaying: isPlaying, bpm: bpm);
 
   final commands = <String>[];
 
@@ -23,14 +23,22 @@ class FakeEngine implements Engine {
     _changes.add(status);
   }
 
-  void _change({bool? isPlaying, int? bpm}) => show(
-    Status(
+  void _change({
+    bool? isPlaying,
+    int? bpm,
+    bool? isBeatWindowOpen,
+    bool? isBeatWindowOnTop,
+  }) => show(
+    statusWith(
       isPlaying: isPlaying ?? _status.isPlaying,
       bpm: bpm ?? _status.bpm,
-      beatsPerBar: _status.beatsPerBar,
-      message: _status.message,
+      isBeatWindowOpen: isBeatWindowOpen ?? _status.isBeatWindowOpen,
+      isBeatWindowOnTop: isBeatWindowOnTop ?? _status.isBeatWindowOnTop,
     ),
   );
+
+  /// As when the main window is closed.
+  Future<void> endStatus() => _changes.close();
 
   @override
   void start() {
@@ -51,6 +59,24 @@ class FakeEngine implements Engine {
   }
 
   @override
+  void openBeatWindow() {
+    commands.add('open beat window');
+    _change(isBeatWindowOpen: true);
+  }
+
+  @override
+  void closeBeatWindow() {
+    commands.add('close beat window');
+    _change(isBeatWindowOpen: false);
+  }
+
+  @override
+  void keepBeatWindowOnTop(bool isOnTop) {
+    commands.add('on top $isOnTop');
+    _change(isBeatWindowOnTop: isOnTop);
+  }
+
+  @override
   Stream<Beat> watchBeats() => _beats.stream;
 
   @override
@@ -65,6 +91,21 @@ class FakeEngine implements Engine {
   @override
   Future<void> close() async => commands.add('close');
 }
+
+Status statusWith({
+  bool isPlaying = false,
+  int bpm = 120,
+  String? message,
+  bool isBeatWindowOpen = false,
+  bool isBeatWindowOnTop = false,
+}) => Status(
+  isPlaying: isPlaying,
+  bpm: bpm,
+  beatsPerBar: 4,
+  message: message,
+  isBeatWindowOpen: isBeatWindowOpen,
+  isBeatWindowOnTop: isBeatWindowOnTop,
+);
 
 Beat beatAt(int heardAtUs, {required int note}) => Beat(
   heardAtUs: heardAtUs,

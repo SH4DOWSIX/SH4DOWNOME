@@ -3,12 +3,18 @@
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-use sh4downome_bridge::Playback;
 use sh4downome_bridge::api::{Beat, Status, Stroke};
+use sh4downome_bridge::{News, Playback};
 
 const SILENT: u8 = 0;
 /// Opening a sound card can take a while on a busy computer.
 const PATIENCE: Duration = Duration::from_secs(10);
+
+fn open(bpm: u16, beats_per_bar: u8) -> Result<(Playback, News), String> {
+    let news = News::new();
+    let playback = Playback::open(bpm, beats_per_bar, SILENT, news.clone())?;
+    Ok((playback, news))
+}
 
 /// The status when it first is as wanted.
 fn wait_for(status: &Receiver<Status>, wanted: impl Fn(&Status) -> bool) -> Status {
@@ -20,15 +26,15 @@ fn wait_for(status: &Receiver<Status>, wanted: impl Fn(&Status) -> bool) -> Stat
     }
 }
 
-fn beats_of(playback: &Playback) -> Receiver<Beat> {
+fn beats_of(news: &News) -> Receiver<Beat> {
     let (sender, beats) = mpsc::channel();
-    playback.watch_beats(move |beat| sender.send(beat).is_ok());
+    news.watch_beats(move |beat| sender.send(beat).is_ok());
     beats
 }
 
-fn status_of(playback: &Playback) -> Receiver<Status> {
+fn status_of(news: &News) -> Receiver<Status> {
     let (sender, status) = mpsc::channel();
-    playback.watch_status(move |news| sender.send(news).is_ok());
+    news.watch_status(move |news| sender.send(news).is_ok());
     status
 }
 
@@ -38,9 +44,9 @@ fn next(beats: &Receiver<Beat>) -> Beat {
 
 #[test]
 fn every_watcher_gets_every_beat() {
-    let playback = Playback::open(300, 3, SILENT).unwrap();
-    let main_window = beats_of(&playback);
-    let beat_window = beats_of(&playback);
+    let (playback, news) = open(300, 3).unwrap();
+    let main_window = beats_of(&news);
+    let beat_window = beats_of(&news);
     playback.start();
 
     let beats: Vec<Beat> = (0..5).map(|_| next(&main_window)).collect();
@@ -63,9 +69,9 @@ fn every_watcher_gets_every_beat() {
 
 #[test]
 fn a_watcher_that_is_gone_does_not_disturb_the_others() {
-    let playback = Playback::open(300, 4, SILENT).unwrap();
-    drop(beats_of(&playback));
-    let beats = beats_of(&playback);
+    let (playback, news) = open(300, 4).unwrap();
+    drop(beats_of(&news));
+    let beats = beats_of(&news);
     playback.start();
     assert_eq!(next(&beats).note, 0);
     assert_eq!(next(&beats).note, 1);
@@ -73,8 +79,8 @@ fn a_watcher_that_is_gone_does_not_disturb_the_others() {
 
 #[test]
 fn the_status_follows_every_command() {
-    let playback = Playback::open(100, 4, SILENT).unwrap();
-    let status = status_of(&playback);
+    let (playback, news) = open(100, 4).unwrap();
+    let status = status_of(&news);
     let first = wait_for(&status, |_| true);
     assert_eq!(
         (first.is_playing, first.bpm, first.beats_per_bar),
@@ -89,14 +95,14 @@ fn the_status_follows_every_command() {
     wait_for(&status, |status| !status.is_playing);
 
     // A window that opens later starts with the same facts.
-    let later = wait_for(&status_of(&playback), |_| true);
+    let later = wait_for(&status_of(&news), |_| true);
     assert_eq!((later.is_playing, later.bpm), (false, 240));
 }
 
 #[test]
 fn a_tempo_change_reaches_the_next_beats() {
-    let playback = Playback::open(300, 4, SILENT).unwrap();
-    let beats = beats_of(&playback);
+    let (playback, news) = open(300, 4).unwrap();
+    let beats = beats_of(&news);
     playback.start();
     next(&beats);
     playback.change_tempo(200).unwrap();
@@ -107,17 +113,17 @@ fn a_tempo_change_reaches_the_next_beats() {
 
 #[test]
 fn impossible_values_are_refused() {
-    assert!(Playback::open(0, 4, SILENT).is_err());
-    assert!(Playback::open(301, 4, SILENT).is_err());
-    assert!(Playback::open(120, 0, SILENT).is_err());
-    let playback = Playback::open(120, 4, SILENT).unwrap();
+    assert!(open(0, 4).is_err());
+    assert!(open(301, 4).is_err());
+    assert!(open(120, 0).is_err());
+    let (playback, _news) = open(120, 4).unwrap();
     assert!(playback.change_tempo(301).is_err());
 }
 
 #[test]
 fn closing_ends_everything_promptly() {
-    let playback = Playback::open(300, 4, SILENT).unwrap();
-    let beats = beats_of(&playback);
+    let (playback, news) = open(300, 4).unwrap();
+    let beats = beats_of(&news);
     playback.start();
     next(&beats);
     let closing = Instant::now();

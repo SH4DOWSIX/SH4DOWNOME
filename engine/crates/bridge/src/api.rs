@@ -1,18 +1,26 @@
 //! Everything Dart can call.
 //!
-//! All windows of the app share one player. Nothing here waits for the sound card.
+//! Only the main window has a player. The Beat Window is told what happens. Nothing here waits for
+//! the sound card.
 
+use std::io::stdin;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
+use std::thread;
 use std::time::Instant;
 
 use flutter_rust_bridge::frb;
 
+use crate::beat_window::{self, BeatWindow};
 use crate::frb_generated::StreamSink;
+use crate::news::News;
 use crate::playback::Playback;
 
 /// Times are given to Dart as microseconds since this moment.
 static CLOCK_START: LazyLock<Instant> = LazyLock::new(Instant::now);
 static PLAYBACK: Mutex<Option<Playback>> = Mutex::new(None);
+static BEAT_WINDOW: Mutex<Option<BeatWindow>> = Mutex::new(None);
+/// What this window is told, whether it has the player or is the Beat Window.
+static NEWS: LazyLock<News> = LazyLock::new(News::new);
 
 /// How a note is played.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,6 +61,10 @@ pub struct Status {
     pub beats_per_bar: u8,
     /// Something the user should know, such as why there is no sound.
     pub message: Option<String>,
+    /// Whether the Beat Window is there.
+    pub is_beat_window_open: bool,
+    /// Whether the Beat Window stays above all other windows, now or once it is opened.
+    pub is_beat_window_on_top: bool,
 }
 
 /// Gets ready to play quarter notes, with the first beat accented. Does nothing if that was done
@@ -61,23 +73,27 @@ pub struct Status {
 /// Fails if the tempo or number of beats is not possible.
 #[frb(sync)]
 pub fn open_player(bpm: u16, beats_per_bar: u8, volume_percent: u8) -> Result<(), String> {
-    let mut playback = playback();
+    let mut playback = lock(&PLAYBACK);
     if playback.is_none() {
-        *playback = Some(Playback::open(bpm, beats_per_bar, volume_percent)?);
+        let news = NEWS.clone();
+        *playback = Some(Playback::open(bpm, beats_per_bar, volume_percent, news)?);
     }
     Ok(())
 }
 
-/// Fades out and lets go of the sound card. Returns when that is done.
+/// Closes the Beat Window, fades out and lets go of the sound card. Returns when that is done.
+/// After that, there is no more news.
 pub fn close_player() {
-    let closing = playback().take();
+    close_beat_window();
+    let closing = lock(&PLAYBACK).take();
     drop(closing);
+    NEWS.end();
 }
 
 /// Starts from the first beat.
 #[frb(sync)]
 pub fn start() {
-    if let Some(playback) = &*playback() {
+    if let Some(playback) = &*lock(&PLAYBACK) {
         playback.start();
     }
 }
@@ -85,7 +101,7 @@ pub fn start() {
 /// Stops with a short fade.
 #[frb(sync)]
 pub fn stop() {
-    if let Some(playback) = &*playback() {
+    if let Some(playback) = &*lock(&PLAYBACK) {
         playback.stop();
     }
 }
@@ -93,7 +109,7 @@ pub fn stop() {
 /// Changes the tempo from the next note. Fails if it is not from 1 to 300 BPM.
 #[frb(sync)]
 pub fn change_tempo(bpm: u16) -> Result<(), String> {
-    match &*playback() {
+    match &*lock(&PLAYBACK) {
         Some(playback) => playback.change_tempo(bpm),
         None => Ok(()),
     }
@@ -102,17 +118,41 @@ pub fn change_tempo(bpm: u16) -> Result<(), String> {
 /// Every note from now on.
 #[frb(sync)]
 pub fn watch_beats(sink: StreamSink<Beat>) {
-    if let Some(playback) = &*playback() {
-        playback.watch_beats(move |beat| sink.add(beat).is_ok());
+    NEWS.watch_beats(move |beat| sink.add(beat).is_ok());
+}
+
+/// The status now, and again each time it changes. In the Beat Window, it ends when the window
+/// should close.
+#[frb(sync)]
+pub fn watch_status(sink: StreamSink<Status>) {
+    NEWS.watch_status(move |status| sink.add(status).is_ok());
+}
+
+/// Opens the Beat Window. It closes together with the main window.
+#[frb(sync)]
+pub fn open_beat_window() -> Result<(), String> {
+    *lock(&BEAT_WINDOW) = Some(BeatWindow::open(&NEWS)?);
+    Ok(())
+}
+
+/// Closes the Beat Window. The status tells when it is gone.
+#[frb(sync)]
+pub fn close_beat_window() {
+    if let Some(window) = lock(&BEAT_WINDOW).take() {
+        window.close();
     }
 }
 
-/// The status now, and again each time it changes.
+/// Whether the Beat Window stays above all other windows, now or once it is opened.
 #[frb(sync)]
-pub fn watch_status(sink: StreamSink<Status>) {
-    if let Some(playback) = &*playback() {
-        playback.watch_status(move |status| sink.add(status).is_ok());
-    }
+pub fn keep_beat_window_on_top(is_on_top: bool) {
+    NEWS.change_status(|status| status.is_beat_window_on_top = is_on_top);
+}
+
+/// For the Beat Window itself: has the main window tell it what happens.
+#[frb(sync)]
+pub fn follow_main_window() {
+    thread::spawn(|| beat_window::follow_main_window(stdin().lock(), &NEWS));
 }
 
 /// The time now, on the clock that beats are reported with.
@@ -126,7 +166,7 @@ pub(crate) fn us_on_clock(time: Instant) -> i64 {
     i64::try_from(since.as_micros()).unwrap_or(i64::MAX)
 }
 
-/// A panic elsewhere cannot leave this half changed, so it stays usable.
-fn playback() -> MutexGuard<'static, Option<Playback>> {
-    PLAYBACK.lock().unwrap_or_else(PoisonError::into_inner)
+/// A panic elsewhere cannot leave these half changed, so they stay usable.
+fn lock<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
+    shared.lock().unwrap_or_else(PoisonError::into_inner)
 }

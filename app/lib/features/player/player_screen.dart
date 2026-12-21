@@ -22,6 +22,10 @@ class PlayerScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: _Tempo(bpm: status.bpm)),
+        _BeatWindowButtons(
+          isOpen: status.isBeatWindowOpen,
+          isOnTop: status.isBeatWindowOnTop,
+        ),
         BeatRow(beatsPerBar: status.beatsPerBar),
         if (message != null)
           Padding(
@@ -44,6 +48,44 @@ class PlayerScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _BeatWindowButtons extends ConsumerWidget {
+  const _BeatWindowButtons({required this.isOpen, required this.isOnTop});
+
+  static const _height = 48.0;
+
+  final bool isOpen;
+  final bool isOnTop;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final engine = ref.read(engineProvider);
+    return SizedBox(
+      height: _height,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: FlatButton(
+              label: isOpen ? 'Close Beat Window' : 'Open Beat Window',
+              onPressed: isOpen
+                  ? engine.closeBeatWindow
+                  : engine.openBeatWindow,
+            ),
+          ),
+          Expanded(
+            child: FlatButton(
+              label: 'On top: ${isOnTop ? 'on' : 'off'}',
+              semanticLabel: 'Keep the Beat Window on top',
+              isOn: isOnTop,
+              onPressed: () => engine.keepBeatWindowOnTop(!isOnTop),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

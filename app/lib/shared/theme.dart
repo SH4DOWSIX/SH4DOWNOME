@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 /// The main style values of the approved designs, from `docs/design/README.md`.
 abstract final class AppColors {
   static const background = Color(0xFF101214);
+  static const beatWindow = Color(0xFF000000);
   static const light = Color(0xFFE9E7E1);
   static const accent = Color(0xFFD0252B);
   static const startButton = Color(0xFFC11E24);

@@ -40,7 +40,10 @@ engine/                     Rust workspace
     audio/tests/            Rendered audio, changes while playing, changing device, audio thread safety and speed
     bridge/src/
       api.rs                Everything Dart can call. `cargo xtask bridge` turns it into Dart
-      playback.rs           Looks after the player, and tells every window what happens
+      playback.rs           Looks after the player
+      news.rs               Tells everyone who is watching about beats and the status
+      beat_window.rs        Opens the Beat Window as a program of its own, and keeps it informed
+      message.rs            What is said between the two, as lines of text
     timing-check/src/
       parse.rs              Rhythms and settings as typed on the command line
       recorder.rs           Records what Windows sends to the speakers

@@ -22,6 +22,11 @@ class FlutterWindow : public Win32Window {
   LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
                          LPARAM const lparam) noexcept override;
 
+  // Carries messages to and from the Dart code. Only while there is a window.
+  flutter::BinaryMessenger* messenger() {
+    return flutter_controller_->engine()->messenger();
+  }
+
  private:
   // The project to run.
   flutter::DartProject project_;
