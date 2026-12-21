@@ -24,8 +24,8 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | Phase | State |
 |---|---|
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
-| 1. Timing engine | Steps 1 to 4 done: notes, meter, bar plan, timeline. Next is step 5, transport |
-| 2. Real audio | Not started |
+| 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
+| 2. Real audio | Not started. Next is step 1, loading the click sounds. Volume and sound changes while playing belong here |
 | 3. Prove the risky parts | Not started |
 | 4. Main screens | Not started |
 | 5. Remaining features | Not started |
