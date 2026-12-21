@@ -18,6 +18,21 @@ const ENGINE_CHECKS: [&[&str]; 3] = [
     &["test", "--workspace", "--locked"],
 ];
 
+/// Timed on a real computer only, because GitHub's shared machines are too uneven. Optimised, as in
+/// the finished app.
+const CALLBACK_SPEED_CHECK: &[&str] = &[
+    "test",
+    "--release",
+    "--locked",
+    "--package",
+    "sh4downome-audio",
+    "--test",
+    "callback_speed",
+    "--",
+    "--ignored",
+    "--nocapture",
+];
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args != ["check"] {
@@ -25,11 +40,16 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    for check in ENGINE_CHECKS {
+    let on_github = std::env::var_os("GITHUB_ACTIONS").is_some();
+    let timed_check = (!on_github).then_some(CALLBACK_SPEED_CHECK);
+    for check in ENGINE_CHECKS.into_iter().chain(timed_check) {
         if let Err(problem) = run_cargo(check) {
             eprintln!("\nCheck failed: {problem}");
             return ExitCode::FAILURE;
         }
+    }
+    if on_github {
+        println!("\nNot tested here: the speed of the audio callback.");
     }
     println!("\nAll checks passed.");
     ExitCode::SUCCESS

@@ -9,4 +9,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+cpal = "0.18.2"
 sh4downome-core = { path = "../core" }

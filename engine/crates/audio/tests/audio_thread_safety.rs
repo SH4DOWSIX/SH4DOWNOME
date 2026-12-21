@@ -3,8 +3,9 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::num::{NonZeroU16, NonZeroU32};
+use std::time::Instant;
 
-use sh4downome_audio::{ClickSounds, Mixer, SoundSet, Volume};
+use sh4downome_audio::{ClickSounds, Command, Controls, Mixer, SoundSet, Volume};
 use sh4downome_core::{
     Accents, BarPlan, Polyrhythm, PolyrhythmSpan, Practice, Rhythm, SamplePosition, SampleRate,
     SpeedTrainer, Tempo, TimeSignature, Transport,
@@ -183,4 +184,47 @@ fn mixing_leaves_memory_alone_whatever_changes() {
     assert_eq!(calls, 0);
     assert_eq!(finished.len(), CHANGES - 1);
     assert!(events > 500, "only {events} events");
+}
+
+#[test]
+fn the_callback_leaves_memory_alone_whatever_it_is_told() {
+    const ROUNDS: u16 = 600;
+    let sounds = ClickSounds::load(SampleRate::new(48_000).unwrap()).unwrap();
+    let bar = polyrhythm_bar(16, 15);
+    let mixer = Mixer::new(sounds, SoundSet::Wooden3, Volume::FULL, bar, Tempo::MAX);
+    let (mut controls, mut renderer) = Controls::connect(mixer);
+    let mut buffer = [0.0; 2 * 480];
+    let mut calls = 0;
+    controls.send(Command::Start(all_tools()));
+    for index in 0..ROUNDS {
+        // Sending may allocate, because it happens away from the audio thread.
+        for turn in 0..3 {
+            let bar = polyrhythm_bar(1 + ((index + turn) % 16) as u8, 15);
+            controls.send(Command::ChangeBar(bar.clone()));
+            controls.send(Command::ChangeSection(bar, Tempo::MAX));
+        }
+        controls.send(Command::ChangeTempo(Tempo::new(200 + index % 100).unwrap()));
+        controls.send(Command::ChangeAccents(Accents::NONE.with(1, true)));
+        controls.send(Command::ChangeVolume(Volume::from_percent(
+            (index % 101) as u8,
+        )));
+        controls.send(Command::ChangeSound(
+            SoundSet::ALL[usize::from(index) % SoundSet::ALL.len()],
+        ));
+        match index % 40 {
+            20 | 0 => controls.send(Command::Start(all_tools())),
+            39 => controls.send(Command::Stop),
+            _ => {}
+        }
+        calls += memory_calls(|| {
+            for _ in 0..5 {
+                renderer.fill(&mut buffer, 2, Instant::now());
+            }
+        });
+        // At first nobody listens, so the events run out of room.
+        if index > ROUNDS / 2 {
+            while controls.next_event().is_some() {}
+        }
+    }
+    assert_eq!(calls, 0);
 }

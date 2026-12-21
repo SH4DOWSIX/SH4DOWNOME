@@ -3,16 +3,25 @@
 #![warn(missing_docs)]
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
+mod controls;
 mod fade;
 mod limiter;
 mod mixer;
+mod output;
+mod player;
+mod queue;
+mod renderer;
 mod resample;
 mod sounds;
 mod voices;
 mod wav;
 
+pub use controls::{Command, Controls, HeardEvent};
 pub use fade::Volume;
 pub use mixer::{Mixer, MixerEvent, OutputPosition};
+pub use output::OutputError;
+pub use player::Player;
+pub use renderer::Renderer;
 pub use sounds::{ClickSounds, SoundError, SoundSet};
 
 use sh4downome_core::SampleRate;

@@ -30,9 +30,13 @@ engine/                     Rust workspace
       voices.rs             The clicks that can be heard right now
       fade.rs               Volume changes and the fade when stopping
       limiter.rs            Keeps overlapping clicks from distorting
+      renderer.rs           The audio callback: follows commands, fills the buffer
+      controls.rs           The other side: sends commands, receives events
+      queue.rs              Carries both between threads without waiting
       output.rs             Sound card
-      queue.rs              Commands in, events out
-    audio/tests/            Rendered audio, changes while playing, audio thread safety
+      player.rs             All of it together, playing through the speakers
+    audio/examples/         `cargo listen`, to judge the sounds by ear
+    audio/tests/            Rendered audio, changes while playing, audio thread safety and speed
     bridge/                 Flutter interface to the engine
     timing-check/           Plays, records and measures
     xtask/                  The command that runs every check
@@ -92,7 +96,7 @@ This is a starting point. Split or merge files when it makes the code clearer.
 | Test | `cargo test` | `flutter test` |
 | State | | `riverpod`, one approach throughout |
 
-One command runs all of these, from the top folder. GitHub runs the same command on every push:
+One command runs all of these, from the top folder. GitHub runs the same command on every push, except for the speed of the audio callback:
 
 ```
 cargo xtask check

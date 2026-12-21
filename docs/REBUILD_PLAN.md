@@ -25,7 +25,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 |---|---|
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
-| 2. Real audio | Steps 1 and 2 done: sounds and mixer. All "Rendered audio" checks pass on this computer, without a sound card. Nobody has listened to it yet. Next is step 3, playing through the sound card |
+| 2. Real audio | Steps 1 to 3 done: sounds, mixer and playing through the sound card. All "Rendered audio" and "Audio thread safety" checks pass on this computer. The owner has not listened to it yet: run `cargo listen`. Next is step 4, recovering when the sound device changes |
 | 3. Prove the risky parts | Not started |
 | 4. Main screens | Not started |
 | 5. Remaining features | Not started |

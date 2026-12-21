@@ -1,5 +1,6 @@
 use sh4downome_core::{
-    Accents, BarPlan, Practice, SamplePosition, Stroke, Tempo, Transport, TransportEvent,
+    Accents, BarPlan, Practice, SamplePosition, SampleRate, Stroke, Tempo, Transport,
+    TransportEvent,
 };
 
 use crate::fade::{StopFade, Volume, VolumeGlide};
@@ -82,6 +83,16 @@ impl Mixer {
     /// Whether playback has started and not stopped.
     pub const fn is_playing(&self) -> bool {
         self.waiting.is_some() || self.transport.is_playing()
+    }
+
+    /// The sample rate the sounds were loaded for.
+    pub const fn sample_rate(&self) -> SampleRate {
+        self.sounds.sample_rate()
+    }
+
+    /// The first sample that has not been rendered yet.
+    pub const fn position(&self) -> OutputPosition {
+        OutputPosition(self.mixed)
     }
 
     /// Changes the volume, also of clicks that can already be heard.
