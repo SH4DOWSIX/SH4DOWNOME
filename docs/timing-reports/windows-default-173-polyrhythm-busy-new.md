@@ -1,19 +1,20 @@
-# Timing: Drum, 173 BPM, 5:4/beat in 4/4
+# Timing: Default, 173 BPM, 5:4/beat in 4/4
 
 | | |
 |---|---|
 | Result | **Pass** |
 | Date | 2026-12-21 |
-| App | engine 0.1.0 (f94f1e8), volume 30% |
+| App | engine 0.1.0 (5dd3009), volume 30% |
 | Device | Speakers (RME Babyface Pro), 48000 Hz, recorded digitally |
-| Settings | Drum, 173 BPM, 5:4/beat in 4/4 |
+| Settings | Default, 173 BPM, 5:4/beat in 4/4 |
 | Computer load | every processor core kept busy |
-| Length | 59.9 s |
-| Clicks expected | 1382 |
-| Worst gap | +0.0185 ms (+0.9 samples), 56.8 s into the recording |
+| Length | 29.9 s |
+| Clicks expected | 690 |
+| Worst gap | +0.0185 ms (+0.9 samples), 13.7 s into the recording |
 | Average gap | off by 0.0081 ms |
-| Worst position | +0.0104 ms (+0.5 samples), 53.1 s into the recording |
-| Drift | -0.0008 ms (-0.0 samples) at the last click, -0.1 ms an hour |
+| Worst position | +0.0104 ms (+0.5 samples), 17.1 s into the recording |
+| Drift | +0.0046 ms (+0.2 samples) at the last click, +0.6 ms an hour |
+| Normal clicks compared with accents | +0.0031 ms (+0.2 samples) |
 | Dropouts | 0 |
 | Missing clicks | 0 |
 | Extra clicks | 0 |

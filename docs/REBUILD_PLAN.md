@@ -25,7 +25,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 |---|---|
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
-| 2. Real audio | Steps 1 to 4 done: sounds, mixer, playing through the sound card, and moving to another device. All "Rendered audio" and "Audio thread safety" checks pass on this computer. The owner has listened and thinks the sounds are fine. Changing devices is tested with simulated ones only: real headphones, and sleep and wake, are not tested. Next is step 5, `timing-check` |
+| 2. Real audio | All 6 steps done. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested yet, and needed to finish the phase: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Not started |
 | 4. Main screens | Not started |
 | 5. Remaining features | Not started |
