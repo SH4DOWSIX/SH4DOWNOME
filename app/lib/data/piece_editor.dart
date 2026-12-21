@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
-import 'first_section.dart';
+import 'library_editor.dart';
 import 'piece.dart';
 
 /// The open piece. Every edit is heard straight away.
@@ -26,37 +26,43 @@ class PieceEditor extends Notifier<Piece> {
   Engine get _engine => ref.read(engineProvider);
 
   @override
-  Piece build() => const Piece(name: 'New piece', sections: [firstSection]);
+  Piece build() =>
+      ref.watch(libraryProvider.select((library) => library.piece));
+
+  Piece get _piece => ref.read(libraryProvider).piece;
+
+  void _keep(Piece piece) =>
+      ref.read(libraryProvider.notifier).replacePiece(piece);
 
   /// The nearest possible tempo, from the next note.
   void changeTempo(int bpm) {
     final possible = bpm.clamp(Engine.slowestTempo, Engine.fastestTempo);
     if (!ref.read(isSpeedTrainerRunningProvider)) {
-      state = state.replaceSection(state.section.copyWith(bpm: possible));
+      _keep(_piece.replaceSection(_piece.section.copyWith(bpm: possible)));
     }
     _engine.changeTempo(possible);
   }
 
   void select(int index) {
-    if (index != state.selected) _play(state.select(index));
+    if (index != _piece.selected) _play(_piece.select(index));
   }
 
-  void addSection() => _play(state.addSection());
+  void addSection() => _play(_piece.addSection());
 
-  void removeSection() => _play(state.removeSection());
+  void removeSection() => _play(_piece.removeSection());
 
   /// The same section goes on, so there is nothing new to hear.
-  void moveSection(int places) => state = state.moveSection(places);
+  void moveSection(int places) => _keep(_piece.moveSection(places));
 
   void switchPolyrhythm() {
-    final section = state.section;
+    final section = _piece.section;
     final next = section.polyrhythm == null ? _firstPolyrhythm : null;
-    _play(state.replaceSection(section.withPolyrhythm(next)));
+    _play(_piece.replaceSection(section.withPolyrhythm(next)));
   }
 
   void _play(Piece piece) {
-    if (identical(piece, state)) return;
-    state = piece;
+    if (identical(piece, _piece)) return;
+    _keep(piece);
     _engine.changeSection(piece.section);
   }
 }

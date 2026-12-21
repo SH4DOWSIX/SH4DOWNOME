@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
-import 'data/first_section.dart';
+import 'data/library_editor.dart';
+import 'data/library_store.dart';
 import 'data/volume.dart';
 import 'engine/engine.dart';
 import 'engine/rust_engine.dart';
@@ -10,10 +11,19 @@ import 'engine/rust_engine.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final engine = await RustEngine.load();
-  engine.open(section: firstSection, volumePercent: firstVolumePercent);
+  final folder = LibraryFolder.ofUser();
+  final loaded = await folder.load(engine);
+  engine.open(
+    section: loaded.library.piece.section,
+    volumePercent: firstVolumePercent,
+  );
   runApp(
     ProviderScope(
-      overrides: [engineProvider.overrideWithValue(engine)],
+      overrides: [
+        engineProvider.overrideWithValue(engine),
+        libraryStoreProvider.overrideWithValue(folder),
+        loadedLibraryProvider.overrideWithValue(loaded),
+      ],
       child: const MainWindow(),
     ),
   );

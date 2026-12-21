@@ -57,6 +57,13 @@ class FakeEngine implements Engine {
   @override
   void changeVolume(int percent) => commands.add('volume $percent');
 
+  @override
+  bool canPlay(Section section) => section.notes.isNotEmpty;
+
+  @override
+  bool isCompound(int timeTop, int timeBottom) =>
+      timeBottom == 8 && timeTop > 3 && timeTop % 3 == 0;
+
   /// Good enough for equal notes. The real one is tested in Rust.
   @override
   Bar barOf(Section section) {

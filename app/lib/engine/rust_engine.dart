@@ -11,6 +11,7 @@ class RustEngine implements Engine {
   RustEngine._();
 
   static const _library = 'sh4downome_bridge.dll';
+  static const _largestByte = 255;
 
   static Future<RustEngine> load({String library = _library}) async {
     await RustLib.init(externalLibrary: ExternalLibrary.open(library));
@@ -38,6 +39,34 @@ class RustEngine implements Engine {
 
   @override
   void changeVolume(int percent) => api.changeVolume(percent: percent);
+
+  @override
+  bool canPlay(Section section) {
+    final ratio = section.polyrhythm;
+    // Larger numbers would be cut to a byte on their way to Rust.
+    final fitsRust = [
+      section.timeTop,
+      section.timeBottom,
+      if (ratio != null) ...[ratio.main, ratio.secondary],
+      for (final note in section.notes) ?note.tuplet,
+    ].every((number) => number >= 0 && number <= _largestByte);
+    if (!fitsRust ||
+        section.bpm < Engine.slowestTempo ||
+        section.bpm > Engine.fastestTempo) {
+      return false;
+    }
+    try {
+      sections.barOf(section: section);
+      return true;
+    } on Object {
+      // The engine says why as a text, which is not an exception.
+      return false;
+    }
+  }
+
+  @override
+  bool isCompound(int timeTop, int timeBottom) =>
+      sections.isCompound(timeTop: timeTop, timeBottom: timeBottom);
 
   @override
   Bar barOf(Section section) => sections.barOf(section: section);

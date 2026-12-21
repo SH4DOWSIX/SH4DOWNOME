@@ -4,7 +4,7 @@ import 'generated/api.dart';
 import 'generated/section.dart';
 
 export 'generated/api.dart' show Beat, Status;
-export 'generated/section.dart' hide barOf;
+export 'generated/section.dart' hide barOf, isCompound;
 
 /// The playback engine, as the rest of the app sees it.
 ///
@@ -26,6 +26,12 @@ abstract interface class Engine {
 
   /// From 0, which is silent, to 100.
   void changeVolume(int percent);
+
+  /// Whether this can be given to [changeSection] and [barOf].
+  bool canPlay(Section section);
+
+  /// Whether this time signature has beats of a dotted quarter, as 6/8 has.
+  bool isCompound(int timeTop, int timeBottom);
 
   /// Where every note of this section is in the bar.
   Bar barOf(Section section);

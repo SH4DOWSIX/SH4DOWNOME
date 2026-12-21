@@ -75,6 +75,14 @@ In Windows this is `%APPDATA%\SH4DOWSIX\SH4DOWNOME`.
 - **Older files** have no `presets` level: the pieces are at the top. Older notes have `duration` and `isDotted` instead of `noteValue`. See `noteValueFromLegacy`.
 - **Importing** replaces pieces with the same name, and keeps the existing custom pattern when names match.
 
+**Compound time in older files:** these lengths were damaged by the Qt app itself, and the import repairs them.
+
+- Up to version 2, a note was saved as a share of the beat: `1.0` for "Dotted Quarter", `1/3` for each of "Eighths (3 per beat)", `1/6` for each of "Sixteenths (6 per beat)" (`subdivisionselectordialog.cpp` in v2.0.2).
+- In 6/8, 9/8 and 12/8 the beat is a dotted quarter, which is three eighths or six 16ths. Version 3 and later read those shares as if the beat were a plain quarter (`presetmanager.cpp` passes `compoundTime = false`). So a dotted quarter became a quarter, an eighth became a triplet eighth, and so on. Every note is a third too short, and the rhythm runs 1.5 times too fast.
+- "Quarter Note" in 6/8 comes from version 1, which had no compound time. Version 2 gave it the length `1.0`, one click for every beat. In 6/8 that is a dotted quarter. Three quarter notes in a 6/8 bar would go against its two beats.
+- The import makes such notes half as long again, but only in compound time, only in subdivisions that do not fill the beat, and never in custom patterns.
+- Tempos are kept as they are. In version 1 the tempo counted the bottom number, so in 6/8 it counted eighths. A piece from then may need a third of its old number.
+
 `settings.ini`: `accentColor` (#960000), `soundSet` (Default), `volume` (90), `terminology` (Piece), `obsHidden` (true), `alwaysOnTop` (false), `beatWindowAuto` (false), `beatWindowSubdivisionStyle` (0), `beatWindowPolyrhythmStyle` (5). Defaults are in brackets. Style numbers are Classic, Pulse, Sweep, LCD, Stage, Polyrhythm, counting from 0.
 
 ## Sound files

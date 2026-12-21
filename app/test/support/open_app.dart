@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
+import 'package:sh4downome/data/library.dart';
+import 'package:sh4downome/data/library_editor.dart';
+import 'package:sh4downome/data/library_store.dart';
 import 'package:sh4downome/data/piece.dart';
-import 'package:sh4downome/data/piece_editor.dart';
 import 'package:sh4downome/engine/engine.dart';
 
 import 'fake_engine.dart';
@@ -36,22 +40,30 @@ final designPiece = Piece(
   ],
 );
 
-class _OpenPiece extends PieceEditor {
-  _OpenPiece(this._piece);
+/// Remembers what was saved.
+class FakeStore implements LibraryStore {
+  final saved = <Library>[];
 
-  final Piece _piece;
+  /// As when the disk is full.
+  var isBroken = false;
 
   @override
-  Piece build() => _piece;
+  Future<void> save(Library library) async {
+    if (isBroken) throw const FileSystemException();
+    saved.add(library);
+  }
 }
 
-/// Opens a window of the app at this size, with this piece.
+/// Opens a window of the app at this size, with this piece or these pieces.
 Future<void> openApp(
   WidgetTester tester,
   FakeEngine engine, {
   Widget app = const MainWindow(),
   Size size = narrowWindow,
   Piece? piece,
+  Library? library,
+  String? problem,
+  FakeStore? store,
 }) async {
   tester.view
     ..physicalSize = size
@@ -61,7 +73,14 @@ Future<void> openApp(
     ProviderScope(
       overrides: [
         engineProvider.overrideWithValue(engine),
-        if (piece != null) pieceProvider.overrideWith(() => _OpenPiece(piece)),
+        libraryStoreProvider.overrideWithValue(store ?? FakeStore()),
+        loadedLibraryProvider.overrideWithValue(
+          LoadedLibrary(
+            library ??
+                (piece == null ? Library.empty : Library(pieces: [piece])),
+            problem,
+          ),
+        ),
       ],
       child: app,
     ),

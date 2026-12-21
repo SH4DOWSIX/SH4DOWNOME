@@ -10,6 +10,12 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `core_polyrhythm`, `describe`, `in_beats`, `plan`, `tempo`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `try_from`, `try_from`
 
+/// Whether this time signature has beats of a dotted quarter, as 6/8 has.
+bool isCompound({required int timeTop, required int timeBottom}) => RustLib
+    .instance
+    .api
+    .crateSectionIsCompound(timeTop: timeTop, timeBottom: timeBottom);
+
 /// Works out a section's bar. Fails if the section cannot be played.
 Bar barOf({required Section section}) =>
     RustLib.instance.api.crateSectionBarOf(section: section);

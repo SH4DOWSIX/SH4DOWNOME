@@ -194,10 +194,14 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - The speed trainer counts real bars by length, also for custom patterns. When enough bars have passed, the tempo steps up the next time the pattern starts.
 - The Beat Window opens inside the app, from the button at the bottom right, on Windows and Android. On Windows, a switch in Settings also opens it in its own window. The two are independent, and can be open together.
 - In its own window, the Beat Window stays a separate program. It has no Tap, Start and close row, so that it is clean for OBS.
+- Pieces are saved in `pieces.json`, in the folder of the Qt app. The first time, the pieces are read from `presets.json`, which is never changed. Rhythms in 6/8, 9/8 and 12/8 that the Qt app damaged are repaired. [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md) explains how that is known.
 - The unused pendulum view is left out.
 - The tempo ruler has a number at every 10 BPM. The designs show it without numbers.
 - Count-in shows Off or On, like Polyrhythm. The box in the designs was not clear.
 - Problems, such as having no sound device, appear in a thin line above Tap and Start. The line is only there while there is a problem.
+- In a wide window, the screens that open over the main one take the place of the left column. The dial, tempo and Start stay visible and usable.
+- Where a screen has both an X and Done, changes are heard and seen straight away. Done keeps them, X puts everything back as it was when the screen opened.
+- The practice tools can be changed during playback without stopping it. A new timer value counts from the moment it is changed. The speed trainer starts or stops at the next bar, and its bar count begins again. When it is switched off, the tempo stays where it is until playback stops. The count-in is used at the next speed trainer step, or the next start.
 
 **Still needed**
 
@@ -205,5 +209,3 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
 | Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
-| How the screens that open over the main one look in a wide window. The designs only show them narrow. Settings fills the window for now | Phase 5 |
-| What happens when the count-in, speed trainer or timer is changed during playback. For now the engine uses the settings from when playback started. The Qt app stops playback when speed trainer values change or it is switched off | Phase 5 |

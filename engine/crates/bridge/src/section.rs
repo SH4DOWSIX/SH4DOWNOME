@@ -128,6 +128,12 @@ pub struct BarNote {
     pub stroke: Stroke,
 }
 
+/// Whether this time signature has beats of a dotted quarter, as 6/8 has.
+#[frb(sync)]
+pub fn is_compound(time_top: u8, time_bottom: u8) -> bool {
+    TimeSignature::new(time_top, time_bottom).is_ok_and(TimeSignature::is_compound)
+}
+
 /// Works out a section's bar. Fails if the section cannot be played.
 #[frb(sync)]
 pub fn bar_of(section: &Section) -> Result<Bar, String> {
@@ -343,6 +349,14 @@ mod tests {
         assert_eq!(bar.secondary_pulses, [0.0, 1.0]);
         assert_eq!(bar.length, 2.0);
         assert_eq!(bar_of(&ratio(true)).unwrap().main_pulses.len(), 8);
+    }
+
+    #[test]
+    fn compound_time_is_told_apart() {
+        assert!(is_compound(6, 8));
+        assert!(!is_compound(3, 8));
+        assert!(!is_compound(6, 4));
+        assert!(!is_compound(0, 8));
     }
 
     #[test]
