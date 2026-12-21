@@ -28,7 +28,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
 | 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited. The rhythm screens come in phase 5. Pieces are not saved yet. How closely the picture follows the sound: not tested |
-| 5. Remaining features | Next, on Windows |
+| 5. Remaining features | In progress on Windows. Done: saving pieces, and importing those of the Qt app. Next: Pieces, then the rhythm tabs, pattern editor, add section range, timer and speed, settings, export and import, Beat Window styles and keyboard shortcuts |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -155,7 +155,7 @@ One feature at a time, each finished with its tests before the next.
 
 **Pattern editor:** the pattern is written as sheet music, with proper beams, rests, dots, tuplet numbers, barlines and beat counts. Choose a note value, set rest, dotted, accent or tuplet, then tap Add, and the notation redraws. Tap a note in the pattern to change it, remove it or insert another after it; changes show straight away. Common rhythms can be added in one tap.
 
-Still to be drawn during the build: name entry, duplicate name and delete confirmations, custom colour, sound list, import list (marks pieces that will be overwritten), and the compound-time and tuplet pattern lists.
+The screens that the designs leave out are drawn in `design/drafts/`: name entry, duplicate name and delete confirmations, import list, the other pattern lists, sound list, custom colour, and the wording for pieces. They wait for the owner's approval.
 
 Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custom accent colours, Piece/Song/Preset wording, keyboard shortcuts, duplicate name handling, and choosing which pieces to export or import.
 
@@ -195,6 +195,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - The Beat Window opens inside the app, from the button at the bottom right, on Windows and Android. On Windows, a switch in Settings also opens it in its own window. The two are independent, and can be open together.
 - In its own window, the Beat Window stays a separate program. It has no Tap, Start and close row, so that it is clean for OBS.
 - Pieces are saved in `pieces.json`, in the folder of the Qt app. The first time, the pieces are read from `presets.json`, which is never changed. Rhythms in 6/8, 9/8 and 12/8 that the Qt app damaged are repaired. [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md) explains how that is known.
+- In 6/8 and other compound time, duplets and quadruplets are written as eighth notes, as is usual. The Qt app shows a duplet as quarter notes and a quadruplet as 16ths. They sound the same.
 - The unused pendulum view is left out.
 - The tempo ruler has a number at every 10 BPM. The designs show it without numbers.
 - Count-in shows Off or On, like Polyrhythm. The box in the designs was not clear.
@@ -208,4 +209,5 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 | Question | Needed by |
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
+| Whether the screens in `design/drafts/` are right | The next phase 5 step |
 | Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
