@@ -1,148 +1,107 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../engine/engine.dart';
-import '../../shared/beat_row.dart';
-import '../../shared/flat_button.dart';
+import '../../shared/controls/app_icon.dart';
+import '../../shared/dial/dial.dart';
+import '../../shared/play_bar.dart';
 import '../../shared/theme.dart';
+import 'dial_area.dart';
+import 'message_line.dart';
+import 'piece_header.dart';
+import 'practice_bar.dart';
+import 'section_list.dart';
+import 'tempo_ruler.dart';
 
-/// Start, Stop and tempo. The approved main screen replaces this in phase 4.
-class PlayerScreen extends ConsumerWidget {
-  const PlayerScreen({super.key});
+/// The main screen: the piece with its sections, and the dial with everything to play it.
+class PlayerScreen extends StatelessWidget {
+  const PlayerScreen({this.onBeatWindowPressed, super.key});
 
-  static const _buttonHeight = 68.0;
+  /// With the line on its right.
+  static const _sectionsWidth = 381.0;
+  static const _dialWidth = 560.0;
+
+  final VoidCallback? onBeatWindowPressed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(statusProvider).value;
-    final section = status?.section;
-    if (status == null || section == null) return const SizedBox.shrink();
-    final engine = ref.read(engineProvider);
-    final message = status.message;
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, room) => room.maxWidth >= _sectionsWidth + _dialWidth
+          ? _wide(room.maxWidth)
+          : _narrow(),
+    );
+  }
+
+  Widget _narrow() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: _Tempo(bpm: section.bpm)),
-        _BeatWindowButtons(
-          isOpen: status.isBeatWindowOpen,
-          isOnTop: status.isBeatWindowOnTop,
+        Expanded(
+          child: LayoutBuilder(builder: (_, room) => _top(room.maxHeight)),
         ),
-        BeatRow(beatsPerBar: section.timeTop),
-        if (message != null)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.quietText),
-              ),
-            ),
-          ),
-        SizedBox(
-          height: _buttonHeight,
-          child: FlatButton(
-            label: status.isPlaying ? 'Stop' : 'Start',
-            color: AppColors.startButton,
-            onPressed: status.isPlaying
-                ? engine.stop
-                : () => engine.start(const Practice(hasCountIn: false)),
-          ),
-        ),
+        ..._bottom(AppIcons.fullScreen),
       ],
     );
   }
-}
 
-class _BeatWindowButtons extends ConsumerWidget {
-  const _BeatWindowButtons({required this.isOpen, required this.isOnTop});
-
-  static const _height = 48.0;
-
-  final bool isOpen;
-  final bool isOnTop;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final engine = ref.read(engineProvider);
-    return SizedBox(
-      height: _height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: FlatButton(
-              label: isOpen ? 'Close Beat Window' : 'Open Beat Window',
-              onPressed: isOpen
-                  ? engine.closeBeatWindow
-                  : engine.openBeatWindow,
-            ),
-          ),
-          Expanded(
-            child: FlatButton(
-              label: 'On top: ${isOnTop ? 'on' : 'off'}',
-              semanticLabel: 'Keep the Beat Window on top',
-              isOn: isOnTop,
-              onPressed: () => engine.keepBeatWindowOnTop(!isOnTop),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Tempo extends ConsumerWidget {
-  const _Tempo({required this.bpm});
-
-  static const _steps = [-10, -1, 1, 10];
-  static const _stepButtonSize = Size(72, 48);
-
-  final int bpm;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  /// In a low window, the dial gets smaller first.
+  Widget _top(double height) {
+    const others =
+        PieceHeader.narrowHeight +
+        TempoRuler.height +
+        SectionList.smallestHeight;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '$bpm',
-              semanticsLabel: '$bpm beats per minute',
-              style: const TextStyle(fontSize: 120, height: 1.1),
-            ),
+        const PieceHeader(),
+        SizedBox(
+          height: (height - others).clamp(0, DialArea.narrowHeight),
+          child: const DialArea(size: DialSize.main),
+        ),
+        const TempoRuler(),
+        const Expanded(child: SectionList()),
+      ],
+    );
+  }
+
+  /// Whatever is left over is shared one to two, as in the design.
+  Widget _wide(double width) {
+    final spare = width - _sectionsWidth - _dialWidth;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          width: (_sectionsWidth + spare / 3).roundToDouble(),
+          decoration: const BoxDecoration(
+            border: Border(right: BorderSide(color: AppColors.lines)),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PieceHeader(isWide: true),
+              Expanded(child: SectionList()),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final step in _steps)
-              SizedBox.fromSize(
-                size: _stepButtonSize,
-                child: FlatButton(
-                  label: step < 0 ? '−${-step}' : '+$step',
-                  semanticLabel: step < 0
-                      ? 'Slower by ${-step}'
-                      : 'Faster by $step',
-                  onPressed: () => ref
-                      .read(engineProvider)
-                      .changeTempo(
-                        (bpm + step).clamp(
-                          Engine.slowestTempo,
-                          Engine.fastestTempo,
-                        ),
-                      ),
-                ),
-              ),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Expanded(child: DialArea(size: DialSize.wide)),
+              const TempoRuler(),
+              ..._bottom(AppIcons.window),
+            ],
+          ),
         ),
       ],
     );
   }
+
+  List<Widget> _bottom(AppIcons beatWindowIcon) => [
+    const PracticeBar(),
+    const MessageLine(),
+    PlayBar(
+      icon: beatWindowIcon,
+      iconLabel: 'Beat Window',
+      onIconPressed: onBeatWindowPressed,
+    ),
+  ];
 }

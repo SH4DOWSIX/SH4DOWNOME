@@ -23,7 +23,9 @@ constexpr wchar_t kBeatWindowClass[] = L"SH4DOWNOME_BEAT_WINDOW";
 std::unique_ptr<Win32Window> OpenMainWindow(flutter::DartProject& project) {
   auto window = std::make_unique<FlutterWindow>(project);
   bool is_open = window->Create(L"SH4DOWNOME", Win32Window::Point(10, 10),
-                                Win32Window::Size(480, 640));
+                                Win32Window::Size(1180, 800));
+  // app/test/features/player/fitting_test.dart checks that everything fits.
+  window->SetMinimumSize(Win32Window::Size(380, 560));
   return is_open ? std::move(window) : nullptr;
 }
 

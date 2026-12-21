@@ -18,26 +18,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> press(WidgetTester tester, String label) async {
-    await tester.tap(find.text(label));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('the main window opens, pins and closes it', (tester) async {
-    final engine = FakeEngine();
-    await open(tester, engine, const MainWindow());
-    await press(tester, 'Open Beat Window');
-    await press(tester, 'On top: off');
-    await press(tester, 'Close Beat Window');
-    await press(tester, 'On top: on');
-    expect(engine.commands, [
-      'open beat window',
-      'on top true',
-      'close beat window',
-      'on top false',
-    ]);
-  });
-
   testWidgets('it follows a tempo change made in the main window', (
     tester,
   ) async {

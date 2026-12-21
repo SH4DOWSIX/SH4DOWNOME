@@ -3,6 +3,8 @@
 #include <dwmapi.h>
 #include <flutter_windows.h>
 
+#include <algorithm>
+
 #include "resource.h"
 
 namespace {
@@ -51,6 +53,15 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
     enable_non_client_dpi_scaling(hwnd);
   }
   FreeLibrary(user32_module);
+}
+
+// Makes |window| smaller and moves it, as far as it takes to fit into |room|.
+RECT FitInto(const RECT& room, const RECT& window) {
+  LONG width = std::min(window.right - window.left, room.right - room.left);
+  LONG height = std::min(window.bottom - window.top, room.bottom - room.top);
+  LONG left = std::clamp(window.left, room.left, room.right - width);
+  LONG top = std::clamp(window.top, room.top, room.bottom - height);
+  return {left, top, left + width, top + height};
 }
 
 }  // namespace
@@ -139,11 +150,19 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
+  RECT frame = {Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
+                Scale(origin.x + size.width, scale_factor),
+                Scale(origin.y + size.height, scale_factor)};
+  MONITORINFO monitor_info{};
+  monitor_info.cbSize = sizeof(monitor_info);
+  if (GetMonitorInfo(monitor, &monitor_info)) {
+    frame = FitInto(monitor_info.rcWork, frame);
+  }
+
   HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
-      Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
-      Scale(size.width, scale_factor), Scale(size.height, scale_factor),
-      nullptr, nullptr, GetModuleHandle(nullptr), this);
+      window_class, title.c_str(), WS_OVERLAPPEDWINDOW, frame.left, frame.top,
+      frame.right - frame.left, frame.bottom - frame.top, nullptr,
+      nullptr, GetModuleHandle(nullptr), this);
 
   if (!window) {
     return false;
@@ -202,6 +221,17 @@ Win32Window::MessageHandler(HWND hwnd,
 
       return 0;
     }
+    case WM_GETMINMAXINFO: {
+      double scale_factor = FlutterDesktopGetDpiForHWND(hwnd) / 96.0;
+      auto limits = reinterpret_cast<MINMAXINFO*>(lparam);
+      limits->ptMinTrackSize = {
+          std::max<LONG>(limits->ptMinTrackSize.x,
+                         Scale(minimum_size_.width, scale_factor)),
+          std::max<LONG>(limits->ptMinTrackSize.y,
+                         Scale(minimum_size_.height, scale_factor))};
+      return 0;
+    }
+
     case WM_SIZE: {
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {
@@ -262,6 +292,10 @@ RECT Win32Window::GetClientArea() {
 
 HWND Win32Window::GetHandle() {
   return window_handle_;
+}
+
+void Win32Window::SetMinimumSize(const Size& size) {
+  minimum_size_ = size;
 }
 
 void Win32Window::SetQuitOnClose(bool quit_on_close) {

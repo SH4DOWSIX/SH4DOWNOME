@@ -1,0 +1,75 @@
+import '../engine/engine.dart';
+
+/// A list of sections to practise, and the one that is chosen. It never changes: edits give a new
+/// one.
+class Piece {
+  const Piece({required this.name, required this.sections, this.selected = 0});
+
+  final String name;
+
+  /// At least one.
+  final List<Section> sections;
+
+  /// The place of the chosen section in [sections].
+  final int selected;
+
+  Section get section => sections[selected];
+  bool get isFirstSelected => selected == 0;
+  bool get isLastSelected => selected == sections.length - 1;
+
+  Piece select(int index) => _with(sections, index);
+
+  /// Puts this in place of the chosen section.
+  Piece replaceSection(Section section) =>
+      _with([...sections]..[selected] = section, selected);
+
+  /// Adds a copy of the chosen section below it, and chooses the copy.
+  Piece addSection() => _with(
+    [...sections]..insert(
+      selected + 1,
+      section.copyWith(label: 'Section ${sections.length + 1}'),
+    ),
+    selected + 1,
+  );
+
+  /// Removes the chosen section, and chooses the one that takes its place. The last one stays.
+  Piece removeSection() {
+    if (sections.length == 1) return this;
+    final left = [...sections]..removeAt(selected);
+    return _with(left, selected.clamp(0, left.length - 1));
+  }
+
+  /// Moves the chosen section up or down by this many places, as far as there are any.
+  Piece moveSection(int places) {
+    final place = (selected + places).clamp(0, sections.length - 1);
+    return _with(
+      [...sections]
+        ..removeAt(selected)
+        ..insert(place, section),
+      place,
+    );
+  }
+
+  Piece _with(List<Section> sections, int selected) =>
+      Piece(name: name, sections: sections, selected: selected);
+}
+
+extension SectionEdits on Section {
+  Section copyWith({String? label, int? bpm}) =>
+      _with(label ?? this.label, bpm ?? this.bpm, polyrhythm);
+
+  /// Without a ratio, the notes play again.
+  Section withPolyrhythm(Polyrhythm? polyrhythm) =>
+      _with(label, bpm, polyrhythm);
+
+  Section _with(String label, int bpm, Polyrhythm? polyrhythm) => Section(
+    label: label,
+    bpm: bpm,
+    timeTop: timeTop,
+    timeBottom: timeBottom,
+    accents: accents,
+    notes: notes,
+    isCustom: isCustom,
+    polyrhythm: polyrhythm,
+  );
+}

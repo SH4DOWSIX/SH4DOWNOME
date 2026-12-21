@@ -52,6 +52,10 @@ class Win32Window {
   // window properties. Returns nullptr if the window has been destroyed.
   HWND GetHandle();
 
+  // The window cannot be made smaller than this. Scaled like the size given to
+  // |Create|.
+  void SetMinimumSize(const Size& size);
+
   // If true, closing this window will quit the application.
   void SetQuitOnClose(bool quit_on_close);
 
@@ -94,6 +98,8 @@ class Win32Window {
   static void UpdateTheme(HWND const window);
 
   bool quit_on_close_ = false;
+
+  Size minimum_size_{0, 0};
 
   // window handle for top level window.
   HWND window_handle_ = nullptr;

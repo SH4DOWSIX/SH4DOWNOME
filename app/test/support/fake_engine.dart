@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:sh4downome/data/first_section.dart';
+import 'package:sh4downome/data/piece.dart';
 import 'package:sh4downome/engine/engine.dart';
 
 /// Follows commands at once, and reports only the beats a test gives it.
@@ -44,7 +45,7 @@ class FakeEngine implements Engine {
   @override
   void changeTempo(int bpm) {
     commands.add('tempo $bpm');
-    show(_status.copyWith(section: sectionWith(bpm: bpm)));
+    show(_status.copyWith(section: _status.section?.copyWith(bpm: bpm)));
   }
 
   @override
