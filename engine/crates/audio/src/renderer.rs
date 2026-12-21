@@ -236,6 +236,7 @@ impl Renderer {
             Command::ChangePractice(practice) => self.mixer.change_practice(practice),
             Command::ChangeVolume(volume) => self.mixer.change_volume(volume),
             Command::ChangeSound(sound_set) => self.mixer.change_sound(sound_set),
+            Command::TrySound(sound_set) => self.mixer.try_sound(sound_set),
             Command::ChangeTempo(tempo) => self.mixer.change_tempo(tempo),
             Command::ChangeAccents(accents) => self.mixer.change_accents(accents),
             Command::ChangeBar(bar) => return self.mixer.change_bar(bar),

@@ -100,6 +100,12 @@ class FakeEngine implements Engine {
   void changeVolume(int percent) => commands.add('volume $percent');
 
   @override
+  void changeSound(SoundSet sound) => commands.add('sound ${sound.name}');
+
+  @override
+  void trySound(SoundSet sound) => commands.add('try sound ${sound.name}');
+
+  @override
   bool canPlay(Section section) => section.notes.isNotEmpty;
 
   @override

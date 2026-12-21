@@ -8,7 +8,7 @@ use common::{
     biggest_step, custom, delay, exact_sample, find_attacks, mixer, peak, quarters, render,
     render_in_blocks, sounds, tempo,
 };
-use sh4downome_audio::{SoundSet, Volume};
+use sh4downome_audio::{Mixer, SoundSet, Volume};
 use sh4downome_core::{NoteValue, Practice, Stroke, TransportEvent};
 
 const HZ: u32 = 48_000;
@@ -79,6 +79,40 @@ fn a_new_sound_starts_with_the_next_click() {
             assert!((out - sample * 0.5).abs() < 0.000_001);
         }
     }
+}
+
+#[test]
+fn trying_a_sound_while_stopped_plays_one_accented_click_of_it_at_once() {
+    let mut mixer = mixer(HZ, SoundSet::Metal, 50, quarters(&[]), 120);
+    mixer.try_sound(SoundSet::Cowbell);
+    let sound = render(&mut mixer, 48_000);
+
+    let accent = sounds(HZ).accent(SoundSet::Cowbell);
+    assert_eq!(find_attacks(&sound, HZ), [delay(HZ)]);
+    for (out, sample) in sound[delay(HZ)..].iter().zip(accent) {
+        assert!((out - sample * 0.5).abs() < 0.000_001);
+    }
+    // And the next playback uses it.
+    mixer.start(Practice::default());
+    let played = render(&mut mixer, 1_000);
+    let normal = sounds(HZ).normal(SoundSet::Cowbell);
+    for (out, sample) in played[delay(HZ)..].iter().zip(normal) {
+        assert!((out - sample * 0.5).abs() < 0.000_001);
+    }
+}
+
+#[test]
+fn trying_a_sound_while_playing_adds_no_click() {
+    let play = |change: fn(&mut Mixer)| {
+        let mut mixer = mixer(HZ, SoundSet::Metal, 50, quarters(&[]), 120);
+        mixer.start(Practice::default());
+        let mut sound = render(&mut mixer, 1_000);
+        change(&mut mixer);
+        sound.extend(render(&mut mixer, 47_000));
+        sound
+    };
+    let tried = play(|mixer| mixer.try_sound(SoundSet::Cowbell));
+    assert_eq!(tried, play(|mixer| mixer.change_sound(SoundSet::Cowbell)));
 }
 
 #[test]

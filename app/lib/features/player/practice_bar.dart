@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/practice_settings.dart';
-import '../../data/volume.dart';
+import '../../data/settings.dart';
+import '../../data/settings_editor.dart';
 import '../../shared/controls/app_icon.dart';
 import '../../shared/controls/buttons.dart';
 import '../../shared/controls/pressable.dart';
@@ -136,10 +137,12 @@ class _Volume extends ConsumerWidget {
           Expanded(
             child: ValueSlider(
               label: 'Volume',
-              value: ref.watch(volumeProvider),
+              value: ref.watch(
+                settingsProvider.select((settings) => settings.volumePercent),
+              ),
               min: 0,
-              max: 100,
-              onChanged: ref.read(volumeProvider.notifier).change,
+              max: Settings.mostVolumePercent,
+              onChanged: ref.read(settingsProvider.notifier).changeVolume,
             ),
           ),
         ],

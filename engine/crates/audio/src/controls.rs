@@ -20,6 +20,7 @@ pub enum Command {
     ChangePractice(Practice),
     ChangeVolume(Volume),
     ChangeSound(SoundSet),
+    TrySound(SoundSet),
     ChangeTempo(Tempo),
     ChangeAccents(Accents),
     ChangeBar(BarPlan),

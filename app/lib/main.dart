@@ -2,27 +2,37 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'data/app_folder.dart';
 import 'data/library_editor.dart';
 import 'data/library_store.dart';
-import 'data/volume.dart';
+import 'data/settings_editor.dart';
+import 'data/settings_store.dart';
 import 'engine/engine.dart';
 import 'engine/rust_engine.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final engine = await RustEngine.load();
-  final folder = LibraryFolder.ofUser();
-  final loaded = await folder.load(engine);
-  engine.open(
-    section: loaded.library.piece.section,
-    volumePercent: firstVolumePercent,
-  );
+  final folder = AppFolder.ofUser();
+  final pieces = LibraryFolder(folder);
+  final loaded = await pieces.load(engine);
+  final settingsFolder = SettingsFolder(folder);
+  final settings = await settingsFolder.load();
+  engine
+    ..open(
+      section: loaded.library.piece.section,
+      sound: settings.settings.sound,
+      volumePercent: settings.settings.volumePercent,
+    )
+    ..keepBeatWindowOnTop(settings.settings.isBeatWindowOnTop);
   runApp(
     ProviderScope(
       overrides: [
         engineProvider.overrideWithValue(engine),
-        libraryStoreProvider.overrideWithValue(folder),
+        libraryStoreProvider.overrideWithValue(pieces),
         loadedLibraryProvider.overrideWithValue(loaded),
+        settingsStoreProvider.overrideWithValue(settingsFolder),
+        loadedSettingsProvider.overrideWithValue(settings),
       ],
       child: const MainWindow(),
     ),

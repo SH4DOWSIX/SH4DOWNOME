@@ -9,6 +9,7 @@ use std::thread;
 use std::time::Instant;
 
 use flutter_rust_bridge::frb;
+use sh4downome_audio::Command;
 
 use crate::beat_window::{self, BeatWindow};
 use crate::frb_generated::StreamSink;
@@ -67,15 +68,48 @@ pub struct Status {
     pub is_beat_window_on_top: bool,
 }
 
+/// The sounds a click can have. Each has a normal and an accented version.
+#[allow(missing_docs, reason = "the names say it all")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SoundSet {
+    Default,
+    Wooden,
+    Wooden2,
+    Wooden3,
+    Bongo,
+    Cowbell,
+    Digital,
+    Drum,
+    Hihat,
+    Metal,
+}
+
+impl From<SoundSet> for sh4downome_audio::SoundSet {
+    fn from(set: SoundSet) -> Self {
+        match set {
+            SoundSet::Default => Self::Default,
+            SoundSet::Wooden => Self::Wooden,
+            SoundSet::Wooden2 => Self::Wooden2,
+            SoundSet::Wooden3 => Self::Wooden3,
+            SoundSet::Bongo => Self::Bongo,
+            SoundSet::Cowbell => Self::Cowbell,
+            SoundSet::Digital => Self::Digital,
+            SoundSet::Drum => Self::Drum,
+            SoundSet::Hihat => Self::Hihat,
+            SoundSet::Metal => Self::Metal,
+        }
+    }
+}
+
 /// Gets ready to play this section. Does nothing if that was done already.
 ///
 /// Fails if the section cannot be played.
 #[frb(sync)]
-pub fn open_player(section: Section, volume_percent: u8) -> Result<(), String> {
+pub fn open_player(section: Section, sound: SoundSet, volume_percent: u8) -> Result<(), String> {
     let mut playback = lock(&PLAYBACK);
     if playback.is_none() {
         let news = NEWS.clone();
-        *playback = Some(Playback::open(section, volume_percent, news)?);
+        *playback = Some(Playback::open(section, sound.into(), volume_percent, news)?);
     }
     Ok(())
 }
@@ -157,6 +191,23 @@ pub fn change_accents(accents: Vec<bool>) {
 pub fn change_volume(percent: u8) {
     if let Some(playback) = &*lock(&PLAYBACK) {
         playback.change_volume(percent);
+    }
+}
+
+/// Changes the sound from the next click.
+#[frb(sync)]
+pub fn change_sound(sound: SoundSet) {
+    if let Some(playback) = &*lock(&PLAYBACK) {
+        playback.send_only(Command::ChangeSound(sound.into()));
+    }
+}
+
+/// Changes the sound, and lets it be heard: while stopped, one accented click plays at once. While
+/// playing, the next click has it.
+#[frb(sync)]
+pub fn try_sound(sound: SoundSet) {
+    if let Some(playback) = &*lock(&PLAYBACK) {
+        playback.send_only(Command::TrySound(sound.into()));
     }
 }
 

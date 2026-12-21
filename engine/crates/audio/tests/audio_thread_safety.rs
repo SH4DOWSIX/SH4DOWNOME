@@ -170,6 +170,7 @@ fn mixing_leaves_memory_alone_whatever_changes() {
             mixer.change_accents(Accents::NONE.with(1, true));
             mixer.change_volume(Volume::from_percent((index % 101) as u8));
             mixer.change_sound(SoundSet::ALL[usize::from(index) % SoundSet::ALL.len()]);
+            mixer.try_sound(SoundSet::ALL[usize::from(index + 3) % SoundSet::ALL.len()]);
             match index % 40 {
                 20 => mixer.start(all_tools()),
                 39 => mixer.stop(),
@@ -210,6 +211,9 @@ fn the_callback_leaves_memory_alone_whatever_it_is_told() {
         )));
         controls.send(Command::ChangeSound(
             SoundSet::ALL[usize::from(index) % SoundSet::ALL.len()],
+        ));
+        controls.send(Command::TrySound(
+            SoundSet::ALL[usize::from(index + 3) % SoundSet::ALL.len()],
         ));
         match index % 40 {
             10 => controls.send(Command::ChangePractice(Practice {

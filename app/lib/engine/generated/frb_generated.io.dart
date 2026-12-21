@@ -135,6 +135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Section dco_decode_section(dynamic raw);
 
   @protected
+  SoundSet dco_decode_sound_set(dynamic raw);
+
+  @protected
   SpeedTrainer dco_decode_speed_trainer(dynamic raw);
 
   @protected
@@ -281,6 +284,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Section sse_decode_section(SseDeserializer deserializer);
+
+  @protected
+  SoundSet sse_decode_sound_set(SseDeserializer deserializer);
 
   @protected
   SpeedTrainer sse_decode_speed_trainer(SseDeserializer deserializer);
@@ -458,6 +464,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_section(Section self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sound_set(SoundSet self, SseSerializer serializer);
 
   @protected
   void sse_encode_speed_trainer(SpeedTrainer self, SseSerializer serializer);

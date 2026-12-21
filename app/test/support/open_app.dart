@@ -8,6 +8,9 @@ import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/library_editor.dart';
 import 'package:sh4downome/data/library_store.dart';
 import 'package:sh4downome/data/piece.dart';
+import 'package:sh4downome/data/settings.dart';
+import 'package:sh4downome/data/settings_editor.dart';
+import 'package:sh4downome/data/settings_store.dart';
 import 'package:sh4downome/engine/engine.dart';
 
 import 'fake_engine.dart';
@@ -86,6 +89,20 @@ class FakeStore implements LibraryStore {
   }
 }
 
+/// Remembers what was saved.
+class FakeSettingsStore implements SettingsStore {
+  final saved = <Settings>[];
+
+  /// As when the disk is full.
+  var isBroken = false;
+
+  @override
+  Future<void> save(Settings settings) async {
+    if (isBroken) throw const FileSystemException();
+    saved.add(settings);
+  }
+}
+
 /// Opens a window of the app at this size, with this piece or these pieces.
 Future<void> openApp(
   WidgetTester tester,
@@ -96,6 +113,8 @@ Future<void> openApp(
   Library? library,
   String? problem,
   FakeStore? store,
+  Settings settings = const Settings(),
+  FakeSettingsStore? settingsStore,
 }) async {
   tester.view
     ..physicalSize = size
@@ -106,6 +125,10 @@ Future<void> openApp(
       overrides: [
         engineProvider.overrideWithValue(engine),
         libraryStoreProvider.overrideWithValue(store ?? FakeStore()),
+        settingsStoreProvider.overrideWithValue(
+          settingsStore ?? FakeSettingsStore(),
+        ),
+        loadedSettingsProvider.overrideWithValue(LoadedSettings(settings)),
         loadedLibraryProvider.overrideWithValue(
           LoadedLibrary(
             library ??

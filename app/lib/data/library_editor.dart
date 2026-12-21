@@ -1,11 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
 import 'first_section.dart';
 import 'library.dart';
 import 'library_store.dart';
+import 'saver.dart';
 import 'piece.dart';
 
 /// Set where the app starts.
@@ -87,51 +86,19 @@ class LibraryProblem extends Notifier<String?> {
 }
 
 /// Saves for as long as someone listens to it.
-final librarySaverProvider = Provider<LibrarySaver>((ref) {
-  final saver = LibrarySaver._(ref);
-  ref.listen(libraryProvider, (_, _) => saver._saveSoon());
-  ref.onDispose(() => saver._soon?.cancel());
+final librarySaverProvider = Provider<Saver>((ref) {
+  final saver = Saver(() async {
+    final library = ref.read(libraryProvider);
+    var isSaved = true;
+    try {
+      await ref.read(libraryStoreProvider).save(library);
+    } on Exception {
+      isSaved = false;
+    }
+    if (!ref.mounted) return;
+    ref.read(libraryProblemProvider.notifier)._showSaved(isSaved: isSaved);
+  });
+  ref.listen(libraryProvider, (_, _) => saver.saveSoon());
+  ref.onDispose(saver.cancel);
   return saver;
 });
-
-class LibrarySaver {
-  LibrarySaver._(this._ref);
-
-  /// Dragging the tempo makes many changes in a row.
-  static const _delay = Duration(milliseconds: 500);
-
-  final Ref _ref;
-  Timer? _soon;
-
-  /// The saving that is going on. The next one waits for it.
-  Future<void> _last = Future.value();
-
-  void _saveSoon() {
-    _soon?.cancel();
-    _soon = Timer(_delay, () => unawaited(_save()));
-  }
-
-  /// Returns when everything is saved.
-  Future<void> finish() async {
-    if (_soon?.isActive ?? false) {
-      _soon?.cancel();
-      await _save();
-    }
-    await _last;
-  }
-
-  Future<void> _save() {
-    final library = _ref.read(libraryProvider);
-    final store = _ref.read(libraryStoreProvider);
-    return _last = _last.then((_) async {
-      var isSaved = true;
-      try {
-        await store.save(library);
-      } on Exception {
-        isSaved = false;
-      }
-      if (!_ref.mounted) return;
-      _ref.read(libraryProblemProvider.notifier)._showSaved(isSaved: isSaved);
-    });
-  }
-}

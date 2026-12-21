@@ -100,6 +100,9 @@ fn every_command_reaches_the_mixer() {
     compare(Command::ChangeSound(SoundSet::Cowbell), &mut |m| {
         m.change_sound(SoundSet::Cowbell);
     });
+    compare(Command::TrySound(SoundSet::Bongo), &mut |m| {
+        m.try_sound(SoundSet::Bongo);
+    });
     compare(Command::ChangeTempo(tempo(190)), &mut |m| {
         m.change_tempo(tempo(190));
     });

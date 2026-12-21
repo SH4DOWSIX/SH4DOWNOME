@@ -10,16 +10,20 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'section.dart';
 
 // These functions are ignored because they are not marked as `pub`: `lock`, `us_on_clock`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`
 
 /// Gets ready to play this section. Does nothing if that was done already.
 ///
 /// Fails if the section cannot be played.
-void openPlayer({required Section section, required int volumePercent}) =>
-    RustLib.instance.api.crateApiOpenPlayer(
-      section: section,
-      volumePercent: volumePercent,
-    );
+void openPlayer({
+  required Section section,
+  required SoundSet sound,
+  required int volumePercent,
+}) => RustLib.instance.api.crateApiOpenPlayer(
+  section: section,
+  sound: sound,
+  volumePercent: volumePercent,
+);
 
 /// Closes the Beat Window, fades out and lets go of the sound card. Returns when that is done.
 /// After that, there is no more news.
@@ -57,6 +61,15 @@ void changeAccents({required List<bool> accents}) =>
 /// From 0, which is silent, to 100.
 void changeVolume({required int percent}) =>
     RustLib.instance.api.crateApiChangeVolume(percent: percent);
+
+/// Changes the sound from the next click.
+void changeSound({required SoundSet sound}) =>
+    RustLib.instance.api.crateApiChangeSound(sound: sound);
+
+/// Changes the sound, and lets it be heard: while stopped, one accented click plays at once. While
+/// playing, the next click has it.
+void trySound({required SoundSet sound}) =>
+    RustLib.instance.api.crateApiTrySound(sound: sound);
 
 /// Every note from now on.
 Stream<Beat> watchBeats() => RustLib.instance.api.crateApiWatchBeats();
@@ -136,6 +149,20 @@ class Beat {
           note == other.note &&
           stroke == other.stroke &&
           bpm == other.bpm;
+}
+
+/// The sounds a click can have. Each has a normal and an accented version.
+enum SoundSet {
+  default_,
+  wooden,
+  wooden2,
+  wooden3,
+  bongo,
+  cowbell,
+  digital,
+  drum,
+  hihat,
+  metal,
 }
 
 /// What every window shows, whichever window changed it.

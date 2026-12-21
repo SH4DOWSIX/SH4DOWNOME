@@ -33,7 +33,12 @@ impl Playback {
     const FIRST_BAR_ID: u32 = 1;
 
     /// Gets ready to play this section.
-    pub fn open(section: Section, volume_percent: u8, news: News) -> Result<Self, String> {
+    pub fn open(
+        section: Section,
+        sound: SoundSet,
+        volume_percent: u8,
+        news: News,
+    ) -> Result<Self, String> {
         let tempo = section.tempo().map_err(in_words)?;
         let bar = section
             .plan()
@@ -49,7 +54,7 @@ impl Playback {
             .name("playback".to_owned())
             .spawn(move || {
                 // Loading the sounds takes a moment. Orders wait in the channel until then.
-                match Player::open(SoundSet::Default, volume, bar, tempo) {
+                match Player::open(sound, volume, bar, tempo) {
                     Ok(player) => run(player, &received, &news),
                     Err(problem) => {
                         news.change_status(|status| status.message = Some(no_sound(&problem)));
@@ -148,7 +153,12 @@ impl Playback {
 
     /// Changes the volume at once, from 0 to 100.
     pub fn change_volume(&self, percent: u8) {
-        self.send(Command::ChangeVolume(Volume::from_percent(percent)), |_| {});
+        self.send_only(Command::ChangeVolume(Volume::from_percent(percent)));
+    }
+
+    /// For commands that the status does not tell about.
+    pub fn send_only(&self, command: Command) {
+        self.send(command, |_| {});
     }
 
     /// The bar of this section, with a number of its own.

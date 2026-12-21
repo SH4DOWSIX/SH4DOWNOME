@@ -3,6 +3,7 @@
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
+use sh4downome_audio::SoundSet;
 use sh4downome_bridge::api::{Beat, Status};
 use sh4downome_bridge::section::{Note, NoteValue, Practice, Section, SpeedTrainer, Stroke};
 use sh4downome_bridge::{News, Playback};
@@ -32,7 +33,12 @@ fn section(bpm: u16, beats_per_bar: u8) -> Section {
 
 fn open(bpm: u16, beats_per_bar: u8) -> Result<(Playback, News), String> {
     let news = News::new();
-    let playback = Playback::open(section(bpm, beats_per_bar), SILENT, news.clone())?;
+    let playback = Playback::open(
+        section(bpm, beats_per_bar),
+        SoundSet::Default,
+        SILENT,
+        news.clone(),
+    )?;
     Ok((playback, news))
 }
 

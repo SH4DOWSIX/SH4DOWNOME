@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sh4downome/data/app_folder.dart';
 import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/library_store.dart';
 import 'package:sh4downome/data/piece.dart';
@@ -55,7 +56,7 @@ void main() {
   setUpAll(() async => engine = await loadRealEngine());
   setUp(() {
     directory = Directory.systemTemp.createTempSync('sh4downome');
-    folder = LibraryFolder(directory);
+    folder = LibraryFolder(AppFolder(directory));
   });
   tearDown(() => directory.deleteSync(recursive: true));
 
@@ -82,7 +83,7 @@ void main() {
   });
 
   test('the folder is made when it is not there', () async {
-    folder = LibraryFolder(Directory('${directory.path}/a/b'));
+    folder = LibraryFolder(AppFolder(Directory('${directory.path}/a/b')));
     expect((await folder.load(engine)).library, Library.empty);
     await folder.save(_library);
     expect((await folder.load(engine)).library.pieces, hasLength(2));

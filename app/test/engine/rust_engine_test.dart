@@ -12,7 +12,7 @@ void main() {
   test('commands reach the engine, and beats and status come back', () async {
     final engine = await RustEngine.load(library: _library);
     final section = sectionWith(bpm: 300, beats: 3);
-    engine.open(section: section, volumePercent: 0);
+    engine.open(section: section, sound: SoundSet.wooden3, volumePercent: 0);
     expect(engine.barOf(section).notes.map((note) => note.position), [0, 1, 2]);
 
     final status = <Status>[];

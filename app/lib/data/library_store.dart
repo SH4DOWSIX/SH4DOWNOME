@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../engine/engine.dart';
+import 'app_folder.dart';
 import 'library.dart';
 import 'piece_file.dart';
 import 'qt_file.dart';
@@ -15,29 +16,22 @@ abstract interface class LibraryStore {
 class LibraryFolder implements LibraryStore {
   LibraryFolder(this._folder);
 
-  /// The folder of the Qt app on Windows.
-  factory LibraryFolder.ofUser() => LibraryFolder(
-    Directory('${Platform.environment['APPDATA']}/SH4DOWSIX/SH4DOWNOME'),
-  );
-
   static const _fileName = 'pieces.json';
   static const _qtFileName = 'presets.json';
 
-  final Directory _folder;
-
-  File _file(String name) => File('${_folder.path}/$name');
+  final AppFolder _folder;
 
   /// The saved pieces. The first time, those of the Qt app. Never throws, but says what is wrong.
   Future<LoadedLibrary> load(Engine engine) async {
-    final saved = _file(_fileName);
+    final saved = _folder.file(_fileName);
     if (saved.existsSync()) {
       final loaded = await _read(saved, readPieceFile, engine);
       if (loaded.problem == null) return loaded;
       // The next save would lose what could not be read.
-      final kept = await _keep(saved);
+      final kept = await _folder.keep(_fileName);
       return LoadedLibrary(loaded.library, '${loaded.problem}. $kept');
     }
-    final old = _file(_qtFileName);
+    final old = _folder.file(_qtFileName);
     if (old.existsSync()) return _read(old, readQtFile, engine);
     return const LoadedLibrary(Library.empty);
   }
@@ -66,25 +60,9 @@ class LibraryFolder implements LibraryStore {
           'Could not be read: $name, and ${others.length} more',
       };
 
-  Future<String> _keep(File file) async {
-    final time = DateTime.now().toIso8601String().replaceAll(':', '.');
-    final name = 'pieces before $time.json';
-    try {
-      await file.copy(_file(name).path);
-      return 'The file is kept as $name';
-    } on FileSystemException {
-      return 'The file could not be copied';
-    }
-  }
-
   @override
-  Future<void> save(Library library) async {
-    await _folder.create(recursive: true);
-    // Written next to it first, so that a full disk or a power cut leaves the old one.
-    final written = _file('$_fileName.new');
-    await written.writeAsString(writePieceFile(library), flush: true);
-    await written.rename(_file(_fileName).path);
-  }
+  Future<void> save(Library library) =>
+      _folder.write(_fileName, writePieceFile(library));
 }
 
 class LoadedLibrary {

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/library_editor.dart';
+import 'data/settings_editor.dart';
 import 'engine/engine.dart';
 import 'features/beat_window/beat_window_screen.dart';
 import 'features/beat_window/follow_main_window.dart';
@@ -46,7 +47,9 @@ class _MainWindowState extends ConsumerState<MainWindow> {
   void initState() {
     super.initState();
     // Every change is saved while this window is there.
-    ref.listenManual(librarySaverProvider, (_, _) {});
+    ref
+      ..listenManual(librarySaverProvider, (_, _) {})
+      ..listenManual(settingsSaverProvider, (_, _) {});
     _lifecycle = AppLifecycleListener(onExitRequested: _fadeOutAndExit);
   }
 
@@ -58,6 +61,7 @@ class _MainWindowState extends ConsumerState<MainWindow> {
 
   Future<AppExitResponse> _fadeOutAndExit() async {
     await ref.read(librarySaverProvider).finish();
+    await ref.read(settingsSaverProvider).finish();
     await ref.read(engineProvider).close();
     return AppExitResponse.exit;
   }

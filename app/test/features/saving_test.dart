@@ -61,4 +61,27 @@ void main() {
     await openApp(tester, FakeEngine(), problem: 'Could not be read: Étude');
     expect(find.text('Could not be read: Étude'), findsOneWidget);
   });
+
+  testWidgets('settings are saved, also when the app closes, and say when '
+      'saving fails', (tester) async {
+    final settingsStore = FakeSettingsStore();
+    final engine = FakeEngine();
+    await openApp(tester, engine, settingsStore: settingsStore);
+    final volume = find.bySemanticsLabel('Volume');
+    await tester.tap(volume);
+    await tester.pump(longEnough);
+    expect(settingsStore.saved.single.volumePercent, isNot(90));
+    expect(engine.commands, contains(startsWith('volume ')));
+
+    settingsStore.isBroken = true;
+    await tester.tapAt(tester.getRect(volume).centerLeft);
+    await tester.pump(longEnough);
+    await tester.pump();
+    expect(find.text('Your settings could not be saved'), findsOneWidget);
+
+    settingsStore.isBroken = false;
+    await tester.tapAt(tester.getRect(volume).centerRight - const Offset(1, 0));
+    await WidgetsBinding.instance.handleRequestAppExit();
+    expect(settingsStore.saved, hasLength(2));
+  });
 }

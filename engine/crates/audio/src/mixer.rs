@@ -116,6 +116,15 @@ impl Mixer {
         self.sound_set = sound_set;
     }
 
+    /// Changes the sound, and lets it be heard: while stopped, one accented click plays at once.
+    /// While playing, the next click has it, and no click is added between.
+    pub fn try_sound(&mut self, sound_set: SoundSet) {
+        self.change_sound(sound_set);
+        if !self.is_playing() && self.stop_fade.is_none() {
+            self.voices.start(sound_set, true);
+        }
+    }
+
     /// See [`Transport::change_tempo`].
     pub fn change_tempo(&mut self, tempo: Tempo) {
         self.transport.change_tempo(tempo);

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/settings_editor.dart';
 import '../../engine/engine.dart';
 import '../../shared/controls/setting_row.dart';
 import '../../shared/controls/sheet.dart';
@@ -56,8 +57,12 @@ class _BeatWindowSettings extends ConsumerWidget {
         SwitchRow(
           label: 'Always on top',
           explanation: _onlyHere,
-          isOn: status?.isBeatWindowOnTop ?? false,
-          onChanged: engine.keepBeatWindowOnTop,
+          isOn: ref.watch(
+            settingsProvider.select((settings) => settings.isBeatWindowOnTop),
+          ),
+          onChanged: (isOnTop) => ref
+              .read(settingsProvider.notifier)
+              .keepBeatWindowOnTop(isOnTop: isOnTop),
         ),
       ],
     );

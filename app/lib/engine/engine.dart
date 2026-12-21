@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'generated/api.dart';
 import 'generated/section.dart';
 
-export 'generated/api.dart' show Beat, Status;
+export 'generated/api.dart' show Beat, SoundSet, Status;
 export 'generated/section.dart'
     hide barOf, beatsInBar, canBeWritten, isCompound, subdivisionsIn;
 
@@ -46,6 +46,12 @@ abstract interface class Engine {
 
   /// From 0, which is silent, to 100.
   void changeVolume(int percent);
+
+  /// Applies from the next click.
+  void changeSound(SoundSet sound);
+
+  /// Like [changeSound], and while stopped, one accented click plays at once.
+  void trySound(SoundSet sound);
 
   /// Whether this can be given to [changeSection] and [barOf].
   bool canPlay(Section section);

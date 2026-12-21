@@ -19,8 +19,15 @@ class RustEngine implements Engine {
   }
 
   /// Gets ready to play this section. For the main window.
-  void open({required Section section, required int volumePercent}) =>
-      api.openPlayer(section: section, volumePercent: volumePercent);
+  void open({
+    required Section section,
+    required SoundSet sound,
+    required int volumePercent,
+  }) => api.openPlayer(
+    section: section,
+    sound: sound,
+    volumePercent: volumePercent,
+  );
 
   /// Has the main window tell this one what happens. For the Beat Window.
   void followMainWindow() => api.followMainWindow();
@@ -49,6 +56,12 @@ class RustEngine implements Engine {
 
   @override
   void changeVolume(int percent) => api.changeVolume(percent: percent);
+
+  @override
+  void changeSound(SoundSet sound) => api.changeSound(sound: sound);
+
+  @override
+  void trySound(SoundSet sound) => api.trySound(sound: sound);
 
   @override
   bool canPlay(Section section) {
