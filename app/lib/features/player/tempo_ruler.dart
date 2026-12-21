@@ -121,6 +121,11 @@ class _RulerPainter extends CustomPainter {
   static const _lineLength = 12.0;
   static const _longLineEvery = 10;
   static const _longLineLength = 22.0;
+  static const _numberTop = 25.0;
+
+  /// How far from the middle a number starts to fade, and where it is gone.
+  static const _fadeStart = 28.0;
+  static const _fadeEnd = 14.0;
 
   /// In the middle.
   final double tempo;
@@ -137,14 +142,37 @@ class _RulerPainter extends CustomPainter {
 
     for (var bpm = 0; bpm <= Engine.fastestTempo; bpm++) {
       final x = middle + (bpm - tempo) * widthPerBpm;
-      if (x < -1 || x > size.width + 1) continue;
+      // A number is wider than its line.
+      if (x < -_fadeEnd || x > size.width + _fadeEnd) continue;
       if (bpm % _longLineEvery == 0) {
         line(x, 2, _longLineLength, AppColors.light);
+        if (bpm > 0) _paintNumber(canvas, bpm, x, (x - middle).abs());
       } else {
         line(x, 1, _lineLength, _lineColor);
       }
     }
     line(middle, 2, size.height, AppColors.accent);
+  }
+
+  /// The line in the middle never runs through a number. The dial shows that tempo already.
+  void _paintNumber(Canvas canvas, int bpm, double x, double fromMiddle) {
+    final opacity = ((fromMiddle - _fadeEnd) / (_fadeStart - _fadeEnd)).clamp(
+      0.0,
+      1.0,
+    );
+    if (opacity == 0) return;
+    final number = TextPainter(
+      text: TextSpan(
+        text: '$bpm',
+        style: AppText.normal
+            .merge(AppText.quiet)
+            .copyWith(color: AppColors.quietText.withValues(alpha: opacity)),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    number
+      ..paint(canvas, Offset(x - number.width / 2, _numberTop))
+      ..dispose();
   }
 
   @override

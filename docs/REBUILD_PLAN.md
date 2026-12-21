@@ -195,6 +195,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - The Beat Window opens inside the app, from the button at the bottom right, on Windows and Android. On Windows, a switch in Settings also opens it in its own window. The two are independent, and can be open together.
 - In its own window, the Beat Window stays a separate program. It has no Tap, Start and close row, so that it is clean for OBS.
 - The unused pendulum view is left out.
+- The tempo ruler has a number at every 10 BPM. The designs show it without numbers.
 - Count-in shows Off or On, like Polyrhythm. The box in the designs was not clear.
 - Problems, such as having no sound device, appear in a thin line above Tap and Start. The line is only there while there is a problem.
 
