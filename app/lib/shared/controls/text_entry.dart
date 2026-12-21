@@ -9,6 +9,7 @@ class TextEntry extends StatefulWidget {
     required this.label,
     this.hint,
     this.isFirst = false,
+    this.fontSize = 18,
     this.onChanged,
     this.onEntered,
     super.key,
@@ -24,6 +25,7 @@ class TextEntry extends StatefulWidget {
 
   /// Whether it can be typed in straight away, without pressing it first.
   final bool isFirst;
+  final double fontSize;
   final ValueChanged<String>? onChanged;
 
   /// After Enter.
@@ -35,8 +37,6 @@ class TextEntry extends StatefulWidget {
 
 class _TextEntryState extends State<TextEntry>
     implements TextSelectionGestureDetectorBuilderDelegate {
-  static const _fontSize = 18.0;
-
   final _focus = FocusNode();
 
   /// Lets the mouse place the cursor and select text.
@@ -60,7 +60,7 @@ class _TextEntryState extends State<TextEntry>
   @override
   Widget build(BuildContext context) {
     final style = DefaultTextStyle.of(context).style
-        .copyWith(fontSize: _fontSize);
+        .copyWith(fontSize: widget.fontSize);
     final hint = widget.hint;
     return Semantics(
       label: widget.label,
@@ -90,7 +90,7 @@ class _TextEntryState extends State<TextEntry>
                 focusNode: _focus,
                 autofocus: widget.isFirst,
                 style: style,
-                cursorColor: AppColors.accent,
+                cursorColor: Accent.of(context),
                 backgroundCursorColor: AppColors.lines,
                 selectionColor: AppColors.outline,
                 rendererIgnoresPointer: true,

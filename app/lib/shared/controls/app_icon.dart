@@ -8,6 +8,9 @@ enum AppIcons {
   down('M6 9l6 6 6 -6'),
   plus('M12 5v14M5 12h14'),
   minus('M5 12h14'),
+
+  /// Opens another screen.
+  next('M9 6l6 6-6 6'),
   close('M6 6l12 12M18 6L6 18'),
   settings(
     'M4 7h9M17 7h3M4 17h3M11 17h9'

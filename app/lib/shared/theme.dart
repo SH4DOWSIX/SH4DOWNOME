@@ -23,6 +23,30 @@ abstract final class AppColors {
 
   /// Over the screen that a dialog opens above.
   static const behindDialog = Color(0xB3000000);
+
+  /// The accent colours that Settings offers, by name. Any other can be made there too.
+  static const accentChoices = {
+    'Red': accent,
+    'Orange': Color(0xFFC2570C),
+    'Green': Color(0xFF2F8F4E),
+    'Blue': Color(0xFF2F6FDB),
+    'Violet': Color(0xFF8250DF),
+  };
+}
+
+/// The accent colour the user chose, for what is selected or sounding right now.
+class Accent extends InheritedWidget {
+  const Accent({required this.colour, required super.child, super.key});
+
+  final Color colour;
+
+  /// [AppColors.accent] where no other was chosen.
+  static Color of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Accent>()?.colour ??
+      AppColors.accent;
+
+  @override
+  bool updateShouldNotify(Accent old) => old.colour != colour;
 }
 
 abstract final class AppText {

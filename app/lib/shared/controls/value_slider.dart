@@ -11,6 +11,7 @@ class ValueSlider extends StatefulWidget {
     required this.min,
     required this.max,
     required this.onChanged,
+    this.unit,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class ValueSlider extends StatefulWidget {
   final int min;
   final int max;
   final ValueChanged<int> onChanged;
+
+  /// What a screen reader says after the value, such as ms.
+  final String? unit;
 
   @override
   State<ValueSlider> createState() => _ValueSliderState();
@@ -44,12 +48,13 @@ class _ValueSliderState extends State<ValueSlider> {
   @override
   Widget build(BuildContext context) {
     final value = widget.value;
+    final unit = widget.unit == null ? '' : ' ${widget.unit}';
     return Semantics(
       slider: true,
       label: widget.label,
-      value: '$value',
-      increasedValue: '${(value + 1).clamp(widget.min, widget.max)}',
-      decreasedValue: '${(value - 1).clamp(widget.min, widget.max)}',
+      value: '$value$unit',
+      increasedValue: '${(value + 1).clamp(widget.min, widget.max)}$unit',
+      decreasedValue: '${(value - 1).clamp(widget.min, widget.max)}$unit',
       onIncrease: () => _changeTo(value + 1),
       onDecrease: () => _changeTo(value - 1),
       child: FocusableActionDetector(
