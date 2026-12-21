@@ -1,0 +1,193 @@
+# SH4DOWNOME rebuild plan
+
+Rebuild the app with a Rust playback engine and a Flutter interface. Windows and Android ship first.
+
+Priorities, in order:
+
+1. Playback with rock solid timing: no drift, no stutter, no unexpected restarts.
+2. Code that is easy to read and easy to change.
+3. One cohesive interface across phone, desktop and the Beat Window.
+4. Every current feature kept, and existing pieces carried over.
+
+| Document | What it covers |
+|---|---|
+| This plan | What gets built, in what order, and when each phase is finished |
+| [CODE_STANDARDS.md](CODE_STANDARDS.md) | How the code is organised and written |
+| [TESTING.md](TESTING.md) | How the app and its timing are proven to work |
+| [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md) | What the Qt app does today, including its bugs |
+| [design/](design/) | The approved screens, as images and as source |
+
+The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (private to the owner).
+
+## Status
+
+| Phase | State |
+|---|---|
+| 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
+| 1. Timing engine | Not started |
+| 2. Real audio | Not started |
+| 3. Prove the risky parts | Not started |
+| 4. Main screens | Not started |
+| 5. Remaining features | Not started |
+| 6. Release | Not started |
+
+Update this table as work finishes. Work happens on the `rebuild` branch.
+
+Everything stays local until the app is finished and working. Do not push before the owner says so. Until then, `cargo xtask check` on this computer is the check that counts.
+
+## The old code
+
+The Qt code is replaced, not tidied up. Cleaning code that is about to be removed would only delay the new app.
+
+- It stays in `src/`, unchanged and buildable, as the reference for behaviour and for side-by-side timing tests.
+- Nothing is translated line by line. New code is written from [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md).
+- At release, the Qt code moves to its own branch and leaves this one.
+
+## How it fits together
+
+| Part | Technology | Job |
+|---|---|---|
+| `engine/crates/core` | Rust, no audio or interface dependencies | Works out where every click goes. Fully testable without a sound card |
+| `engine/crates/audio` | Rust, `cpal` | Fills the sound card's buffer, mixes clicks, handles device changes |
+| `engine/crates/bridge` | Rust, `flutter_rust_bridge` | Commands in, beat events out. No logic |
+| `engine/crates/timing-check` | Rust, command line | Plays patterns, records the output and measures the timing |
+| `app/` | Flutter | All screens, pieces and settings |
+
+Dart never triggers a click. It sends commands and draws what the engine reports.
+
+### Playback rules
+
+- The audio thread never locks, allocates or frees memory, reads files or logs. Commands and events use fixed-size lock-free queues.
+- Click positions are calculated as exact fractions from the last tempo change, never by adding up rounded beat lengths. Rounding can then never build up.
+- Every click sound is trimmed so its attack starts at the click position. The current sound files start with different amounts of silence.
+- Tempo, accent, volume and sound changes apply without stopping. Tempo and accents apply at the next click. Time signature, subdivision and polyrhythm changes apply at the next bar.
+- The speed trainer, count-in and practice timer run inside the engine, so they stay exact with the screen off.
+- Stop and device changes use a short fade, so there is no pop.
+- Overlapping clicks go through a limiter, so they cannot distort.
+- All click sounds are decoded and converted to the device's sample rate before playback starts.
+- Each beat event carries the time it should be heard. The interface uses that, plus the user's visual sync setting, to draw the beat.
+
+## Phase 0: project setup
+
+1. Create the Rust workspace in `engine/` with empty `core`, `audio` and `timing-check` crates. The `bridge` crate and `app/` come in phase 3.
+2. Set up formatting and lint rules, and one command that runs every check.
+3. Run those checks on GitHub for every push.
+4. Copy the 20 click sounds into `engine/assets/sounds/`, renamed to match the sound set names. Ask the owner where the sounds came from and confirm they can be redistributed.
+
+**Done when** the check command passes on this computer and on GitHub.
+
+## Phase 1: timing engine
+
+Everything in `core`. Each step is written with its tests before the next one starts.
+
+1. **Note lengths and patterns:** note values, dots, tuplets and rests as exact fractions of a beat.
+2. **Meter:** time signatures, including compound time, and accents.
+3. **Bar plan:** turn meter, subdivision, custom pattern or polyrhythm into a list of clicks at exact positions.
+4. **Timeline:** turn bar plans and tempo into sample positions, with tempo changes that never accumulate error.
+5. **Transport:** start, stop, count-in, speed trainer and practice timer.
+6. **Live changes:** apply each kind of change at the right moment without restarting.
+
+**Done when** all "Timing calculations" checks in [TESTING.md](TESTING.md) pass, and every built-in pattern matches the Qt app except for the differences listed in [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md).
+
+## Phase 2: real audio
+
+1. Load, trim and resample the click sounds.
+2. Mix clicks into the output, with fades and the limiter. Test this without a sound card first.
+3. Play through the sound card, using lock-free queues for commands and events.
+4. Recover when headphones are plugged in or removed, or the default device changes.
+5. Build `timing-check`: play any pattern, record the output, report the timing.
+6. Measure the Qt app the same way, for a before and after comparison.
+
+**Done when** the "Rendered audio", "Audio thread safety" and Windows "Real output" checks pass, and the owner has listened to it and is happy.
+
+## Phase 3: prove the risky parts
+
+Install Flutter and the Rust Android targets, then build a bare app with Start, Stop and tempo.
+
+- **Beat Window:** open a second window on Windows, capture it in OBS, keep it on top. Fallback: a small separate program that receives beats from the main app.
+- **Android background play:** keep playing with the screen off, using a media playback foreground service with a notification. Handle calls, audio focus and unplugged headphones.
+- **Audio on a real phone:** if `cpal` performs badly, swap the output layer for `oboe` or miniaudio. `core` does not change.
+
+**Done when** the Android "Real output" checks pass, including with the screen off, and the Beat Window approach is chosen.
+
+## Phase 4: main screens
+
+The chosen design is the Dial. One bar is one turn of the dial.
+
+- **Outer ring:** beats. Accented beats are thicker, the current beat is in the accent colour.
+- **Ticks:** notes, placed at their true time in the bar. Accents are longer, rests are small circles. This works for uneven and very long custom patterns.
+- **Polyrhythm:** replaces the ticks with filled dots (main) and open rings (secondary).
+- **Ruler:** drag to change tempo. Tap the number to type one.
+
+Steps:
+
+1. **Shared parts:** colours, type, buttons, steppers, sheets, music notation and the dial. Each is viewable on its own in a gallery screen.
+2. **Main screen** in its narrow and wide layouts.
+3. **Beat Window.**
+
+**Done when** a section can be selected, edited and played on both layouts, with visuals matching the sound.
+
+## Phase 5: remaining features
+
+One feature at a time, each finished with its tests before the next.
+
+| Current view | New screen | Design |
+|---|---|---|
+| Main window | Main, plus a two-column wide window (built in phase 4) | `Dial`, `DialWide`, `DialCases` |
+| Beat Window styles | All six kept, plus Dial and Score | `DialBeat`, `DialStyles` |
+| Time signature sheet | Rhythm, first tab | `DialTime` |
+| Subdivision sheet | Rhythm, second tab | `DialSubdivision` |
+| Polyrhythm sheet | Rhythm, third tab | `DialPoly` |
+| Custom subdivision editor | Pattern editor | `DialEditor` |
+| Piece picker, rename, delete | Pieces, with search | `DialPieces` |
+| Bulk add | Add section range | `DialRange` |
+| Timer, speed trainer, count-in | On and off from Main, values in Timer and speed | `DialPractice` |
+| Settings, colour picker, updates | Settings | `DialSettings` |
+| Backup and restore | Export pieces, Import pieces | `DialExport` |
+
+**Pattern editor:** the pattern is written as sheet music, with proper beams, rests, dots, tuplet numbers, barlines and beat counts. Choose a note value, set rest, dotted, accent or tuplet, then tap Add, and the notation redraws. Tap a note in the pattern to change it, remove it or insert another after it; changes show straight away. Common rhythms can be added in one tap.
+
+Still to be drawn during the build: name entry, duplicate name and delete confirmations, custom colour, sound list, import list (marks pieces that will be overwritten), and the compound-time and tuplet pattern lists.
+
+Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custom accent colours, Piece/Song/Preset wording, keyboard shortcuts, duplicate name handling, and choosing which pieces to export or import.
+
+### Existing data
+
+- Read the current `presets.json` format, including custom patterns, and import it on first run.
+- Never change the original file. The new app saves to its own file, with a version number for future changes.
+- Test with copies of real files from the current version. Never commit anyone's personal pieces.
+
+**Done when** every row above works on Windows and Android, and the by-hand checklist in [TESTING.md](TESTING.md) passes.
+
+## Phase 6: release
+
+- Windows installer or zip, and a properly signed Android release build. Current APKs are debug builds. Anyone using one must export their pieces and uninstall it before installing a build signed with a different key.
+- Run the full timing report on both platforms.
+- Beta alongside the Qt version, then replace it.
+- Update the README, website and screenshots.
+
+**Done when** the beta has run without a playback fault being reported, and the full timing report passes for the exact files being released.
+
+## Risks
+
+| Risk | Response |
+|---|---|
+| Second window is unreliable in Flutter | Tested in phase 3, with a separate program as the fallback |
+| Android audio varies by device | Test on real phones early. The output layer can be swapped |
+| Bluetooth delay | Clicks stay even. Visual sync setting lines up the display |
+| Imported pieces sound different | Compare old and new engines pattern by pattern |
+
+## Decisions
+
+**Made**
+
+- Rust engine, Flutter interface, Dial design, sheet-music pattern editor.
+- A 32nd-note triplet lasts its correct written length, a twelfth of a quarter-note beat. The Qt app plays it as a third of a beat, so imported patterns that use it will play differently.
+
+**Still needed**
+
+| Question | Needed by |
+|---|---|
+| Where the click sounds came from, and whether they can be redistributed | First push |
+| Which Android phone to test on | Phase 3 |
+| Whether the unused pendulum view should become a Beat Window style. It is left out unless wanted | Phase 4 |

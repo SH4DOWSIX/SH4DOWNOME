@@ -1,0 +1,28 @@
+# Build output
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*_autogen/
+
+# Qt Creator / IDE (machine-specific)
+CMakeLists.txt.user*
+qtcsettings.cmake
+.qtcreator/
+.vscode/
+.idea/
+
+# Android packages and signing keys
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Rust build output
+target/

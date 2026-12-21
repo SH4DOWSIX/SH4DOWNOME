@@ -154,9 +154,11 @@ For Android packaging with the current Qt 6.11.1 setup:
 ```bash
 git clone https://github.com/SH4DOWSIX/SH4DOWNOME.git
 cd SH4DOWNOME
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64
+cmake --build build
 ```
+
+Replace `D:/Qt/6.11.1/mingw_64` with your own Qt path. The MinGW `bin` folder and the Ninja folder from `Qt/Tools` need to be on your `PATH`.
 
 Qt Creator is recommended for Android builds because it handles the Qt Android kit, ABI selection, deployment JSON, and `androiddeployqt` packaging workflow.
 

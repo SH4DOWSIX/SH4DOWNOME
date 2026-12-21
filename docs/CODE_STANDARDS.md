@@ -1,0 +1,99 @@
+# Code standards
+
+The goal is code that someone new can read, find their way around and change without breaking something else.
+
+## Layout
+
+```
+engine/                     Rust workspace
+  assets/sounds/            Click sounds
+  crates/
+    core/src/
+      note.rs               Note values, dots, tuplets
+      pattern.rs            Rhythms made of notes and rests
+      meter.rs              Time signatures, compound time, accents
+      polyrhythm.rs
+      bar.rs                One bar as a list of clicks
+      timeline.rs           Exact click positions across tempo changes
+      transport.rs          Start, stop, count-in, speed trainer, timer
+    audio/src/
+      sounds.rs             Loading, trimming, resampling
+      mixer.rs              Clicks to audio, fades, limiter
+      output.rs             Sound card
+      queue.rs              Commands in, events out
+    bridge/                 Flutter interface to the engine
+    timing-check/           Plays, records and measures
+    xtask/                  The command that runs every check
+app/                        Flutter
+  lib/
+    engine/                 The only Dart code that talks to the bridge
+    data/                   Pieces, settings, import and export
+    features/               One folder per screen: player, rhythm, pattern_editor,
+                            pieces, practice, settings, beat_window
+    shared/                 Theme, controls, notation, dial
+docs/
+src/                        The old Qt app. Reference only
+```
+
+This is a starting point. Split or merge files when it makes the code clearer.
+
+## Rules
+
+**Boundaries**
+
+- `core` knows nothing about audio, Flutter or files. `audio` depends on `core`. `bridge` only translates.
+- Features do not import each other. Shared code goes in `shared/` or `data/`.
+- Widgets draw state and send actions. Timing, saving and music rules live elsewhere.
+- Each fact has one home. "Is this compound time?" is answered by one function. The Qt app answers it in several places, and they disagree.
+
+**Readable code**
+
+- Use the same musical words everywhere: piece, section, meter, beat, pattern, note, rest, tuplet, accent, click.
+- Use types that prevent mistakes, such as `Tempo`, `Beats` and `SamplePosition`, rather than bare numbers.
+- Name every constant and say its unit: `STOP_FADE_MS`, not `5`.
+- A function does one thing. Past about 40 lines, look for a split. Past about 300 lines, do the same for a file.
+- Comments explain why, not what. Public items in `core` have a short description, with an example where it helps.
+- No commented-out code, no "patch" notes, no unused files. Git keeps the history.
+
+**Simple code**
+
+- Build what the plan needs now. No settings, layers or abstractions for things that might be wanted later.
+- Prefer the standard library. Each new dependency needs a clear reason, active maintenance and a licence compatible with GPL-3.0.
+
+**Errors**
+
+- `core` never panics on bad input. Constructors reject invalid values with a clear error.
+- Audio problems reach the user as a plain message and playback recovers if it can.
+- Reading a damaged file never loses data. Keep the original and say what could not be read.
+
+**Audio thread**
+
+- No locks, memory allocation, file access, logging or panics.
+- `unsafe` is forbidden in `core`. Anywhere else it needs a comment explaining why it is sound.
+
+## Tools
+
+| | Rust | Dart |
+|---|---|---|
+| Format | `cargo fmt` | `dart format` |
+| Lint | `cargo clippy`, warnings are errors | `flutter analyze`, `flutter_lints` plus strict types |
+| Test | `cargo test` | `flutter test` |
+| State | | `riverpod`, one approach throughout |
+
+One command runs all of these, from the top folder. GitHub runs the same command on every push:
+
+```
+cargo xtask check
+```
+
+The Rust version is pinned in `rust-toolchain.toml`. The Dart checks join in phase 3.
+
+## Working method
+
+1. Pick one step from the plan.
+2. Write the tests for the behaviour, then the code.
+3. Run every check.
+4. Re-read the change as if someone else wrote it, and simplify.
+5. Update the docs if behaviour or a decision changed.
+
+Keep each commit to one change, with a message that says what and why. `rebuild` must always build and pass its tests.
