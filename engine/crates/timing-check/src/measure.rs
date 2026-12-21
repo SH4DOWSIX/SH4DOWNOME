@@ -8,6 +8,7 @@ use crate::finder::{Findings, FoundClick};
 /// From docs/TESTING.md. Never loosen these to make something pass.
 pub const GAP_LIMIT_MS: f64 = 0.1;
 pub const POSITION_LIMIT_SAMPLES: f64 = 1.0;
+pub const ACCENT_LIMIT_MS: f64 = 0.1;
 /// Room for the last digits of the calculation, not for the clicks.
 const ROUNDING_SAMPLES: f64 = 0.000_1;
 
@@ -47,7 +48,8 @@ pub struct Measurement {
     pub extra: usize,
     /// Accents that sounded as normal clicks, or the other way around.
     pub wrong_sound: usize,
-    pub strange_sounds: usize,
+    /// Loud sounds that are not whole clicks. `None` if the exact shape of the clicks is not known.
+    pub strange_sounds: Option<usize>,
     pub dropouts: usize,
     /// How many times the recording itself was interrupted.
     pub interruptions: usize,
@@ -56,9 +58,15 @@ pub struct Measurement {
     pub average_gap_error_ms: f64,
     /// Compared with its exact position, counted from the first click.
     pub worst_position: Miss,
-    /// How much later the last click is than it should be.
+    /// How much later normal clicks are than accents, if both were played.
+    pub normal_after_accent_ms: Option<f64>,
+    /// How much later the last click is than it should be, counted from the first click with the
+    /// same sound. An accent and a normal click can be apart without any drift.
     pub drift_ms: f64,
-    pub loudest_leftover: f32,
+    /// The time between those two clicks.
+    pub drift_seconds: f64,
+    /// Compared with a click. `None` if the exact shape of the clicks is not known.
+    pub loudest_leftover: Option<f32>,
 }
 
 impl Measurement {
@@ -72,17 +80,18 @@ impl Measurement {
     ) -> Self {
         let mut result = Self {
             hz,
-            loudest_leftover: findings.loudest_leftover,
+            loudest_leftover: Some(findings.loudest_leftover),
             ..Self::default()
         };
         let Some(first) = findings.clicks.first() else {
-            result.strange_sounds = findings.strange_sounds.len();
+            result.strange_sounds = Some(findings.strange_sounds.len());
             return result;
         };
         let end = findings.length as f64 - UNSURE_AT_END_SECONDS * f64::from(hz);
         let is_measured = |at: &&u64| **at >= first.at && (**at as f64) < end;
         result.seconds = ((end - first.at as f64) / f64::from(hz)).max(0.0);
-        result.strange_sounds = findings.strange_sounds.iter().filter(is_measured).count();
+        let strange_sounds = findings.strange_sounds.iter().filter(is_measured);
+        result.strange_sounds = Some(strange_sounds.count());
         result.interruptions = interruptions.iter().filter(is_measured).count();
         Comparison {
             result,
@@ -91,10 +100,22 @@ impl Measurement {
             end,
             late: 0.0,
             late_by_sound: [None; 2],
+            first_by_sound: [None; 2],
             matched: 0,
             total_gap_error_ms: 0.0,
         }
         .run(&findings.clicks, expected_clicks(bar, tempo))
+    }
+
+    /// For another app, which can convert the sound files in its own way. Its clicks are then
+    /// recognised, but have a slightly different shape, so nothing can be said about what is left.
+    #[must_use]
+    pub fn with_unknown_shape(self) -> Self {
+        Self {
+            strange_sounds: None,
+            loudest_leftover: None,
+            ..self
+        }
     }
 
     /// Every way in which this falls short of docs/TESTING.md.
@@ -108,7 +129,10 @@ impl Measurement {
             (self.missing, "missing clicks"),
             (self.extra, "extra clicks"),
             (self.wrong_sound, "clicks with the wrong sound"),
-            (self.strange_sounds, "sounds that are not whole clicks"),
+            (
+                self.strange_sounds.unwrap_or(0),
+                "sounds that are not whole clicks",
+            ),
             (self.interruptions, "interruptions of the recording"),
         ] {
             if count > 0 {
@@ -117,6 +141,12 @@ impl Measurement {
         }
         if self.worst_gap.ms.abs() > GAP_LIMIT_MS {
             problems.push(format!("a gap is off by more than {GAP_LIMIT_MS} ms"));
+        }
+        let apart = self.normal_after_accent_ms.unwrap_or(0.0).abs();
+        if apart > ACCENT_LIMIT_MS {
+            problems.push(format!(
+                "accents and normal clicks are more than {ACCENT_LIMIT_MS} ms apart"
+            ));
         }
         let furthest = self.in_samples(self.worst_position.ms).abs();
         if furthest > POSITION_LIMIT_SAMPLES + ROUNDING_SAMPLES {
@@ -130,8 +160,8 @@ impl Measurement {
     }
 
     pub fn drift_ms_per_hour(&self) -> f64 {
-        if self.seconds > 0.0 {
-            self.drift_ms / self.seconds * SECONDS_PER_HOUR
+        if self.drift_seconds > 0.0 {
+            self.drift_ms / self.drift_seconds * SECONDS_PER_HOUR
         } else {
             0.0
         }
@@ -149,6 +179,7 @@ struct Comparison {
     late: f64,
     /// The same for normal clicks and accents separately, because one can always be later.
     late_by_sound: [Option<f64>; 2],
+    first_by_sound: [Option<Miss>; 2],
     matched: usize,
     total_gap_error_ms: f64,
 }
@@ -178,6 +209,9 @@ impl Comparison {
             .filter(|found| (found.at as f64) < self.end)
             .count();
         let gaps = self.matched.saturating_sub(1).max(1);
+        if let [Some(normal), Some(accent)] = self.first_by_sound {
+            self.result.normal_after_accent_ms = Some(normal.ms - accent.ms);
+        }
         self.result.average_gap_error_ms = self.total_gap_error_ms / gaps as f64;
         self.result
     }
@@ -220,13 +254,16 @@ impl Comparison {
         let position = miss(late);
         self.result.worst_gap.keep_worst(gap);
         self.result.worst_position.keep_worst(position);
-        self.result.drift_ms = position.ms;
         self.total_gap_error_ms += gap.ms.abs();
         self.matched += 1;
         if found.accented != expected.accented {
             self.result.wrong_sound += 1;
         }
-        self.count_dropout(late, usize::from(found.accented));
+        let sound = usize::from(found.accented);
+        let first = self.first_by_sound[sound].get_or_insert(position);
+        self.result.drift_ms = position.ms - first.ms;
+        self.result.drift_seconds = position.at_seconds - first.at_seconds;
+        self.count_dropout(late, sound);
         self.late = late;
     }
 

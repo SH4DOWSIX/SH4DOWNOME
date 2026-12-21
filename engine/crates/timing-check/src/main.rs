@@ -213,6 +213,7 @@ fn play(music: &Music) -> Outcome<bool> {
 
 /// Records and measures, whoever plays.
 fn record(music: &Music, app: String, mut player: Option<Player>) -> Outcome<bool> {
+    let is_other_app = player.is_none();
     let mut recorder = Recorder::start()?;
     let hz = recorder.sample_rate.hz();
     let sounds = ClickSounds::load(recorder.sample_rate)?;
@@ -251,6 +252,11 @@ fn record(music: &Music, app: String, mut player: Option<Player>) -> Outcome<boo
         "every processor core kept busy"
     } else {
         "normal use"
+    };
+    let found = if is_other_app {
+        found.with_unknown_shape()
+    } else {
+        found
     };
     let run = Circumstances {
         app,

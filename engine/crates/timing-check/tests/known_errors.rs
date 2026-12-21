@@ -68,7 +68,10 @@ fn overlapping_clicks_are_told_apart() {
                 found.problems().is_empty() && found.expected > 10,
                 "{rhythm} with {set:?}: {found:#?}"
             );
-            assert!(found.loudest_leftover < 0.01, "{rhythm} with {set:?}");
+            assert!(
+                found.loudest_leftover.unwrap() < 0.01,
+                "{rhythm} with {set:?}"
+            );
         }
     }
 }

@@ -88,9 +88,11 @@ pub const KNOWN_ERRORS: [KnownError; 14] = [
             }
         },
         is_measured: |found| {
-            samples(found, found.worst_position.ms) == 120
+            let apart = found.normal_after_accent_ms.unwrap_or(0.0);
+            samples(found, apart) == 120
+                && samples(found, found.drift_ms) == 0
                 && found.dropouts == 0
-                && found.problems().len() == 2
+                && found.problems().len() == 3
         },
         ..NO_ERROR
     },
@@ -104,7 +106,8 @@ pub const KNOWN_ERRORS: [KnownError; 14] = [
         },
         is_measured: |found| {
             found.worst_gap.ms.abs() < GAP_LIMIT_MS
-                && samples(found, found.drift_ms) == -33
+                && samples(found, found.drift_ms) == -32
+                && (found.drift_ms_per_hour() + 137.5).abs() < 0.1
                 && found.dropouts == 0
                 && found.problems().len() == 1
         },
@@ -156,14 +159,15 @@ pub const KNOWN_ERRORS: [KnownError; 14] = [
         name: "10 ms of a click silenced",
         damage: |sound| sound[exact_sample(FAULTY) + 1..][..TEN_MS].fill(0.0),
         is_measured: |found| {
-            found.missing + found.strange_sounds > 0 && found.worst_gap.ms.abs() < GAP_LIMIT_MS
+            found.missing + found.strange_sounds.unwrap_or(0) > 0
+                && found.worst_gap.ms.abs() < GAP_LIMIT_MS
         },
         ..NO_ERROR
     },
     KnownError {
         name: "A pop between two clicks",
         damage: |sound| sound[quiet()] = GAIN,
-        is_measured: |found| found.strange_sounds == 1 && found.problems().len() == 1,
+        is_measured: |found| found.strange_sounds == Some(1) && found.problems().len() == 1,
         ..NO_ERROR
     },
     KnownError {

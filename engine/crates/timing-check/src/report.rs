@@ -98,14 +98,29 @@ fn measured_rows(found: &Measurement) -> Vec<(&'static str, String)> {
                 found.drift_ms_per_hour()
             ),
         ),
+        (
+            "Normal clicks compared with accents",
+            found
+                .normal_after_accent_ms
+                .map_or(NOT_TESTED.to_owned(), |ms| offset(found, ms)),
+        ),
         ("Dropouts", found.dropouts.to_string()),
         ("Missing clicks", found.missing.to_string()),
         ("Extra clicks", found.extra.to_string()),
         ("Clicks with the wrong sound", found.wrong_sound.to_string()),
-        ("Other loud sounds", found.strange_sounds.to_string()),
+        (
+            "Other loud sounds",
+            found
+                .strange_sounds
+                .map_or(NOT_TESTED.to_owned(), |count| count.to_string()),
+        ),
         (
             "Loudest sound besides the clicks",
-            format!("{:.2}% of a click", found.loudest_leftover * 100.0),
+            found
+                .loudest_leftover
+                .map_or(NOT_TESTED.to_owned(), |level| {
+                    format!("{:.2}% of a click", level * 100.0)
+                }),
         ),
         (
             "Interruptions of the recording",
