@@ -4,31 +4,20 @@
 //! rounding of their own. The limit in docs/TESTING.md is 1 sample. The engine rounds to the
 //! nearest sample, so these tests hold it to half of one.
 
+mod common;
+
+use common::{Fraction, assert_nearest, sample_rate, tempo};
 use sh4downome_core::{
     Accents, BarPlan, Beats, Note, NoteLength, NoteValue, Pattern, Polyrhythm, PolyrhythmSpan,
-    Rhythm, SamplePosition, SampleRate, Stroke, Tempo, TimeSignature, Timeline,
+    Rhythm, Stroke, TimeSignature, Timeline,
 };
 
 const SAMPLE_RATES: [u32; 4] = [44_100, 48_000, 96_000, 192_000];
 const AWKWARD_TEMPOS: [u16; 6] = [1, 7, 97, 130, 299, 300];
 const EIGHT_HOURS_IN_MINUTES: u32 = 8 * 60;
 
-/// Fails unless the sample is the nearest one to `top / bottom`.
-fn assert_nearest(sample: SamplePosition, top: u128, bottom: u128, context: std::fmt::Arguments) {
-    let error = (u128::from(sample.0) * bottom).abs_diff(top);
-    assert!(
-        error * 2 <= bottom,
-        "{context}: sample {} should be {}",
-        sample.0,
-        top as f64 / bottom as f64
-    );
-}
-
-fn timeline(sample_rate: u32, bpm: u16) -> Timeline {
-    Timeline::new(
-        SampleRate::new(sample_rate).unwrap(),
-        Tempo::new(bpm).unwrap(),
-    )
+fn timeline(hz: u32, bpm: u16) -> Timeline {
+    Timeline::new(sample_rate(hz), tempo(bpm))
 }
 
 /// Checks a run of equal notes, `per_beat` to a beat.
@@ -39,8 +28,10 @@ fn check_steady(sample_rate: u32, bpm: u16, per_beat: u32, minutes: u32) {
     for note in 0..=notes {
         assert_nearest(
             timeline.sample_at(gap * note),
-            u128::from(note) * 60 * u128::from(sample_rate),
-            u128::from(per_beat) * u128::from(bpm),
+            Fraction::new(
+                u128::from(note) * 60 * u128::from(sample_rate),
+                u128::from(per_beat) * u128::from(bpm),
+            ),
             format_args!("note {note} at {bpm} BPM, {sample_rate} Hz"),
         );
     }
@@ -75,14 +66,16 @@ fn a_tempo_change_on_any_click_gives_exactly_the_new_gap() {
             for new in AWKWARD_TEMPOS {
                 for changed_at in 0..NOTES {
                     let mut timeline = timeline(sample_rate, old);
-                    timeline.change_tempo(gap * changed_at, Tempo::new(new).unwrap());
+                    timeline.change_tempo(gap * changed_at, tempo(new));
                     for after in 0..3 {
                         let (old, new) = (u128::from(old), u128::from(new));
                         let scaled = u128::from(changed_at) * new + u128::from(after) * old;
                         assert_nearest(
                             timeline.sample_at(gap * (changed_at + after)),
-                            scaled * 60 * u128::from(sample_rate),
-                            old * new * u128::from(NOTES_PER_BEAT),
+                            Fraction::new(
+                                scaled * 60 * u128::from(sample_rate),
+                                old * new * u128::from(NOTES_PER_BEAT),
+                            ),
                             format_args!("after a tempo change"),
                         );
                     }
@@ -189,8 +182,10 @@ fn random_bars_with_random_tempo_changes_stay_exact_and_in_order() {
                 let sample = timeline.sample_at(position);
                 assert_nearest(
                     sample,
-                    elapsed * 60 * u128::from(sample_rate),
-                    COMMON * u128::from(UNITS_PER_BEAT),
+                    Fraction::new(
+                        elapsed * 60 * u128::from(sample_rate),
+                        COMMON * u128::from(UNITS_PER_BEAT),
+                    ),
                     format_args!("seed {seed}"),
                 );
                 assert!(last_sample < Some(sample), "clicks out of order or doubled");
@@ -198,7 +193,7 @@ fn random_bars_with_random_tempo_changes_stay_exact_and_in_order() {
 
                 if random.below(4) == 0 {
                     bpm = random.pick(&TEMPOS);
-                    timeline.change_tempo(position, Tempo::new(bpm).unwrap());
+                    timeline.change_tempo(position, tempo(bpm));
                     assert_eq!(timeline.sample_at(position), sample, "the click moved");
                 }
             }

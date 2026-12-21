@@ -117,8 +117,7 @@ Faults in the Qt app that the new one must not copy:
 | A 32nd-note triplet lasts a third of a beat | A twelfth of a quarter-note beat |
 | The timer stops one second late | Stops on time |
 | 3/8 is simple time when playing, but compound time in the pattern editor | Simple everywhere |
-
-One proposal to confirm with the owner when the speed trainer is built: for custom patterns, the Qt app counts several plays of the pattern as one bar, as many as there are beats in the bar. The new app would count real bars by length, and step up when the pattern next starts.
+| For custom patterns, the speed trainer counts several plays of the pattern as one bar, as many as there are beats in the bar | Counts real bars by length, and steps up when the pattern next starts |
 
 ## Code that is not used
 

@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "sh4downome-audio"
 version = "0.1.0"
+dependencies = [
+ "sh4downome-core",
+]
 
 [[package]]
 name = "sh4downome-core"

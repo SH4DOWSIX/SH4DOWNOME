@@ -18,13 +18,15 @@ engine/                     Rust workspace
       subdivision.rs        The built-in subdivisions
       bar.rs                One bar as a list of clicks
       timeline.rs           Exact click positions across tempo changes
+      practice.rs           Speed trainer steps and bar counting
       transport.rs          Start, stop, count-in, speed trainer, timer
-    core/tests/             Exact timing, and comparison with the Qt app
+    core/tests/             Exact timing, practice tools, and comparison with the Qt app
     audio/src/
       sounds.rs             Loading, trimming, resampling
       mixer.rs              Clicks to audio, fades, limiter
       output.rs             Sound card
       queue.rs              Commands in, events out
+    audio/tests/            Audio thread safety
     bridge/                 Flutter interface to the engine
     timing-check/           Plays, records and measures
     xtask/                  The command that runs every check

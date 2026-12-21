@@ -1,0 +1,100 @@
+//! Fails if code meant for the audio thread allocates or frees memory.
+
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
+use std::num::{NonZeroU16, NonZeroU32};
+
+use sh4downome_core::{
+    Accents, BarPlan, Polyrhythm, PolyrhythmSpan, Practice, Rhythm, SamplePosition, SampleRate,
+    SpeedTrainer, Tempo, TimeSignature, Transport,
+};
+
+thread_local! {
+    /// Counted for each thread, because tests run side by side.
+    static MEMORY_CALLS: Cell<u32> = const { Cell::new(0) };
+}
+
+struct CountingAllocator;
+
+#[global_allocator]
+static ALLOCATOR: CountingAllocator = CountingAllocator;
+
+fn count_call() {
+    MEMORY_CALLS.set(MEMORY_CALLS.get() + 1);
+}
+
+// SAFETY: every call is passed unchanged to the system allocator. The counter is a plain number
+// that needs no memory of its own, so counting never calls back into the allocator.
+#[allow(unsafe_code)]
+unsafe impl GlobalAlloc for CountingAllocator {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        count_call();
+        // SAFETY: the caller keeps the promises `System` needs.
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
+        count_call();
+        // SAFETY: `pointer` came from `System`, through `alloc` or `realloc`.
+        unsafe { System.dealloc(pointer, layout) }
+    }
+
+    unsafe fn realloc(&self, pointer: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        count_call();
+        // SAFETY: as for `dealloc`, and the caller gives a valid size.
+        unsafe { System.realloc(pointer, layout, new_size) }
+    }
+}
+
+/// How many times this allocates or frees memory.
+fn memory_calls(work: impl FnOnce()) -> u32 {
+    let before = MEMORY_CALLS.get();
+    work();
+    MEMORY_CALLS.get() - before
+}
+
+fn polyrhythm_bar(main: u8, secondary: u8) -> BarPlan {
+    let ratio = Polyrhythm::new(main, secondary, PolyrhythmSpan::Beat).unwrap();
+    let signature = TimeSignature::new(4, 4).unwrap();
+    BarPlan::new(signature, &Rhythm::Polyrhythm(ratio), Accents::NONE).unwrap()
+}
+
+fn new_transport() -> Transport {
+    let sample_rate = SampleRate::new(48_000).unwrap();
+    Transport::new(sample_rate, polyrhythm_bar(7, 4), Tempo::new(120).unwrap())
+}
+
+fn all_tools() -> Practice {
+    Practice {
+        count_in: true,
+        speed_trainer: Some(SpeedTrainer {
+            bars_per_step: NonZeroU16::MIN,
+            step_bpm: NonZeroU16::MIN,
+            highest: Tempo::MAX,
+        }),
+        timer_seconds: NonZeroU32::new(60),
+    }
+}
+
+#[test]
+fn the_counter_notices_memory_being_allocated_and_freed() {
+    let mut kept = None;
+    assert_eq!(memory_calls(|| kept = Some(Box::new(1))), 1);
+    assert_eq!(memory_calls(|| drop(kept)), 1);
+}
+
+#[test]
+fn playing_with_every_practice_tool_leaves_memory_alone() {
+    let mut transport = new_transport();
+    let mut events = 0;
+    let calls = memory_calls(|| {
+        transport.start(all_tools());
+        while transport.next_event(SamplePosition(u64::MAX)).is_some() {
+            events += 1;
+        }
+        transport.start(all_tools());
+        transport.stop();
+    });
+    assert_eq!(calls, 0);
+    assert!(events > 500, "only {events} events");
+}

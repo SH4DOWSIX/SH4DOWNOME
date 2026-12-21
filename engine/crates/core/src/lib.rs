@@ -11,8 +11,10 @@ mod meter;
 mod note;
 mod pattern;
 mod polyrhythm;
+mod practice;
 mod subdivision;
 mod timeline;
+mod transport;
 
 pub use bar::{BarPlan, PlannedNote, Rhythm};
 pub use beats::{BeatUnit, Beats};
@@ -21,5 +23,7 @@ pub use meter::{Accents, TimeSignature};
 pub use note::{NoteLength, NoteValue};
 pub use pattern::{Note, Pattern, Stroke};
 pub use polyrhythm::{Polyrhythm, PolyrhythmSpan};
+pub use practice::{Practice, SpeedTrainer};
 pub use subdivision::{BuiltInSubdivision, SubdivisionGroup, built_in_subdivisions};
 pub use timeline::{SamplePosition, SampleRate, Tempo, Timeline};
+pub use transport::{Place, PlayedNote, Transport, TransportEvent};

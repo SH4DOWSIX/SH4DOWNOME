@@ -183,12 +183,12 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 
 - Rust engine, Flutter interface, Dial design, sheet-music pattern editor.
 - A 32nd-note triplet lasts its correct written length, a twelfth of a quarter-note beat. The Qt app plays it as a third of a beat, so imported patterns that use it will play differently.
+- The speed trainer counts real bars by length, also for custom patterns. When enough bars have passed, the tempo steps up the next time the pattern starts.
 
 **Still needed**
 
 | Question | Needed by |
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
-| Whether the speed trainer counts real bars for custom patterns. The proposal is in [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md) | Phase 1, step 5 |
 | Which Android phone to test on | Phase 3 |
 | Whether the unused pendulum view should become a Beat Window style. It is left out unless wanted | Phase 4 |
