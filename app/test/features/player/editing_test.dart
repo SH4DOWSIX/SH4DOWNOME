@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/features/player/section_row.dart';
 import 'package:sh4downome/features/player/tempo_ruler.dart';
+import 'package:sh4downome/shared/notation/notation.dart';
 
 import '../../support/fake_engine.dart';
 import '../../support/open_app.dart';
@@ -133,9 +134,42 @@ void main() {
 
   testWidgets('the polyrhythm is switched on and off', (tester) async {
     final engine = await open(tester);
+    expect(find.bySemanticsLabel('Subdivision'), findsOneWidget);
     await press(tester, 'Polyrhythm: Off');
     expect(engine.status.section?.polyrhythm, isNotNull);
-    await press(tester, 'Polyrhythm: 3:2');
+    expect(find.bySemanticsLabel('Subdivision'), findsNothing);
+    expect(find.bySemanticsLabel('Polyrhythm: 3:2'), findsOneWidget);
+    await press(tester, 'Polyrhythm: On');
     expect(engine.status.section?.polyrhythm, isNull);
+    expect(find.bySemanticsLabel('Subdivision'), findsOneWidget);
+    expect(find.bySemanticsLabel('Polyrhythm: 3:2'), findsNothing);
+  });
+
+  testWidgets('the ratio of a polyrhythm opens Rhythm at Polyrhythm', (
+    tester,
+  ) async {
+    await open(tester);
+    await press(tester, 'Polyrhythm: Off');
+    await press(tester, 'Polyrhythm: 3:2');
+    expect(find.text('Main beats'), findsOneWidget);
+  });
+
+  testWidgets('a section with a polyrhythm shows its ratio in the list', (
+    tester,
+  ) async {
+    await open(tester);
+    final row = find.byWidgetPredicate(
+      (widget) => widget is SectionRow && widget.isSelected,
+    );
+    expect(find.descendant(of: row, matching: find.text('3:2')), findsNothing);
+    await press(tester, 'Polyrhythm: Off');
+    expect(
+      find.descendant(of: row, matching: find.text('3:2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.byType(Notation)),
+      findsNothing,
+    );
   });
 }

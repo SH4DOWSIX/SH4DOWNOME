@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/piece.dart';
 import '../../data/piece_editor.dart';
 import '../../data/rhythm_editor.dart';
 import '../../engine/engine.dart';
@@ -42,10 +43,7 @@ class SubdivisionTab extends ConsumerWidget {
               : null,
           child: switch (section.polyrhythm) {
             null => Notation(notes, height: _notationHeight),
-            final ratio => DialText(
-              '${ratio.main}:${ratio.secondary}',
-              size: 68,
-            ),
+            final ratio => DialText(ratio.ratio, size: 68),
           },
         ),
         // A subdivision would take the place of the polyrhythm.

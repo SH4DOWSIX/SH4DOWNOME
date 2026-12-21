@@ -19,6 +19,7 @@ class PlayerScreen extends StatelessWidget {
     required this.onSettingsPressed,
     required this.onTimePressed,
     required this.onSubdivisionPressed,
+    required this.onPolyrhythmPressed,
     required this.onAddRangePressed,
     required this.onPracticePressed,
     required this.onBeatWindowPressed,
@@ -35,6 +36,7 @@ class PlayerScreen extends StatelessWidget {
   final VoidCallback onSettingsPressed;
   final VoidCallback onTimePressed;
   final VoidCallback onSubdivisionPressed;
+  final VoidCallback onPolyrhythmPressed;
   final VoidCallback onAddRangePressed;
   final VoidCallback onPracticePressed;
   final VoidCallback onBeatWindowPressed;
@@ -131,6 +133,7 @@ class PlayerScreen extends StatelessWidget {
     size: size,
     onTimePressed: onTimePressed,
     onSubdivisionPressed: onSubdivisionPressed,
+    onPolyrhythmPressed: onPolyrhythmPressed,
   );
 
   List<Widget> _bottom(AppIcons beatWindowIcon) => [

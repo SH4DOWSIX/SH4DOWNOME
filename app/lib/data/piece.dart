@@ -91,6 +91,11 @@ class Piece {
       Piece(name: name, sections: sections, selected: selected);
 }
 
+extension PolyrhythmWords on Polyrhythm {
+  /// As it is written: 3:2 for three main clicks against two.
+  String get ratio => '$main:$secondary';
+}
+
 extension SectionEdits on Section {
   Section copyWith({
     String? label,

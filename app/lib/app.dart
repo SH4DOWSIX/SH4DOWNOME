@@ -234,6 +234,7 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
       onSettingsPressed: () => _open(SettingsScreen(onClose: _close)),
       onTimePressed: () => _openRhythm(RhythmTab.time),
       onSubdivisionPressed: () => _openRhythm(RhythmTab.subdivision),
+      onPolyrhythmPressed: () => _openRhythm(RhythmTab.polyrhythm),
       onAddRangePressed: () => _open(SectionRangeScreen(onClose: _close)),
       onPracticePressed: () => _open(PracticeScreen(onClose: _close)),
       onBeatWindowPressed: _openBeatWindow,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sh4downome/features/rhythm/rhythm_screen.dart';
 import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/piece.dart';
 import 'package:sh4downome/engine/engine.dart';
@@ -50,6 +51,10 @@ void main() {
         patterns: [myPattern],
       ),
     );
+    // With a polyrhythm, its ratio opens Rhythm.
+    if (chosen.polyrhythm case final polyrhythm?) {
+      await press(tester, 'Polyrhythm: ${polyrhythm.ratio}');
+    }
     await press(tester, 'Subdivision');
     return engine;
   }
@@ -164,7 +169,13 @@ void main() {
       tester,
       section: designPiece.section.withPolyrhythm(ratio),
     );
-    expect(find.text('3:2'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(RhythmScreen),
+        matching: find.text('3:2'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Silence a note'), findsNothing);
     await press(tester, 'Sixteenths');
     expect(playing(engine).polyrhythm, isNull);

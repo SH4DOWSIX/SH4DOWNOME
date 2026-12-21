@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/piece.dart';
 import '../../data/piece_editor.dart';
 import '../../data/practice_settings.dart';
 import '../../shared/controls/pressable.dart';
@@ -9,12 +10,14 @@ import '../../shared/notation/notation.dart';
 import '../../shared/tempo_dial.dart';
 import '../../shared/theme.dart';
 
-/// The dial, with the rhythm and the count-in in the corners around it.
+/// The dial, with the rhythm and the count-in in the corners around it. With a polyrhythm, its ratio
+/// takes the place of the subdivision.
 class DialArea extends ConsumerWidget {
   const DialArea({
     required this.size,
     required this.onTimePressed,
     required this.onSubdivisionPressed,
+    required this.onPolyrhythmPressed,
     super.key,
   });
 
@@ -27,6 +30,7 @@ class DialArea extends ConsumerWidget {
   final DialSize size;
   final VoidCallback onTimePressed;
   final VoidCallback onSubdivisionPressed;
+  final VoidCallback onPolyrhythmPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +56,7 @@ class DialArea extends ConsumerWidget {
           child: _Corners(
             onTimePressed: onTimePressed,
             onSubdivisionPressed: onSubdivisionPressed,
+            onPolyrhythmPressed: onPolyrhythmPressed,
           ),
         ),
       ],
@@ -63,12 +68,14 @@ class _Corners extends ConsumerWidget {
   const _Corners({
     required this.onTimePressed,
     required this.onSubdivisionPressed,
+    required this.onPolyrhythmPressed,
   });
 
-  static const _notationHeight = 26.0;
+  static const _notationHeight = 40.0;
 
   final VoidCallback onTimePressed;
   final VoidCallback onSubdivisionPressed;
+  final VoidCallback onPolyrhythmPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,14 +87,13 @@ class _Corners extends ConsumerWidget {
     final time = '${section.timeTop}/${section.timeBottom}';
     final countIn = hasCountIn ? 'On' : 'Off';
     final polyrhythm = section.polyrhythm;
-    final ratio = polyrhythm == null
-        ? 'Off'
-        : '${polyrhythm.main}:${polyrhythm.secondary}';
+    final polyrhythmSwitch = polyrhythm != null ? 'On' : 'Off';
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _Corner(
               name: 'Time',
@@ -95,12 +101,22 @@ class _Corners extends ConsumerWidget {
               onPressed: onTimePressed,
               child: Text(time),
             ),
-            _Corner(
-              name: 'Subdivision',
-              isRight: true,
-              onPressed: onSubdivisionPressed,
-              child: Notation(section.notes, height: _notationHeight),
-            ),
+            if (polyrhythm == null)
+              _Corner(
+                name: 'Subdivision',
+                isRight: true,
+                valueHeight: _notationHeight,
+                onPressed: onSubdivisionPressed,
+                child: Notation(section.notes, height: _notationHeight),
+              )
+            else
+              _Corner(
+                name: 'Polyrhythm',
+                value: polyrhythm.ratio,
+                isRight: true,
+                onPressed: onPolyrhythmPressed,
+                child: Text(polyrhythm.ratio),
+              ),
           ],
         ),
         Row(
@@ -108,12 +124,12 @@ class _Corners extends ConsumerWidget {
           children: [
             _Corner(
               name: 'Polyrhythm',
-              value: ratio,
+              value: polyrhythmSwitch,
               isOn: polyrhythm != null,
               onPressed: isLocked
                   ? null
                   : ref.read(pieceProvider.notifier).switchPolyrhythm,
-              child: Text(ratio),
+              child: Text(polyrhythmSwitch),
             ),
             _Corner(
               name: 'Count-in',
@@ -141,10 +157,12 @@ class _Corner extends StatelessWidget {
     this.isRight = false,
     this.isOn,
     this.onPressed,
+    this.valueHeight = _textHeight,
   });
 
-  static const _size = Size(80, 52);
-  static const _valueHeight = 26.0;
+  static const _width = 80.0;
+  static const _nameHeight = 26.0;
+  static const _textHeight = 26.0;
 
   final String name;
 
@@ -155,14 +173,18 @@ class _Corner extends StatelessWidget {
   final bool? isOn;
   final VoidCallback? onPressed;
 
+  /// Music is drawn taller than words, so that it can be read.
+  final double valueHeight;
+
   @override
   Widget build(BuildContext context) {
     return Pressable(
       label: value == null ? name : '$name: $value',
       isOn: isOn,
       onPressed: onPressed,
-      child: SizedBox.fromSize(
-        size: _size,
+      child: SizedBox(
+        width: _width,
+        height: _nameHeight + valueHeight,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: isRight
@@ -176,7 +198,7 @@ class _Corner extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: _valueHeight,
+              height: valueHeight,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: DefaultTextStyle.merge(

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../data/piece.dart';
 import '../../engine/engine.dart';
 import '../../shared/theme.dart';
 import 'beat_info.dart';
@@ -31,7 +32,7 @@ class PolyrhythmStyle extends StatelessWidget {
             children: [
               if (ratio != null)
                 Text(
-                  '${ratio.main}:${ratio.secondary}',
+                  ratio.ratio,
                   style: AppText.strong.copyWith(
                     fontSize: _titleSize,
                     height: 1,

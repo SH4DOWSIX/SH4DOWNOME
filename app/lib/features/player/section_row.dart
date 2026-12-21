@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 
+import '../../data/piece.dart';
 import '../../engine/engine.dart';
 import '../../shared/controls/pressable.dart';
 import '../../shared/notation/notation.dart';
 import '../../shared/theme.dart';
 
-/// One section in the list. Press it to choose it, and again to rename it.
+/// One section in the list, with the ratio of its polyrhythm or the notes of its subdivision.
+/// Press it to choose it, and again to rename it.
 class SectionRow extends StatelessWidget {
   const SectionRow({
     required this.number,
@@ -16,13 +18,13 @@ class SectionRow extends StatelessWidget {
   });
 
   static const height = 34.0;
-  static const _notationHeight = 18.0;
+  static const _notationHeight = 28.0;
 
   /// Where most rhythms fit, so that the time signatures are below each other.
-  static const _notationWidth = 32.0;
+  static const _notationWidth = 48.0;
 
   /// Longer rhythms are drawn smaller.
-  static const _widestNotation = 60.0;
+  static const _widestNotation = 80.0;
 
   final int number;
   final Section section;
@@ -33,6 +35,7 @@ class SectionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final time = '${section.timeTop}/${section.timeBottom}';
     final weight = isSelected ? AppText.strong : null;
+    final polyrhythm = section.polyrhythm;
     return Pressable(
       label:
           '$number, ${section.label}, $time, ${section.bpm} BPM'
@@ -77,7 +80,9 @@ class SectionRow extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: Notation(section.notes, height: _notationHeight),
+                  child: polyrhythm == null
+                      ? Notation(section.notes, height: _notationHeight)
+                      : Text(polyrhythm.ratio, style: AppText.quiet),
                 ),
               ),
               _Fitted(

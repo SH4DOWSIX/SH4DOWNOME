@@ -197,6 +197,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Pieces are saved in `pieces.json`, in the folder of the Qt app. The first time, the pieces are read from `presets.json`, which is never changed. Rhythms in 6/8, 9/8 and 12/8 that the Qt app damaged are repaired. [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md) explains how that is known.
 - In 6/8 and other compound time, duplets and quadruplets are written as eighth notes, as is usual. The Qt app shows a duplet as quarter notes and a quadruplet as 16ths. They sound the same.
 - The unused pendulum view is left out.
+- With a polyrhythm, its ratio takes the place of the subdivision, at the top right of the main screen and in the list of sections. Pressed there, it opens Rhythm at Polyrhythm. Polyrhythm at the bottom left shows On or Off. The notes are drawn larger than in the designs, so that they can be read. The owner asked for these when trying the app.
 - The tempo ruler has a number at every 10 BPM. The designs show it without numbers.
 - Count-in shows Off or On, like Polyrhythm. The box in the designs was not clear.
 - Problems, such as having no sound device, appear in a thin line above Tap and Start. The line is only there while there is a problem.

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/piece.dart';
 import '../../data/piece_editor.dart';
 import '../../data/rhythm_editor.dart';
 import '../../engine/engine.dart';
@@ -42,10 +43,7 @@ class PolyrhythmTab extends ConsumerWidget {
         const SizedBox.shrink(),
         RhythmDial(
           size: 264,
-          child: DialText(
-            isOn ? '${ratio.main}:${ratio.secondary}' : 'Off',
-            size: 84,
-          ),
+          child: DialText(isOn ? ratio.ratio : 'Off', size: 84),
         ),
         DecoratedBox(
           decoration: const BoxDecoration(
