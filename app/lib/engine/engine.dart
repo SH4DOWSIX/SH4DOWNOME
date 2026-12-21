@@ -93,7 +93,7 @@ abstract interface class Engine {
   /// The time now in microseconds, on the clock that beats are reported with.
   int nowUs();
 
-  /// Fades out and lets go of the sound card.
+  /// Fades out and lets go of the sound card. Ends [watchBeats] and [watchStatus].
   Future<void> close();
 }
 

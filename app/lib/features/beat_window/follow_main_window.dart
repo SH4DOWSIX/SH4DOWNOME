@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -23,9 +24,14 @@ class _FollowMainWindowState extends ConsumerState<FollowMainWindow> {
 
   late final StreamSubscription<bool> _isOnTop;
 
+  /// Closed by hand, the window still hears from the main window until this program ends. Ending
+  /// the news first means nothing is sent to it after it is gone.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onExitRequested: _endNewsAndExit);
     _isOnTop = ref
         .read(engineProvider)
         .watchStatus()
@@ -37,8 +43,14 @@ class _FollowMainWindowState extends ConsumerState<FollowMainWindow> {
         );
   }
 
+  Future<AppExitResponse> _endNewsAndExit() async {
+    await ref.read(engineProvider).close();
+    return AppExitResponse.exit;
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     unawaited(_isOnTop.cancel());
     super.dispose();
   }

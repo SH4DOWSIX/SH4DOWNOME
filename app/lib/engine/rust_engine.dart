@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show ExternalLibrary;
 
@@ -119,11 +121,33 @@ class RustEngine implements Engine {
   void keepBeatWindowOnTop(bool isOnTop) =>
       api.keepBeatWindowOnTop(isOnTop: isOnTop);
 
-  @override
-  Stream<Beat> watchBeats() => api.watchBeats();
+  /// One stream of each from Rust, shared by everyone who listens. Rust only learns that Dart
+  /// stopped listening when it next sends something, and then complains that it cannot. So these
+  /// are listened to until [close] ends them.
+  late final _beats = api.watchBeats().asBroadcastStream();
+  late final _statuses = api.watchStatus().asBroadcastStream()
+    ..listen((status) => _lastStatus = status);
+  Status? _lastStatus;
 
   @override
-  Stream<Status> watchStatus() => api.watchStatus();
+  Stream<Beat> watchBeats() => _beats;
+
+  @override
+  Stream<Status> watchStatus() {
+    final statuses = _statuses;
+    late final StreamSubscription<Status> following;
+    final controller = StreamController<Status>();
+    controller
+      ..onListen = () {
+        if (_lastStatus case final status?) controller.add(status);
+        following = statuses.listen(
+          controller.add,
+          onDone: () => unawaited(controller.close()),
+        );
+      }
+      ..onCancel = () => following.cancel();
+    return controller.stream;
+  }
 
   @override
   int nowUs() => api.nowUs();
