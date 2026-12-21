@@ -8,5 +8,5 @@ publish.workspace = true
 [lints]
 workspace = true
 
-[dev-dependencies]
+[dependencies]
 sh4downome-core = { path = "../core" }

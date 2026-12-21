@@ -1,1 +1,19 @@
 //! Turns clicks into sound: loads the click sounds, mixes them and fills the sound card's buffer.
+
+#![warn(missing_docs)]
+#![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
+
+mod resample;
+mod sounds;
+mod wav;
+
+pub use sounds::{ClickSounds, SoundError, SoundSet};
+
+use sh4downome_core::SampleRate;
+
+const MS_PER_SECOND: u64 = 1_000;
+
+/// How many samples this lasts, at least one.
+fn samples_in_ms(ms: u32, sample_rate: SampleRate) -> usize {
+    (u64::from(ms) * u64::from(sample_rate.hz()) / MS_PER_SECOND).max(1) as usize
+}

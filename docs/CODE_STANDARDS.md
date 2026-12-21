@@ -23,7 +23,9 @@ engine/                     Rust workspace
       transport.rs          Start, stop, practice tools, changes while playing
     core/tests/             Exact timing, practice tools, and comparison with the Qt app
     audio/src/
-      sounds.rs             Loading, trimming, resampling
+      sounds.rs             The sound sets: loading and trimming
+      wav.rs                Reading the sound files
+      resample.rs           Matching the sound card's sample rate
       mixer.rs              Clicks to audio, fades, limiter
       output.rs             Sound card
       queue.rs              Commands in, events out
