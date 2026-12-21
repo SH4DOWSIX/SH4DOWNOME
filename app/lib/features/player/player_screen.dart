@@ -20,6 +20,7 @@ class PlayerScreen extends StatelessWidget {
     required this.onTimePressed,
     required this.onSubdivisionPressed,
     required this.onAddRangePressed,
+    required this.onPracticePressed,
     required this.onBeatWindowPressed,
     this.sheet,
     super.key,
@@ -35,6 +36,7 @@ class PlayerScreen extends StatelessWidget {
   final VoidCallback onTimePressed;
   final VoidCallback onSubdivisionPressed;
   final VoidCallback onAddRangePressed;
+  final VoidCallback onPracticePressed;
   final VoidCallback onBeatWindowPressed;
 
   /// Open over the main screen. In a wide window, it only takes the place of the sections.
@@ -132,7 +134,7 @@ class PlayerScreen extends StatelessWidget {
   );
 
   List<Widget> _bottom(AppIcons beatWindowIcon) => [
-    const PracticeBar(),
+    PracticeBar(onValuesPressed: onPracticePressed),
     const MessageLine(),
     PlayBar(
       icon: beatWindowIcon,

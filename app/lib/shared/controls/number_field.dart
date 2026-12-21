@@ -16,6 +16,7 @@ class NumberField extends StatefulWidget {
     required this.onChanged,
     required this.style,
     this.unit,
+    this.minDigits = 1,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class NumberField extends StatefulWidget {
 
   /// Shown small after the number.
   final String? unit;
+
+  /// Written with zeros in front up to this many digits, as seconds are: 05.
+  final int minDigits;
 
   @override
   State<NumberField> createState() => _NumberFieldState();
@@ -56,6 +60,8 @@ class _NumberFieldState extends State<NumberField> {
     _text.dispose();
     super.dispose();
   }
+
+  String get _written => '${widget.value}'.padLeft(widget.minDigits, '0');
 
   void _type() {
     _text.value = TextEditingValue(
@@ -87,13 +93,13 @@ class _NumberFieldState extends State<NumberField> {
       final unit = widget.unit;
       return Pressable(
         label:
-            '${widget.label}: ${widget.value}${unit == null ? '' : ' $unit'}'
+            '${widget.label}: $_written${unit == null ? '' : ' $unit'}'
             ', type a value',
         onPressed: _type,
         child: Center(
           child: Text.rich(
             TextSpan(
-              text: '${widget.value}',
+              text: _written,
               children: [
                 if (unit != null)
                   TextSpan(

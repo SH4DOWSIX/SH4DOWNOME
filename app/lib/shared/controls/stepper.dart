@@ -14,6 +14,7 @@ class Stepper extends StatelessWidget {
     required this.max,
     required this.onChanged,
     this.unit,
+    this.minDigits = 1,
     super.key,
   }) : choices = null;
 
@@ -26,7 +27,8 @@ class Stepper extends StatelessWidget {
     super.key,
   }) : min = choices.first,
        max = choices.last,
-       unit = null;
+       unit = null,
+       minDigits = 1;
 
   static const _buttonSize = Size(48, 44);
   static const _numberWidth = 76.0;
@@ -38,6 +40,9 @@ class Stepper extends StatelessWidget {
   final List<int>? choices;
   final ValueChanged<int> onChanged;
   final String? unit;
+
+  /// See [NumberField.minDigits].
+  final int minDigits;
 
   int get _lower =>
       choices?.lastWhere((choice) => choice < value, orElse: () => min - 1) ??
@@ -78,6 +83,7 @@ class Stepper extends StatelessWidget {
                 max: max,
                 label: label,
                 unit: unit,
+                minDigits: minDigits,
                 onChanged: (typed) => onChanged(_nearest(typed)),
                 style: AppText.strong.copyWith(fontSize: 20),
               ),

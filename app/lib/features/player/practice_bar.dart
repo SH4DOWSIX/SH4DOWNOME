@@ -10,9 +10,11 @@ import '../../shared/controls/value_slider.dart';
 import '../../shared/theme.dart';
 import '../../shared/time_left.dart';
 
-/// The timer, the speed trainer and the volume. The screen for their values comes in phase 5.
+/// The timer, the speed trainer and the volume. Their values open Timer and speed.
 class PracticeBar extends StatelessWidget {
-  const PracticeBar({super.key});
+  const PracticeBar({required this.onValuesPressed, super.key});
+
+  final VoidCallback onValuesPressed;
 
   static const _rowHeight = 52.0;
   static const height = _rowHeight + 1;
@@ -34,9 +36,12 @@ class PracticeBar extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: room.maxWidth - _volumeWidth,
               ),
-              child: const FittedBox(
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: SizedBox(height: _rowHeight, child: _Tools()),
+                child: SizedBox(
+                  height: _rowHeight,
+                  child: _Tools(onValuesPressed: onValuesPressed),
+                ),
               ),
             ),
             const Expanded(child: _Volume()),
@@ -48,7 +53,9 @@ class PracticeBar extends StatelessWidget {
 }
 
 class _Tools extends ConsumerWidget {
-  const _Tools();
+  const _Tools({required this.onValuesPressed});
+
+  final VoidCallback onValuesPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,6 +74,7 @@ class _Tools extends ConsumerWidget {
           builder: (_, secondsLeft) => _Value(
             name: 'Timer',
             value: minutesAndSeconds(secondsLeft ?? settings.timerSeconds),
+            onPressed: onValuesPressed,
           ),
         ),
         TextButton(
@@ -76,7 +84,10 @@ class _Tools extends ConsumerWidget {
         ),
         _Value(
           name: 'Speed trainer',
-          value: '+${trainer.stepBpm} / ${trainer.barsPerStep} bars',
+          value:
+              '+${trainer.stepBpm} / ${trainer.barsPerStep} '
+              '${trainer.barsPerStep == 1 ? 'bar' : 'bars'}',
+          onPressed: onValuesPressed,
         ),
       ],
     );
@@ -84,16 +95,21 @@ class _Tools extends ConsumerWidget {
 }
 
 class _Value extends StatelessWidget {
-  const _Value({required this.name, required this.value});
+  const _Value({
+    required this.name,
+    required this.value,
+    required this.onPressed,
+  });
 
   final String name;
   final String value;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
       label: '$name: $value',
-      onPressed: null,
+      onPressed: onPressed,
       child: Container(
         height: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12),
