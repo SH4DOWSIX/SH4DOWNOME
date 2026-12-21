@@ -1,0 +1,17 @@
+name: Check
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Windows, because the app ships there. The same command runs on a developer's computer.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Reads the version and components from rust-toolchain.toml.
+      - run: rustup toolchain install
+      - run: cargo xtask check

@@ -1,0 +1,4 @@
+# `core` must never panic, but a failing test should.
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true

@@ -1,0 +1,3 @@
+# Run from the repository root: cargo xtask check
+[alias]
+xtask = "run --quiet --manifest-path engine/Cargo.toml --package xtask --"

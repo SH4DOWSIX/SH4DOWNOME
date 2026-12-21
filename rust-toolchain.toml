@@ -1,0 +1,4 @@
+# Pinned so that a new Clippy release cannot fail the checks without a code change.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
