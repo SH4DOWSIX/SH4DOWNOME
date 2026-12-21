@@ -24,6 +24,15 @@ pub enum RhythmError {
         /// The bottom number.
         bottom: u8,
     },
+    /// Both sides of a polyrhythm must be 1 to 16.
+    NoSuchPolyrhythm {
+        /// The first number.
+        main: u8,
+        /// The second number.
+        secondary: u8,
+    },
+    /// A subdivision must last exactly one beat.
+    DoesNotFillOneBeat,
 }
 
 impl fmt::Display for RhythmError {
@@ -37,6 +46,10 @@ impl fmt::Display for RhythmError {
             Self::NoSuchTimeSignature { top, bottom } => {
                 write!(f, "{top}/{bottom} is not a supported time signature")
             }
+            Self::NoSuchPolyrhythm { main, secondary } => {
+                write!(f, "{main}:{secondary} is not a supported polyrhythm")
+            }
+            Self::DoesNotFillOneBeat => write!(f, "a subdivision must fill exactly one beat"),
         }
     }
 }
