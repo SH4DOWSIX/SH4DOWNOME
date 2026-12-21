@@ -124,14 +124,14 @@ impl Error for SoundError {}
 ///
 /// Loading takes time and memory, so do it before playback starts. The first sample of each sound
 /// is its attack, so a sound that starts at a click's position is heard exactly there.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ClickSounds {
     sample_rate: SampleRate,
     /// In the order of [`SoundSet::ALL`].
     sets: Vec<LoadedSet>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct LoadedSet {
     normal: Vec<f32>,
     accent: Vec<f32>,

@@ -4,6 +4,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::num::{NonZeroU16, NonZeroU32};
 
+use sh4downome_audio::{ClickSounds, Mixer, SoundSet, Volume};
 use sh4downome_core::{
     Accents, BarPlan, Polyrhythm, PolyrhythmSpan, Practice, Rhythm, SamplePosition, SampleRate,
     SpeedTrainer, Tempo, TimeSignature, Transport,
@@ -136,4 +137,50 @@ fn changes_while_playing_leave_memory_alone() {
     assert_eq!(calls, 0);
     // The transport still holds the bar it is playing and one more.
     assert_eq!(finished.len(), CHANGES - 1);
+}
+
+#[test]
+fn mixing_leaves_memory_alone_whatever_changes() {
+    const CHANGES: usize = 200;
+    let mut waiting: Vec<BarPlan> = (0..CHANGES).map(|_| polyrhythm_bar(16, 15)).collect();
+    let mut finished = Vec::with_capacity(CHANGES);
+    let sounds = ClickSounds::load(SampleRate::new(48_000).unwrap()).unwrap();
+    let bar = polyrhythm_bar(16, 15);
+    let mut mixer = Mixer::new(sounds, SoundSet::Wooden3, Volume::FULL, bar, Tempo::MAX);
+    let mut block = [0.0; 512];
+    let mut events = 0;
+
+    let calls = memory_calls(|| {
+        // The longest sound and the most clicks: as many as can ever overlap.
+        mixer.start(all_tools());
+        for _ in 0..500 {
+            mixer.render(&mut block, |_| events += 1);
+        }
+        for index in 0_u16.. {
+            let Some(bar) = waiting.pop() else {
+                break;
+            };
+            finished.extend(if index % 2 == 0 {
+                mixer.change_bar(bar)
+            } else {
+                mixer.change_section(bar, Tempo::MAX)
+            });
+            mixer.change_tempo(Tempo::new(200 + index % 100).unwrap_or(Tempo::MAX));
+            mixer.change_accents(Accents::NONE.with(1, true));
+            mixer.change_volume(Volume::from_percent((index % 101) as u8));
+            mixer.change_sound(SoundSet::ALL[usize::from(index) % SoundSet::ALL.len()]);
+            match index % 40 {
+                20 => mixer.start(all_tools()),
+                39 => mixer.stop(),
+                0 => mixer.start(all_tools()),
+                _ => {}
+            }
+            for _ in 0..5 {
+                mixer.render(&mut block, |_| events += 1);
+            }
+        }
+    });
+    assert_eq!(calls, 0);
+    assert_eq!(finished.len(), CHANGES - 1);
+    assert!(events > 500, "only {events} events");
 }

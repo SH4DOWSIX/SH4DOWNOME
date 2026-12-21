@@ -3,10 +3,16 @@
 #![warn(missing_docs)]
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
+mod fade;
+mod limiter;
+mod mixer;
 mod resample;
 mod sounds;
+mod voices;
 mod wav;
 
+pub use fade::Volume;
+pub use mixer::{Mixer, MixerEvent, OutputPosition};
 pub use sounds::{ClickSounds, SoundError, SoundSet};
 
 use sh4downome_core::SampleRate;

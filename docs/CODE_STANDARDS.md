@@ -26,10 +26,13 @@ engine/                     Rust workspace
       sounds.rs             The sound sets: loading and trimming
       wav.rs                Reading the sound files
       resample.rs           Matching the sound card's sample rate
-      mixer.rs              Clicks to audio, fades, limiter
+      mixer.rs              The transport's notes to audio
+      voices.rs             The clicks that can be heard right now
+      fade.rs               Volume changes and the fade when stopping
+      limiter.rs            Keeps overlapping clicks from distorting
       output.rs             Sound card
       queue.rs              Commands in, events out
-    audio/tests/            Audio thread safety
+    audio/tests/            Rendered audio, changes while playing, audio thread safety
     bridge/                 Flutter interface to the engine
     timing-check/           Plays, records and measures
     xtask/                  The command that runs every check
