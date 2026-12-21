@@ -6,10 +6,12 @@
 
 mod beats;
 mod error;
+mod meter;
 mod note;
 mod pattern;
 
 pub use beats::{BeatUnit, Beats};
 pub use error::RhythmError;
+pub use meter::{Accents, TimeSignature};
 pub use note::{NoteLength, NoteValue};
 pub use pattern::{Note, Pattern, Stroke};
