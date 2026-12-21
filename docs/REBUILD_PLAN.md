@@ -26,7 +26,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
-| 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window works as a separate program, and waits for the owner to confirm that choice. Capture in OBS: not tested. Android parts come after phase 5 |
+| 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
 | 4. Main screens | Next, on Windows |
 | 5. Remaining features | Not started |
 | 6. Release | Not started |
@@ -112,7 +112,7 @@ The owner chose Windows first, to have a usable app sooner. The order is:
 3. Phases 4 and 5 on Windows.
 4. Install the Rust Android targets, and prove the two Android parts below. Then finish phases 4 and 5 on Android.
 
-- **Beat Window:** open a second window on Windows, capture it in OBS, keep it on top. Two Flutter windows in one program proved unreliable: the app crashed within two openings, because both windows draw through the same graphics device. Flutter's own support for more windows is not ready for use either. So the fallback is used: the Beat Window is the same `sh4downome.exe`, started a second time with `--beat-window`. The main app sends it the beats and the status through a pipe. Whatever happens to it, the sound carries on.
+- **Beat Window in its own window:** open a second window on Windows, capture it in OBS, keep it on top. Two Flutter windows in one program proved unreliable: the app crashed within two openings, because both windows draw through the same graphics device. Flutter's own support for more windows is not ready for use either. So the fallback is used: the Beat Window is the same `sh4downome.exe`, started a second time with `--beat-window`. The main app sends it the beats and the status through a pipe. Whatever happens to it, the sound carries on.
 - **Android background play:** keep playing with the screen off, using a media playback foreground service with a notification. Handle calls, audio focus and unplugged headphones.
 - **Audio on a real phone:** if `cpal` performs badly, swap the output layer for `oboe` or miniaudio. `core` does not change.
 
@@ -131,7 +131,7 @@ Steps:
 
 1. **Shared parts:** colours, type, buttons, steppers, sheets, music notation and the dial. Each is viewable on its own in a gallery screen.
 2. **Main screen** in its narrow and wide layouts.
-3. **Beat Window.**
+3. **Beat Window** in the Dial style, inside the app and in its own window.
 
 **Done when** a section can be selected, edited and played on both layouts, with visuals matching the sound.
 
@@ -180,7 +180,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 
 | Risk | Response |
 |---|---|
-| Second window is unreliable in Flutter | Confirmed in phase 3. The Beat Window is a separate program |
+| Second window is unreliable in Flutter | Confirmed in phase 3. The Beat Window in its own window is a separate program |
 | Android audio varies by device | Test on real phones early. The output layer can be swapped |
 | Bluetooth delay | Clicks stay even. Visual sync setting lines up the display |
 | Imported pieces sound different | Compare old and new engines pattern by pattern |
@@ -192,13 +192,15 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Rust engine, Flutter interface, Dial design, sheet-music pattern editor.
 - A 32nd-note triplet lasts its correct written length, a twelfth of a quarter-note beat. The Qt app plays it as a third of a beat, so imported patterns that use it will play differently.
 - The speed trainer counts real bars by length, also for custom patterns. When enough bars have passed, the tempo steps up the next time the pattern starts.
+- The Beat Window opens inside the app, from the button at the bottom right, on Windows and Android. On Windows, a switch in Settings also opens it in its own window. The two are independent, and can be open together.
+- In its own window, the Beat Window stays a separate program. It has no Tap, Start and close row, so that it is clean for OBS.
+- The unused pendulum view is left out.
+- Problems, such as having no sound device, appear in a thin line above Tap and Start. The line is only there while there is a problem.
 
 **Still needed**
 
 | Question | Needed by |
 |---|---|
-| Whether the Beat Window stays a separate program, as built | Phase 4 |
 | Where the click sounds came from, and whether they can be redistributed | First push |
 | Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
 | What happens when the count-in, speed trainer or timer is changed during playback. For now the engine uses the settings from when playback started. The Qt app stops playback when speed trainer values change or it is switched off | Phase 5 |
-| Whether the unused pendulum view should become a Beat Window style. It is left out unless wanted | Phase 4 |
