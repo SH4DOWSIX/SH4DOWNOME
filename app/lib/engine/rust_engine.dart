@@ -75,6 +75,13 @@ class RustEngine implements Engine {
       sections.isCompound(timeTop: timeTop, timeBottom: timeBottom);
 
   @override
+  int beatsInBar(int timeTop, int timeBottom) =>
+      sections.beatsInBar(timeTop: timeTop, timeBottom: timeBottom);
+
+  @override
+  bool canWrite(Note note) => sections.canBeWritten(note: note);
+
+  @override
   List<Subdivision> subdivisionsIn(int timeTop, int timeBottom) =>
       sections.subdivisionsIn(timeTop: timeTop, timeBottom: timeBottom);
 

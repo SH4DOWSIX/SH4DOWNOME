@@ -30,6 +30,10 @@ class Library {
 
   Set<String> get names => {for (final piece in pieces) piece.name};
 
+  Set<String> get patternNames => {
+    for (final pattern in patterns) pattern.name,
+  };
+
   /// The places in [pieces] of those with this text in their name, in the order of the alphabet.
   List<int> search(String text) {
     final wanted = text.trim().toLowerCase();
@@ -64,12 +68,25 @@ class Library {
   Library replacePiece(Piece piece) =>
       _with([...pieces]..[openIndex] = piece, openIndex);
 
+  /// Adds a pattern, or puts it in place of the one at [index]. Sections of the open piece that
+  /// played the one it replaces play the new one, as in the Qt app.
+  Library savePattern(SavedPattern pattern, {int? index}) {
+    if (index == null) return _withPatterns([...patterns, pattern]);
+    final old = patterns[index].notes;
+    return Library(
+      pieces: [...pieces]
+        ..[openIndex] = piece.changePattern(old, pattern.notes),
+      openIndex: openIndex,
+      patterns: [...patterns]..[index] = pattern,
+    );
+  }
+
   /// Sections that use it keep their notes.
-  Library removePattern(int index) => Library(
-    pieces: pieces,
-    openIndex: openIndex,
-    patterns: [...patterns]..removeAt(index),
-  );
+  Library removePattern(int index) =>
+      _withPatterns([...patterns]..removeAt(index));
+
+  Library _withPatterns(List<SavedPattern> patterns) =>
+      Library(pieces: pieces, openIndex: openIndex, patterns: patterns);
 
   Library _with(List<Piece> pieces, int openIndex) =>
       Library(pieces: pieces, openIndex: openIndex, patterns: patterns);

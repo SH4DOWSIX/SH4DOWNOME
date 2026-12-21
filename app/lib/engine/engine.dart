@@ -4,7 +4,8 @@ import 'generated/api.dart';
 import 'generated/section.dart';
 
 export 'generated/api.dart' show Beat, Status;
-export 'generated/section.dart' hide barOf, isCompound, subdivisionsIn;
+export 'generated/section.dart'
+    hide barOf, beatsInBar, canBeWritten, isCompound, subdivisionsIn;
 
 /// The playback engine, as the rest of the app sees it.
 ///
@@ -47,6 +48,12 @@ abstract interface class Engine {
 
   /// Whether this time signature has beats of a dotted quarter, as 6/8 has.
   bool isCompound(int timeTop, int timeBottom);
+
+  /// How many beats a bar of this time signature has: 6/8 has two.
+  int beatsInBar(int timeTop, int timeBottom);
+
+  /// Whether this note exists: only some note values can be dotted, and each allows some tuplets.
+  bool canWrite(Note note);
 
   /// The built-in subdivisions that fit this time signature. The first has one note.
   List<Subdivision> subdivisionsIn(int timeTop, int timeBottom);

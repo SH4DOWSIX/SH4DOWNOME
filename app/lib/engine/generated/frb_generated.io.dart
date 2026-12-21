@@ -51,6 +51,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  Note dco_decode_box_autoadd_note(dynamic raw);
+
+  @protected
   Polyrhythm dco_decode_box_autoadd_polyrhythm(dynamic raw);
 
   @protected
@@ -188,6 +191,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  Note sse_decode_box_autoadd_note(SseDeserializer deserializer);
 
   @protected
   Polyrhythm sse_decode_box_autoadd_polyrhythm(SseDeserializer deserializer);
@@ -341,6 +347,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     PlatformInt64 self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_note(Note self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_polyrhythm(

@@ -28,12 +28,18 @@ class PlaybackControls {
   bool get _isPlaying => _ref.read(statusProvider).value?.isPlaying ?? false;
 
   void startOrStop() {
-    _forgetToResume();
     if (_isPlaying) {
-      _engine.stop();
+      stop();
     } else {
+      _forgetToResume();
       _start();
     }
+  }
+
+  /// Also when it waits for the last tap.
+  void stop() {
+    _forgetToResume();
+    if (_isPlaying) _engine.stop();
   }
 
   /// Sets the tempo to that of the last taps. Playback is silent while tapping, and goes on after

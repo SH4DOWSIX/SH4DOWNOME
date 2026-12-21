@@ -16,6 +16,18 @@ bool isCompound({required int timeTop, required int timeBottom}) => RustLib
     .api
     .crateSectionIsCompound(timeTop: timeTop, timeBottom: timeBottom);
 
+/// How many beats a bar of this time signature has: 6/8 has two. Fails if there is no such time
+/// signature.
+int beatsInBar({required int timeTop, required int timeBottom}) => RustLib
+    .instance
+    .api
+    .crateSectionBeatsInBar(timeTop: timeTop, timeBottom: timeBottom);
+
+/// Whether this note can be written: only some note values can be dotted, and each allows some
+/// tuplets.
+bool canBeWritten({required Note note}) =>
+    RustLib.instance.api.crateSectionCanBeWritten(note: note);
+
 /// Every built-in subdivision that fits this time signature, in the order they are listed. The
 /// first has one note. Fails if there is no such time signature.
 List<Subdivision> subdivisionsIn({

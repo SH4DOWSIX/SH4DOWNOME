@@ -82,6 +82,13 @@ class FakeEngine implements Engine {
       timeBottom == 8 && timeTop > 3 && timeTop % 3 == 0;
 
   @override
+  int beatsInBar(int timeTop, int timeBottom) =>
+      music?.beatsInBar(timeTop, timeBottom) ?? timeTop;
+
+  @override
+  bool canWrite(Note note) => music?.canWrite(note) ?? true;
+
+  @override
   List<Subdivision> subdivisionsIn(int timeTop, int timeBottom) =>
       music?.subdivisionsIn(timeTop, timeBottom) ?? const [];
 

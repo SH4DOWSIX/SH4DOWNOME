@@ -53,6 +53,11 @@ class LibraryEditor extends Notifier<Library> {
     }
   }
 
+  /// Adds a pattern, or puts it in place of the one at [index]. The chosen section already plays
+  /// it, and the other sections of the open piece that played the old one play it from now on.
+  void savePattern(SavedPattern pattern, {int? index}) =>
+      state = state.savePattern(pattern, index: index);
+
   void deletePattern(int index) => state = state.removePattern(index);
 
   void _play(Library library) {

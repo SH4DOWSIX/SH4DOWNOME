@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/names.dart';
 import 'package:sh4downome/data/piece.dart';
+import 'package:sh4downome/engine/engine.dart';
 
 import '../support/fake_engine.dart';
 
@@ -63,5 +64,60 @@ void main() {
     expect(freeName('4', {'4'}), '4 2');
     const long = 'A 99999999999999999999';
     expect(freeName(long, {long}), '$long 2');
+  });
+
+  group('Saving a pattern', () {
+    const eighth = Note(
+      value: NoteValue.eighth,
+      isDotted: false,
+      stroke: Stroke.normal,
+    );
+    const quarter = Note(
+      value: NoteValue.quarter,
+      isDotted: false,
+      stroke: Stroke.normal,
+    );
+    final old = SavedPattern(name: 'Old', notes: const [eighth, eighth]);
+    Section custom(List<Note> notes, String label) =>
+        sectionWith(label: label, notes: notes).copyWith(isCustom: true);
+
+    test('a new pattern is added at the end', () {
+      final library = Library(
+        pieces: libraryWith(['A']).pieces,
+        patterns: [old],
+      ).savePattern(SavedPattern(name: 'New', notes: const [quarter]));
+      expect(library.patternNames, {'Old', 'New'});
+      expect(library.patterns.last.notes, [quarter]);
+    });
+
+    test('a changed pattern is changed for the sections of the open piece', () {
+      Piece piece(String name) => Piece(
+        name: name,
+        sections: [
+          custom(old.notes, 'Uses it'),
+          sectionWith(label: 'Same notes, not custom', notes: old.notes),
+          custom(const [quarter], 'Another pattern'),
+        ],
+      );
+      final library =
+          Library(
+            pieces: [piece('Open'), piece('Closed')],
+            patterns: [old],
+          ).savePattern(
+            SavedPattern(name: 'Renamed', notes: const [quarter]),
+            index: 0,
+          );
+
+      expect(library.patterns.single.name, 'Renamed');
+      expect(
+        [for (final section in library.piece.sections) section.notes],
+        [
+          [quarter],
+          old.notes,
+          [quarter],
+        ],
+      );
+      expect(library.pieces[1].sections.first.notes, old.notes);
+    });
   });
 }

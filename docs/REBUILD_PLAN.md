@@ -210,6 +210,9 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Deleting a custom pattern takes it out of the list. Sections that use it keep their notes, and X does not bring it back.
 - A polyrhythm keeps its ratio while it is off, until the app closes, also when switched from the main screen. Changing the ratio in Rhythm switches it on. Each side goes from 2 to 16, as in the Qt app.
 - While the speed trainer runs, Rhythm can change the time signature, subdivision and accents, as the Qt app can, and the tempo goes on. The polyrhythm cannot be changed, as before.
+- While the pattern editor is open, the chosen section plays the pattern as it is written. Play pattern is the same as Start: it plays the pattern over and over, and a change is heard the next time the pattern starts, without stopping. X puts back what played before.
+- Save puts the pattern in the Custom list, and the chosen section plays it. After Edit, other sections of the open piece that played the old notes get the new ones, as in the Qt app.
+- Notes are drawn with LilyPond's proportions: stems 3.5 staff spaces, longer for 32nds and 64ths so the flags clear the head, stems about 0.13 staff spaces thick, beams 0.48 thick, and the glyph heads from `note-glyphs.json`.
 - The practice tools can be changed during playback without stopping it. A new timer value counts from the moment it is changed. The speed trainer starts or stops at the next bar, and its bar count begins again. When it is switched off, the tempo stays where it is until playback stops. The count-in is used at the next speed trainer step, or the next start.
 
 **Still needed**

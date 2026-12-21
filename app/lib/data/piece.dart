@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../engine/engine.dart';
 
 /// A list of sections to practise, and the one that is chosen. It never changes: edits give a new
@@ -25,6 +27,14 @@ class Piece {
   /// Puts this in place of the chosen section.
   Piece replaceSection(Section section) =>
       _with([...sections]..[selected] = section, selected);
+
+  /// Gives the sections that play [old] as a custom pattern these notes instead.
+  Piece changePattern(List<Note> old, List<Note> notes) => _with([
+    for (final section in sections)
+      section.isCustom && listEquals(section.notes, old)
+          ? section.copyWith(notes: notes)
+          : section,
+  ], selected);
 
   /// Adds a copy of the chosen section below it, and chooses the copy.
   Piece addSection() => _with(

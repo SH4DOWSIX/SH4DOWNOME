@@ -134,6 +134,22 @@ pub fn is_compound(time_top: u8, time_bottom: u8) -> bool {
     TimeSignature::new(time_top, time_bottom).is_ok_and(TimeSignature::is_compound)
 }
 
+/// How many beats a bar of this time signature has: 6/8 has two. Fails if there is no such time
+/// signature.
+#[frb(sync)]
+pub fn beats_in_bar(time_top: u8, time_bottom: u8) -> Result<u8, String> {
+    TimeSignature::new(time_top, time_bottom)
+        .map(TimeSignature::beats_per_bar)
+        .map_err(|error| error.to_string())
+}
+
+/// Whether this note can be written: only some note values can be dotted, and each allows some
+/// tuplets.
+#[frb(sync)]
+pub fn can_be_written(note: Note) -> bool {
+    sh4downome_core::Note::try_from(note).is_ok()
+}
+
 /// The tabs that built-in subdivisions are grouped under.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SubdivisionGroup {
@@ -451,6 +467,33 @@ mod tests {
         assert!(!is_compound(3, 8));
         assert!(!is_compound(6, 4));
         assert!(!is_compound(0, 8));
+        assert_eq!(beats_in_bar(6, 8), Ok(2));
+        assert_eq!(beats_in_bar(3, 8), Ok(3));
+        assert_eq!(beats_in_bar(5, 4), Ok(5));
+        assert!(beats_in_bar(4, 3).is_err());
+    }
+
+    #[test]
+    fn only_notes_that_exist_can_be_written() {
+        let quarter = note(NoteValue::Quarter, Stroke::Normal);
+        let tuplet = |value, number| Note {
+            tuplet: Some(number),
+            ..note(value, Stroke::Normal)
+        };
+        assert!(can_be_written(quarter));
+        assert!(can_be_written(Note {
+            is_dotted: true,
+            ..quarter
+        }));
+        assert!(!can_be_written(Note {
+            is_dotted: true,
+            ..note(NoteValue::ThirtySecond, Stroke::Normal)
+        }));
+        assert!(can_be_written(tuplet(NoteValue::Quarter, 7)));
+        assert!(!can_be_written(tuplet(NoteValue::Quarter, 8)));
+        assert!(can_be_written(tuplet(NoteValue::ThirtySecond, 3)));
+        assert!(!can_be_written(tuplet(NoteValue::ThirtySecond, 5)));
+        assert!(!can_be_written(tuplet(NoteValue::Whole, 3)));
     }
 
     #[test]
