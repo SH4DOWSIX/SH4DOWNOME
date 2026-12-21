@@ -24,7 +24,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | Phase | State |
 |---|---|
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
-| 1. Timing engine | Not started |
+| 1. Timing engine | Steps 1 to 4 done: notes, meter, bar plan, timeline. Next is step 5, transport |
 | 2. Real audio | Not started |
 | 3. Prove the risky parts | Not started |
 | 4. Main screens | Not started |
@@ -189,5 +189,6 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 | Question | Needed by |
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
+| Whether the speed trainer counts real bars for custom patterns. The proposal is in [CURRENT_BEHAVIOUR.md](CURRENT_BEHAVIOUR.md) | Phase 1, step 5 |
 | Which Android phone to test on | Phase 3 |
 | Whether the unused pendulum view should become a Beat Window style. It is left out unless wanted | Phase 4 |

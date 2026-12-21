@@ -9,13 +9,17 @@ engine/                     Rust workspace
   assets/sounds/            Click sounds
   crates/
     core/src/
+      beats.rs              Exact lengths and positions
+      error.rs              Why a value was rejected
       note.rs               Note values, dots, tuplets
       pattern.rs            Rhythms made of notes and rests
       meter.rs              Time signatures, compound time, accents
       polyrhythm.rs
+      subdivision.rs        The built-in subdivisions
       bar.rs                One bar as a list of clicks
       timeline.rs           Exact click positions across tempo changes
       transport.rs          Start, stop, count-in, speed trainer, timer
+    core/tests/             Exact timing, and comparison with the Qt app
     audio/src/
       sounds.rs             Loading, trimming, resampling
       mixer.rs              Clicks to audio, fades, limiter
