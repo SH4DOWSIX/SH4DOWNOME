@@ -15,18 +15,19 @@ class PlayerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(statusProvider).value;
-    if (status == null) return const SizedBox.shrink();
+    final section = status?.section;
+    if (status == null || section == null) return const SizedBox.shrink();
     final engine = ref.read(engineProvider);
     final message = status.message;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: _Tempo(bpm: status.bpm)),
+        Expanded(child: _Tempo(bpm: section.bpm)),
         _BeatWindowButtons(
           isOpen: status.isBeatWindowOpen,
           isOnTop: status.isBeatWindowOnTop,
         ),
-        BeatRow(beatsPerBar: status.beatsPerBar),
+        BeatRow(beatsPerBar: section.timeTop),
         if (message != null)
           Padding(
             padding: const EdgeInsets.all(16),
@@ -44,7 +45,9 @@ class PlayerScreen extends ConsumerWidget {
           child: FlatButton(
             label: status.isPlaying ? 'Stop' : 'Start',
             color: AppColors.startButton,
-            onPressed: status.isPlaying ? engine.stop : engine.start,
+            onPressed: status.isPlaying
+                ? engine.stop
+                : () => engine.start(const Practice(hasCountIn: false)),
           ),
         ),
       ],

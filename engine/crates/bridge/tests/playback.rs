@@ -3,16 +3,36 @@
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-use sh4downome_bridge::api::{Beat, Status, Stroke};
+use sh4downome_bridge::api::{Beat, Status};
+use sh4downome_bridge::section::{Note, NoteValue, Practice, Section, SpeedTrainer, Stroke};
 use sh4downome_bridge::{News, Playback};
 
 const SILENT: u8 = 0;
 /// Opening a sound card can take a while on a busy computer.
 const PATIENCE: Duration = Duration::from_secs(10);
 
+/// Quarter notes, with the first beat accented.
+fn section(bpm: u16, beats_per_bar: u8) -> Section {
+    Section {
+        label: format!("{beats_per_bar} at {bpm}"),
+        bpm,
+        time_top: beats_per_bar,
+        time_bottom: 4,
+        accents: vec![true],
+        notes: vec![Note {
+            value: NoteValue::Quarter,
+            is_dotted: false,
+            tuplet: None,
+            stroke: Stroke::Normal,
+        }],
+        is_custom: false,
+        polyrhythm: None,
+    }
+}
+
 fn open(bpm: u16, beats_per_bar: u8) -> Result<(Playback, News), String> {
     let news = News::new();
-    let playback = Playback::open(bpm, beats_per_bar, SILENT, news.clone())?;
+    let playback = Playback::open(section(bpm, beats_per_bar), SILENT, news.clone())?;
     Ok((playback, news))
 }
 
@@ -47,7 +67,7 @@ fn every_watcher_gets_every_beat() {
     let (playback, news) = open(300, 3).unwrap();
     let main_window = beats_of(&news);
     let beat_window = beats_of(&news);
-    playback.start();
+    playback.start(Practice::default()).unwrap();
 
     let beats: Vec<Beat> = (0..5).map(|_| next(&main_window)).collect();
     let places: Vec<_> = beats.iter().map(|b| (b.bar, b.note, b.stroke)).collect();
@@ -72,9 +92,13 @@ fn a_watcher_that_is_gone_does_not_disturb_the_others() {
     let (playback, news) = open(300, 4).unwrap();
     drop(beats_of(&news));
     let beats = beats_of(&news);
-    playback.start();
+    playback.start(Practice::default()).unwrap();
     assert_eq!(next(&beats).note, 0);
     assert_eq!(next(&beats).note, 1);
+}
+
+fn bpm_of(status: &Status) -> Option<u16> {
+    status.section.as_ref().map(|section| section.bpm)
 }
 
 #[test]
@@ -82,28 +106,100 @@ fn the_status_follows_every_command() {
     let (playback, news) = open(100, 4).unwrap();
     let status = status_of(&news);
     let first = wait_for(&status, |_| true);
-    assert_eq!(
-        (first.is_playing, first.bpm, first.beats_per_bar),
-        (false, 100, 4)
-    );
+    assert!(!first.is_playing);
+    assert_eq!(first.section, Some(section(100, 4)));
 
-    playback.start();
+    playback.start(Practice::default()).unwrap();
     wait_for(&status, |status| status.is_playing);
     playback.change_tempo(240).unwrap();
-    assert!(wait_for(&status, |status| status.bpm == 240).is_playing);
+    assert!(wait_for(&status, |status| bpm_of(status) == Some(240)).is_playing);
     playback.stop();
     wait_for(&status, |status| !status.is_playing);
 
     // A window that opens later starts with the same facts.
     let later = wait_for(&status_of(&news), |_| true);
-    assert_eq!((later.is_playing, later.bpm), (false, 240));
+    assert_eq!((later.is_playing, bpm_of(&later)), (false, Some(240)));
+}
+
+#[test]
+fn beats_tell_when_another_section_takes_over() {
+    let (playback, news) = open(300, 2).unwrap();
+    let status = status_of(&news);
+    let beats = beats_of(&news);
+    let first_id = wait_for(&status, |_| true).bar_id;
+    playback.start(Practice::default()).unwrap();
+    assert_eq!(next(&beats).bar_id, first_id);
+
+    playback.change_section(section(280, 3)).unwrap();
+    let changed = wait_for(&status, |status| status.bar_id != first_id);
+    assert_eq!(changed.section, Some(section(280, 3)));
+    let first_new = (0..20)
+        .map(|_| next(&beats))
+        .find(|beat| beat.bar_id != first_id)
+        .unwrap();
+    assert_eq!(first_new.bar_id, changed.bar_id);
+    assert_eq!((first_new.note, first_new.bpm), (0, 280));
+}
+
+#[test]
+fn the_status_says_when_the_first_click_is_heard() {
+    let (playback, news) = open(300, 2).unwrap();
+    let status = status_of(&news);
+    let beats = beats_of(&news);
+    let practice = Practice {
+        has_count_in: true,
+        timer_seconds: Some(600),
+        speed_trainer: None,
+    };
+    playback.start(practice).unwrap();
+    let first = next(&beats);
+    assert!(first.is_count_in);
+    let started = wait_for(&status, |status| status.started_at_us.is_some());
+    assert_eq!(started.started_at_us, Some(first.heard_at_us));
+    assert_eq!(started.practice, practice);
+    playback.stop();
+    let stopped = wait_for(&status, |status| !status.is_playing);
+    assert_eq!(stopped.started_at_us, None);
+}
+
+#[test]
+fn the_timer_ends_playback() {
+    let (playback, news) = open(300, 2).unwrap();
+    let status = status_of(&news);
+    let practice = Practice {
+        timer_seconds: Some(1),
+        ..Practice::default()
+    };
+    playback.start(practice).unwrap();
+    wait_for(&status, |status| status.is_playing);
+    wait_for(&status, |status| !status.is_playing);
+}
+
+#[test]
+fn the_section_keeps_its_tempo_while_the_speed_trainer_runs() {
+    let (playback, news) = open(200, 1).unwrap();
+    let beats = beats_of(&news);
+    let practice = Practice {
+        speed_trainer: Some(SpeedTrainer {
+            bars_per_step: 1,
+            step_bpm: 50,
+            highest_bpm: 250,
+        }),
+        ..Practice::default()
+    };
+    playback.start(practice).unwrap();
+    let tempos: Vec<_> = (0..4).map(|_| next(&beats).bpm).collect();
+    assert_eq!(tempos, [200, 250, 250, 250]);
+    playback.change_tempo(280).unwrap();
+    assert!((0..5).any(|_| next(&beats).bpm == 280));
+    assert_eq!(bpm_of(&wait_for(&status_of(&news), |_| true)), Some(200));
 }
 
 #[test]
 fn a_tempo_change_reaches_the_next_beats() {
     let (playback, news) = open(300, 4).unwrap();
     let beats = beats_of(&news);
-    playback.start();
+    playback.start(Practice::default()).unwrap();
     next(&beats);
     playback.change_tempo(200).unwrap();
     // Beats already on their way to the sound card keep the old tempo.
@@ -118,13 +214,15 @@ fn impossible_values_are_refused() {
     assert!(open(120, 0).is_err());
     let (playback, _news) = open(120, 4).unwrap();
     assert!(playback.change_tempo(301).is_err());
+    assert!(playback.change_section(section(301, 4)).is_err());
+    assert!(playback.change_section(section(120, 33)).is_err());
 }
 
 #[test]
 fn closing_ends_everything_promptly() {
     let (playback, news) = open(300, 4).unwrap();
     let beats = beats_of(&news);
-    playback.start();
+    playback.start(Practice::default()).unwrap();
     next(&beats);
     let closing = Instant::now();
     drop(playback);

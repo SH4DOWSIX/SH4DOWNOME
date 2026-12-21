@@ -13,6 +13,8 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
+import 'section.dart';
+
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
     required super.handler,
@@ -34,10 +36,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  Bar dco_decode_bar(dynamic raw);
+
+  @protected
+  BarNote dco_decode_bar_note(dynamic raw);
+
+  @protected
   Beat dco_decode_beat(dynamic raw);
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  Polyrhythm dco_decode_box_autoadd_polyrhythm(dynamic raw);
+
+  @protected
+  Practice dco_decode_box_autoadd_practice(dynamic raw);
+
+  @protected
+  Section dco_decode_box_autoadd_section(dynamic raw);
+
+  @protected
+  SpeedTrainer dco_decode_box_autoadd_speed_trainer(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -46,10 +78,58 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  List<BarNote> dco_decode_list_bar_note(dynamic raw);
+
+  @protected
+  List<bool> dco_decode_list_bool(dynamic raw);
+
+  @protected
+  List<Note> dco_decode_list_note(dynamic raw);
+
+  @protected
+  Float64List dco_decode_list_prim_f_64_strict(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  Note dco_decode_note(dynamic raw);
+
+  @protected
+  NoteValue dco_decode_note_value(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  Polyrhythm? dco_decode_opt_box_autoadd_polyrhythm(dynamic raw);
+
+  @protected
+  Section? dco_decode_opt_box_autoadd_section(dynamic raw);
+
+  @protected
+  SpeedTrainer? dco_decode_opt_box_autoadd_speed_trainer(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  Polyrhythm dco_decode_polyrhythm(dynamic raw);
+
+  @protected
+  Practice dco_decode_practice(dynamic raw);
+
+  @protected
+  Section dco_decode_section(dynamic raw);
+
+  @protected
+  SpeedTrainer dco_decode_speed_trainer(dynamic raw);
 
   @protected
   Status dco_decode_status(dynamic raw);
@@ -86,10 +166,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  Bar sse_decode_bar(SseDeserializer deserializer);
+
+  @protected
+  BarNote sse_decode_bar_note(SseDeserializer deserializer);
+
+  @protected
   Beat sse_decode_beat(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  Polyrhythm sse_decode_box_autoadd_polyrhythm(SseDeserializer deserializer);
+
+  @protected
+  Practice sse_decode_box_autoadd_practice(SseDeserializer deserializer);
+
+  @protected
+  Section sse_decode_box_autoadd_section(SseDeserializer deserializer);
+
+  @protected
+  SpeedTrainer sse_decode_box_autoadd_speed_trainer(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -98,10 +210,62 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  List<BarNote> sse_decode_list_bar_note(SseDeserializer deserializer);
+
+  @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer);
+
+  @protected
+  List<Note> sse_decode_list_note(SseDeserializer deserializer);
+
+  @protected
+  Float64List sse_decode_list_prim_f_64_strict(SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  Note sse_decode_note(SseDeserializer deserializer);
+
+  @protected
+  NoteValue sse_decode_note_value(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  Polyrhythm? sse_decode_opt_box_autoadd_polyrhythm(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  Section? sse_decode_opt_box_autoadd_section(SseDeserializer deserializer);
+
+  @protected
+  SpeedTrainer? sse_decode_opt_box_autoadd_speed_trainer(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  Polyrhythm sse_decode_polyrhythm(SseDeserializer deserializer);
+
+  @protected
+  Practice sse_decode_practice(SseDeserializer deserializer);
+
+  @protected
+  Section sse_decode_section(SseDeserializer deserializer);
+
+  @protected
+  SpeedTrainer sse_decode_speed_trainer(SseDeserializer deserializer);
 
   @protected
   Status sse_decode_status(SseDeserializer deserializer);
@@ -143,10 +307,49 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_bar(Bar self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bar_note(BarNote self, SseSerializer serializer);
+
+  @protected
   void sse_encode_beat(Beat self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_polyrhythm(
+    Polyrhythm self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_practice(Practice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_section(Section self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_speed_trainer(
+    SpeedTrainer self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -155,13 +358,76 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_bar_note(List<BarNote> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_note(List<Note> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_prim_f_64_strict(
+    Float64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_note(Note self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_note_value(NoteValue self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_polyrhythm(
+    Polyrhythm? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_section(
+    Section? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_speed_trainer(
+    SpeedTrainer? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_polyrhythm(Polyrhythm self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_practice(Practice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_section(Section self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_speed_trainer(SpeedTrainer self, SseSerializer serializer);
 
   @protected
   void sse_encode_status(Status self, SseSerializer serializer);

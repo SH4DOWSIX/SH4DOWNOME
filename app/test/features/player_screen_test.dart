@@ -53,7 +53,9 @@ void main() {
   });
 
   testWidgets('the tempo changes in steps, and stays possible', (tester) async {
-    final engine = FakeEngine(bpm: 295);
+    final engine = FakeEngine(
+      status: statusWith(section: sectionWith(bpm: 295)),
+    );
     await open(tester, engine);
     await press(tester, '+10');
     expect(find.text('300'), findsOneWidget);
@@ -71,7 +73,7 @@ void main() {
   testWidgets('a beat lights up when it is heard, not when it is reported', (
     tester,
   ) async {
-    final engine = FakeEngine(isPlaying: true);
+    final engine = FakeEngine(status: statusWith(isPlaying: true));
     await open(tester, engine);
     engine
       ..report(beatAt(1000, note: 0))

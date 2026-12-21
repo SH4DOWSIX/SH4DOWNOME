@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1569647403;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -517689427;
 
 // Section: executor
 
@@ -47,6 +47,66 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__section__bar_of_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "bar_of",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_section = <crate::section::Section>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::section::bar_of(&api_section)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__change_section_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "change_section",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_section = <crate::section::Section>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::api::change_section(api_section)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__change_tempo_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -72,6 +132,38 @@ fn wire__crate__api__change_tempo_impl(
             deserializer.end();
             transform_result_sse::<_, String>((move || {
                 let output_ok = crate::api::change_tempo(api_bpm)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__change_volume_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "change_volume",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_percent = <u8>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::change_volume(api_percent);
+                })?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -284,15 +376,45 @@ fn wire__crate__api__open_player_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_bpm = <u16>::sse_decode(&mut deserializer);
-            let api_beats_per_bar = <u8>::sse_decode(&mut deserializer);
+            let api_section = <crate::section::Section>::sse_decode(&mut deserializer);
             let api_volume_percent = <u8>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, String>((move || {
-                let output_ok =
-                    crate::api::open_player(api_bpm, api_beats_per_bar, api_volume_percent)?;
+                let output_ok = crate::api::open_player(api_section, api_volume_percent)?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__section__practice_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "practice_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::section::Practice::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
         },
     )
 }
@@ -317,13 +439,44 @@ fn wire__crate__api__start_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_practice = <crate::section::Practice>::sse_decode(&mut deserializer);
             deserializer.end();
-            transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>({
-                    crate::api::start();
-                })?;
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::api::start(api_practice)?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__status_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "status_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::Status::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
         },
     )
 }
@@ -463,17 +616,47 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for crate::section::Bar {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_length = <f64>::sse_decode(deserializer);
+        let mut var_notes = <Vec<crate::section::BarNote>>::sse_decode(deserializer);
+        let mut var_mainPulses = <Vec<f64>>::sse_decode(deserializer);
+        let mut var_secondaryPulses = <Vec<f64>>::sse_decode(deserializer);
+        return crate::section::Bar {
+            length: var_length,
+            notes: var_notes,
+            main_pulses: var_mainPulses,
+            secondary_pulses: var_secondaryPulses,
+        };
+    }
+}
+
+impl SseDecode for crate::section::BarNote {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_position = <f64>::sse_decode(deserializer);
+        let mut var_stroke = <crate::section::Stroke>::sse_decode(deserializer);
+        return crate::section::BarNote {
+            position: var_position,
+            stroke: var_stroke,
+        };
+    }
+}
+
 impl SseDecode for crate::api::Beat {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_heardAtUs = <i64>::sse_decode(deserializer);
+        let mut var_barId = <u32>::sse_decode(deserializer);
         let mut var_isCountIn = <bool>::sse_decode(deserializer);
         let mut var_bar = <u32>::sse_decode(deserializer);
         let mut var_note = <u32>::sse_decode(deserializer);
-        let mut var_stroke = <crate::api::Stroke>::sse_decode(deserializer);
+        let mut var_stroke = <crate::section::Stroke>::sse_decode(deserializer);
         let mut var_bpm = <u16>::sse_decode(deserializer);
         return crate::api::Beat {
             heard_at_us: var_heardAtUs,
+            bar_id: var_barId,
             is_count_in: var_isCountIn,
             bar: var_bar,
             note: var_note,
@@ -487,6 +670,13 @@ impl SseDecode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
+impl SseDecode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
     }
 }
 
@@ -504,6 +694,54 @@ impl SseDecode for i64 {
     }
 }
 
+impl SseDecode for Vec<crate::section::BarNote> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::section::BarNote>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<bool>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::section::Note> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::section::Note>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<f64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<f64>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -513,6 +751,39 @@ impl SseDecode for Vec<u8> {
             ans_.push(<u8>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::section::Note {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_value = <crate::section::NoteValue>::sse_decode(deserializer);
+        let mut var_isDotted = <bool>::sse_decode(deserializer);
+        let mut var_tuplet = <Option<u8>>::sse_decode(deserializer);
+        let mut var_stroke = <crate::section::Stroke>::sse_decode(deserializer);
+        return crate::section::Note {
+            value: var_value,
+            is_dotted: var_isDotted,
+            tuplet: var_tuplet,
+            stroke: var_stroke,
+        };
+    }
+}
+
+impl SseDecode for crate::section::NoteValue {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::section::NoteValue::Whole,
+            1 => crate::section::NoteValue::Half,
+            2 => crate::section::NoteValue::Quarter,
+            3 => crate::section::NoteValue::Eighth,
+            4 => crate::section::NoteValue::Sixteenth,
+            5 => crate::section::NoteValue::ThirtySecond,
+            6 => crate::section::NoteValue::SixtyFourth,
+            _ => unreachable!("Invalid variant for NoteValue: {}", inner),
+        };
     }
 }
 
@@ -527,19 +798,155 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<i64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::section::Polyrhythm> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::section::Polyrhythm>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::section::Section> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::section::Section>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::section::SpeedTrainer> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::section::SpeedTrainer>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u32>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u8> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u8>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for crate::section::Polyrhythm {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_main = <u8>::sse_decode(deserializer);
+        let mut var_secondary = <u8>::sse_decode(deserializer);
+        let mut var_isPerBeat = <bool>::sse_decode(deserializer);
+        return crate::section::Polyrhythm {
+            main: var_main,
+            secondary: var_secondary,
+            is_per_beat: var_isPerBeat,
+        };
+    }
+}
+
+impl SseDecode for crate::section::Practice {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_hasCountIn = <bool>::sse_decode(deserializer);
+        let mut var_timerSeconds = <Option<u32>>::sse_decode(deserializer);
+        let mut var_speedTrainer = <Option<crate::section::SpeedTrainer>>::sse_decode(deserializer);
+        return crate::section::Practice {
+            has_count_in: var_hasCountIn,
+            timer_seconds: var_timerSeconds,
+            speed_trainer: var_speedTrainer,
+        };
+    }
+}
+
+impl SseDecode for crate::section::Section {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_label = <String>::sse_decode(deserializer);
+        let mut var_bpm = <u16>::sse_decode(deserializer);
+        let mut var_timeTop = <u8>::sse_decode(deserializer);
+        let mut var_timeBottom = <u8>::sse_decode(deserializer);
+        let mut var_accents = <Vec<bool>>::sse_decode(deserializer);
+        let mut var_notes = <Vec<crate::section::Note>>::sse_decode(deserializer);
+        let mut var_isCustom = <bool>::sse_decode(deserializer);
+        let mut var_polyrhythm = <Option<crate::section::Polyrhythm>>::sse_decode(deserializer);
+        return crate::section::Section {
+            label: var_label,
+            bpm: var_bpm,
+            time_top: var_timeTop,
+            time_bottom: var_timeBottom,
+            accents: var_accents,
+            notes: var_notes,
+            is_custom: var_isCustom,
+            polyrhythm: var_polyrhythm,
+        };
+    }
+}
+
+impl SseDecode for crate::section::SpeedTrainer {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_barsPerStep = <u16>::sse_decode(deserializer);
+        let mut var_stepBpm = <u16>::sse_decode(deserializer);
+        let mut var_highestBpm = <u16>::sse_decode(deserializer);
+        return crate::section::SpeedTrainer {
+            bars_per_step: var_barsPerStep,
+            step_bpm: var_stepBpm,
+            highest_bpm: var_highestBpm,
+        };
+    }
+}
+
 impl SseDecode for crate::api::Status {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_isPlaying = <bool>::sse_decode(deserializer);
-        let mut var_bpm = <u16>::sse_decode(deserializer);
-        let mut var_beatsPerBar = <u8>::sse_decode(deserializer);
+        let mut var_startedAtUs = <Option<i64>>::sse_decode(deserializer);
+        let mut var_section = <Option<crate::section::Section>>::sse_decode(deserializer);
+        let mut var_barId = <u32>::sse_decode(deserializer);
+        let mut var_practice = <crate::section::Practice>::sse_decode(deserializer);
         let mut var_message = <Option<String>>::sse_decode(deserializer);
         let mut var_isBeatWindowOpen = <bool>::sse_decode(deserializer);
         let mut var_isBeatWindowOnTop = <bool>::sse_decode(deserializer);
         return crate::api::Status {
             is_playing: var_isPlaying,
-            bpm: var_bpm,
-            beats_per_bar: var_beatsPerBar,
+            started_at_us: var_startedAtUs,
+            section: var_section,
+            bar_id: var_barId,
+            practice: var_practice,
             message: var_message,
             is_beat_window_open: var_isBeatWindowOpen,
             is_beat_window_on_top: var_isBeatWindowOnTop,
@@ -547,14 +954,14 @@ impl SseDecode for crate::api::Status {
     }
 }
 
-impl SseDecode for crate::api::Stroke {
+impl SseDecode for crate::section::Stroke {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::Stroke::Accent,
-            1 => crate::api::Stroke::Normal,
-            2 => crate::api::Stroke::Rest,
+            0 => crate::section::Stroke::Accent,
+            1 => crate::section::Stroke::Normal,
+            2 => crate::section::Stroke::Rest,
             _ => unreachable!("Invalid variant for Stroke: {}", inner),
         };
     }
@@ -595,7 +1002,9 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        3 => wire__crate__api__close_player_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__close_player_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__section__practice_default_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__status_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -608,17 +1017,20 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__change_tempo_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__close_beat_window_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__follow_main_window_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__keep_beat_window_on_top_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__now_us_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__open_beat_window_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__open_player_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__start_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__stop_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__watch_beats_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__watch_status_impl(ptr, rust_vec_len, data_len),
+        1 => wire__crate__section__bar_of_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__change_section_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__change_tempo_impl(ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__change_volume_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__close_beat_window_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__follow_main_window_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__keep_beat_window_on_top_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__now_us_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__open_beat_window_impl(ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__open_player_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__start_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__stop_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__watch_beats_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__watch_status_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -626,10 +1038,45 @@ fn pde_ffi_dispatcher_sync_impl(
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::Bar {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.length.into_into_dart().into_dart(),
+            self.notes.into_into_dart().into_dart(),
+            self.main_pulses.into_into_dart().into_dart(),
+            self.secondary_pulses.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::Bar {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::Bar> for crate::section::Bar {
+    fn into_into_dart(self) -> crate::section::Bar {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::BarNote {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.position.into_into_dart().into_dart(),
+            self.stroke.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::BarNote {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::BarNote> for crate::section::BarNote {
+    fn into_into_dart(self) -> crate::section::BarNote {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::Beat {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.heard_at_us.into_into_dart().into_dart(),
+            self.bar_id.into_into_dart().into_dart(),
             self.is_count_in.into_into_dart().into_dart(),
             self.bar.into_into_dart().into_dart(),
             self.note.into_into_dart().into_dart(),
@@ -646,12 +1093,128 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::Beat> for crate::api::Beat {
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::Note {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.value.into_into_dart().into_dart(),
+            self.is_dotted.into_into_dart().into_dart(),
+            self.tuplet.into_into_dart().into_dart(),
+            self.stroke.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::Note {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::Note> for crate::section::Note {
+    fn into_into_dart(self) -> crate::section::Note {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::NoteValue {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Whole => 0.into_dart(),
+            Self::Half => 1.into_dart(),
+            Self::Quarter => 2.into_dart(),
+            Self::Eighth => 3.into_dart(),
+            Self::Sixteenth => 4.into_dart(),
+            Self::ThirtySecond => 5.into_dart(),
+            Self::SixtyFourth => 6.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::NoteValue {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::NoteValue> for crate::section::NoteValue {
+    fn into_into_dart(self) -> crate::section::NoteValue {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::Polyrhythm {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.main.into_into_dart().into_dart(),
+            self.secondary.into_into_dart().into_dart(),
+            self.is_per_beat.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::Polyrhythm {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::Polyrhythm> for crate::section::Polyrhythm {
+    fn into_into_dart(self) -> crate::section::Polyrhythm {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::Practice {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.has_count_in.into_into_dart().into_dart(),
+            self.timer_seconds.into_into_dart().into_dart(),
+            self.speed_trainer.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::Practice {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::Practice> for crate::section::Practice {
+    fn into_into_dart(self) -> crate::section::Practice {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::Section {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.label.into_into_dart().into_dart(),
+            self.bpm.into_into_dart().into_dart(),
+            self.time_top.into_into_dart().into_dart(),
+            self.time_bottom.into_into_dart().into_dart(),
+            self.accents.into_into_dart().into_dart(),
+            self.notes.into_into_dart().into_dart(),
+            self.is_custom.into_into_dart().into_dart(),
+            self.polyrhythm.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::Section {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::Section> for crate::section::Section {
+    fn into_into_dart(self) -> crate::section::Section {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::SpeedTrainer {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.bars_per_step.into_into_dart().into_dart(),
+            self.step_bpm.into_into_dart().into_dart(),
+            self.highest_bpm.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::SpeedTrainer {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::SpeedTrainer>
+    for crate::section::SpeedTrainer
+{
+    fn into_into_dart(self) -> crate::section::SpeedTrainer {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::Status {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.is_playing.into_into_dart().into_dart(),
-            self.bpm.into_into_dart().into_dart(),
-            self.beats_per_bar.into_into_dart().into_dart(),
+            self.started_at_us.into_into_dart().into_dart(),
+            self.section.into_into_dart().into_dart(),
+            self.bar_id.into_into_dart().into_dart(),
+            self.practice.into_into_dart().into_dart(),
             self.message.into_into_dart().into_dart(),
             self.is_beat_window_open.into_into_dart().into_dart(),
             self.is_beat_window_on_top.into_into_dart().into_dart(),
@@ -666,7 +1229,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::Status> for crate::api::Statu
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::Stroke {
+impl flutter_rust_bridge::IntoDart for crate::section::Stroke {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Accent => 0.into_dart(),
@@ -676,9 +1239,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::Stroke {
         }
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::Stroke {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::Stroke> for crate::api::Stroke {
-    fn into_into_dart(self) -> crate::api::Stroke {
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::Stroke {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::Stroke> for crate::section::Stroke {
+    fn into_into_dart(self) -> crate::section::Stroke {
         self
     }
 }
@@ -711,14 +1274,33 @@ impl SseEncode for String {
     }
 }
 
+impl SseEncode for crate::section::Bar {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f64>::sse_encode(self.length, serializer);
+        <Vec<crate::section::BarNote>>::sse_encode(self.notes, serializer);
+        <Vec<f64>>::sse_encode(self.main_pulses, serializer);
+        <Vec<f64>>::sse_encode(self.secondary_pulses, serializer);
+    }
+}
+
+impl SseEncode for crate::section::BarNote {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f64>::sse_encode(self.position, serializer);
+        <crate::section::Stroke>::sse_encode(self.stroke, serializer);
+    }
+}
+
 impl SseEncode for crate::api::Beat {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.heard_at_us, serializer);
+        <u32>::sse_encode(self.bar_id, serializer);
         <bool>::sse_encode(self.is_count_in, serializer);
         <u32>::sse_encode(self.bar, serializer);
         <u32>::sse_encode(self.note, serializer);
-        <crate::api::Stroke>::sse_encode(self.stroke, serializer);
+        <crate::section::Stroke>::sse_encode(self.stroke, serializer);
         <u16>::sse_encode(self.bpm, serializer);
     }
 }
@@ -727,6 +1309,13 @@ impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
+impl SseEncode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
     }
 }
 
@@ -744,6 +1333,46 @@ impl SseEncode for i64 {
     }
 }
 
+impl SseEncode for Vec<crate::section::BarNote> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::section::BarNote>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <bool>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::section::Note> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::section::Note>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<f64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <f64>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -751,6 +1380,37 @@ impl SseEncode for Vec<u8> {
         for item in self {
             <u8>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::section::Note {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::section::NoteValue>::sse_encode(self.value, serializer);
+        <bool>::sse_encode(self.is_dotted, serializer);
+        <Option<u8>>::sse_encode(self.tuplet, serializer);
+        <crate::section::Stroke>::sse_encode(self.stroke, serializer);
+    }
+}
+
+impl SseEncode for crate::section::NoteValue {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::section::NoteValue::Whole => 0,
+                crate::section::NoteValue::Half => 1,
+                crate::section::NoteValue::Quarter => 2,
+                crate::section::NoteValue::Eighth => 3,
+                crate::section::NoteValue::Sixteenth => 4,
+                crate::section::NoteValue::ThirtySecond => 5,
+                crate::section::NoteValue::SixtyFourth => 6,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -764,26 +1424,129 @@ impl SseEncode for Option<String> {
     }
 }
 
+impl SseEncode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <i64>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::section::Polyrhythm> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::section::Polyrhythm>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::section::Section> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::section::Section>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::section::SpeedTrainer> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::section::SpeedTrainer>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u32>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u8> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u8>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for crate::section::Polyrhythm {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u8>::sse_encode(self.main, serializer);
+        <u8>::sse_encode(self.secondary, serializer);
+        <bool>::sse_encode(self.is_per_beat, serializer);
+    }
+}
+
+impl SseEncode for crate::section::Practice {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.has_count_in, serializer);
+        <Option<u32>>::sse_encode(self.timer_seconds, serializer);
+        <Option<crate::section::SpeedTrainer>>::sse_encode(self.speed_trainer, serializer);
+    }
+}
+
+impl SseEncode for crate::section::Section {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.label, serializer);
+        <u16>::sse_encode(self.bpm, serializer);
+        <u8>::sse_encode(self.time_top, serializer);
+        <u8>::sse_encode(self.time_bottom, serializer);
+        <Vec<bool>>::sse_encode(self.accents, serializer);
+        <Vec<crate::section::Note>>::sse_encode(self.notes, serializer);
+        <bool>::sse_encode(self.is_custom, serializer);
+        <Option<crate::section::Polyrhythm>>::sse_encode(self.polyrhythm, serializer);
+    }
+}
+
+impl SseEncode for crate::section::SpeedTrainer {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u16>::sse_encode(self.bars_per_step, serializer);
+        <u16>::sse_encode(self.step_bpm, serializer);
+        <u16>::sse_encode(self.highest_bpm, serializer);
+    }
+}
+
 impl SseEncode for crate::api::Status {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_playing, serializer);
-        <u16>::sse_encode(self.bpm, serializer);
-        <u8>::sse_encode(self.beats_per_bar, serializer);
+        <Option<i64>>::sse_encode(self.started_at_us, serializer);
+        <Option<crate::section::Section>>::sse_encode(self.section, serializer);
+        <u32>::sse_encode(self.bar_id, serializer);
+        <crate::section::Practice>::sse_encode(self.practice, serializer);
         <Option<String>>::sse_encode(self.message, serializer);
         <bool>::sse_encode(self.is_beat_window_open, serializer);
         <bool>::sse_encode(self.is_beat_window_on_top, serializer);
     }
 }
 
-impl SseEncode for crate::api::Stroke {
+impl SseEncode for crate::section::Stroke {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::Stroke::Accent => 0,
-                crate::api::Stroke::Normal => 1,
-                crate::api::Stroke::Rest => 2,
+                crate::section::Stroke::Accent => 0,
+                crate::section::Stroke::Normal => 1,
+                crate::section::Stroke::Rest => 2,
                 _ => {
                     unimplemented!("");
                 }

@@ -14,6 +14,8 @@ import 'frb_generated.io.dart'
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'section.dart';
+
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   @internal
@@ -67,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1569647403;
+  int get rustContentHash => -517689427;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -79,7 +81,13 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Bar crateSectionBarOf({required Section section});
+
+  void crateApiChangeSection({required Section section});
+
   void crateApiChangeTempo({required int bpm});
+
+  void crateApiChangeVolume({required int percent});
 
   void crateApiCloseBeatWindow();
 
@@ -94,12 +102,15 @@ abstract class RustLibApi extends BaseApi {
   void crateApiOpenBeatWindow();
 
   void crateApiOpenPlayer({
-    required int bpm,
-    required int beatsPerBar,
+    required Section section,
     required int volumePercent,
   });
 
-  void crateApiStart();
+  Future<Practice> crateSectionPracticeDefault();
+
+  void crateApiStart({required Practice practice});
+
+  Future<Status> crateApiStatusDefault();
 
   void crateApiStop();
 
@@ -117,13 +128,59 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Bar crateSectionBarOf({required Section section}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_section(section, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bar,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateSectionBarOfConstMeta,
+        argValues: [section],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateSectionBarOfConstMeta =>
+      const TaskConstMeta(debugName: "bar_of", argNames: ["section"]);
+
+  @override
+  void crateApiChangeSection({required Section section}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_section(section, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiChangeSectionConstMeta,
+        argValues: [section],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiChangeSectionConstMeta =>
+      const TaskConstMeta(debugName: "change_section", argNames: ["section"]);
+
+  @override
   void crateApiChangeTempo({required int bpm}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_u_16(bpm, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -140,12 +197,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "change_tempo", argNames: ["bpm"]);
 
   @override
+  void crateApiChangeVolume({required int percent}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_8(percent, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiChangeVolumeConstMeta,
+        argValues: [percent],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiChangeVolumeConstMeta =>
+      const TaskConstMeta(debugName: "change_volume", argNames: ["percent"]);
+
+  @override
   void crateApiCloseBeatWindow() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -170,7 +250,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 6,
             port: port_,
           );
         },
@@ -194,7 +274,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -217,7 +297,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_bool(isOnTop, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -242,7 +322,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_i_64,
@@ -264,7 +344,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -282,25 +362,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   void crateApiOpenPlayer({
-    required int bpm,
-    required int beatsPerBar,
+    required Section section,
     required int volumePercent,
   }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_u_16(bpm, serializer);
-          sse_encode_u_8(beatsPerBar, serializer);
+          sse_encode_box_autoadd_section(section, serializer);
           sse_encode_u_8(volumePercent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiOpenPlayerConstMeta,
-        argValues: [bpm, beatsPerBar, volumePercent],
+        argValues: [section, volumePercent],
         apiImpl: this,
       ),
     );
@@ -308,30 +386,85 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiOpenPlayerConstMeta => const TaskConstMeta(
     debugName: "open_player",
-    argNames: ["bpm", "beatsPerBar", "volumePercent"],
+    argNames: ["section", "volumePercent"],
   );
 
   @override
-  void crateApiStart() {
-    return handler.executeSync(
-      SyncTask(
-        callFfi: () {
+  Future<Practice> crateSectionPracticeDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
+          decodeSuccessData: sse_decode_practice,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiStartConstMeta,
+        constMeta: kCrateSectionPracticeDefaultConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
+  TaskConstMeta get kCrateSectionPracticeDefaultConstMeta =>
+      const TaskConstMeta(debugName: "practice_default", argNames: []);
+
+  @override
+  void crateApiStart({required Practice practice}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_practice(practice, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiStartConstMeta,
+        argValues: [practice],
+        apiImpl: this,
+      ),
+    );
+  }
+
   TaskConstMeta get kCrateApiStartConstMeta =>
-      const TaskConstMeta(debugName: "start", argNames: []);
+      const TaskConstMeta(debugName: "start", argNames: ["practice"]);
+
+  @override
+  Future<Status> crateApiStatusDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_status,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiStatusDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiStatusDefaultConstMeta =>
+      const TaskConstMeta(debugName: "status_default", argNames: []);
 
   @override
   void crateApiStop() {
@@ -339,7 +472,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -363,7 +496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_StreamSink_beat_Sse(sink, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -388,7 +521,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_StreamSink_status_Sse(sink, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -430,18 +563,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Bar dco_decode_bar(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return Bar(
+      length: dco_decode_f_64(arr[0]),
+      notes: dco_decode_list_bar_note(arr[1]),
+      mainPulses: dco_decode_list_prim_f_64_strict(arr[2]),
+      secondaryPulses: dco_decode_list_prim_f_64_strict(arr[3]),
+    );
+  }
+
+  @protected
+  BarNote dco_decode_bar_note(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return BarNote(
+      position: dco_decode_f_64(arr[0]),
+      stroke: dco_decode_stroke(arr[1]),
+    );
+  }
+
+  @protected
   Beat dco_decode_beat(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return Beat(
       heardAtUs: dco_decode_i_64(arr[0]),
-      isCountIn: dco_decode_bool(arr[1]),
-      bar: dco_decode_u_32(arr[2]),
-      note: dco_decode_u_32(arr[3]),
-      stroke: dco_decode_stroke(arr[4]),
-      bpm: dco_decode_u_16(arr[5]),
+      barId: dco_decode_u_32(arr[1]),
+      isCountIn: dco_decode_bool(arr[2]),
+      bar: dco_decode_u_32(arr[3]),
+      note: dco_decode_u_32(arr[4]),
+      stroke: dco_decode_stroke(arr[5]),
+      bpm: dco_decode_u_16(arr[6]),
     );
   }
 
@@ -449,6 +609,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_i_64(raw);
+  }
+
+  @protected
+  Polyrhythm dco_decode_box_autoadd_polyrhythm(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_polyrhythm(raw);
+  }
+
+  @protected
+  Practice dco_decode_box_autoadd_practice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_practice(raw);
+  }
+
+  @protected
+  Section dco_decode_box_autoadd_section(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_section(raw);
+  }
+
+  @protected
+  SpeedTrainer dco_decode_box_autoadd_speed_trainer(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_speed_trainer(raw);
+  }
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
   }
 
   @protected
@@ -464,9 +672,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<BarNote> dco_decode_list_bar_note(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_bar_note).toList();
+  }
+
+  @protected
+  List<bool> dco_decode_list_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_bool).toList();
+  }
+
+  @protected
+  List<Note> dco_decode_list_note(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_note).toList();
+  }
+
+  @protected
+  Float64List dco_decode_list_prim_f_64_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as Float64List;
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  Note dco_decode_note(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return Note(
+      value: dco_decode_note_value(arr[0]),
+      isDotted: dco_decode_bool(arr[1]),
+      tuplet: dco_decode_opt_box_autoadd_u_8(arr[2]),
+      stroke: dco_decode_stroke(arr[3]),
+    );
+  }
+
+  @protected
+  NoteValue dco_decode_note_value(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return NoteValue.values[raw as int];
   }
 
   @protected
@@ -476,18 +728,113 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
+  }
+
+  @protected
+  Polyrhythm? dco_decode_opt_box_autoadd_polyrhythm(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_polyrhythm(raw);
+  }
+
+  @protected
+  Section? dco_decode_opt_box_autoadd_section(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_section(raw);
+  }
+
+  @protected
+  SpeedTrainer? dco_decode_opt_box_autoadd_speed_trainer(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_speed_trainer(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_8(raw);
+  }
+
+  @protected
+  Polyrhythm dco_decode_polyrhythm(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return Polyrhythm(
+      main: dco_decode_u_8(arr[0]),
+      secondary: dco_decode_u_8(arr[1]),
+      isPerBeat: dco_decode_bool(arr[2]),
+    );
+  }
+
+  @protected
+  Practice dco_decode_practice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return Practice(
+      hasCountIn: dco_decode_bool(arr[0]),
+      timerSeconds: dco_decode_opt_box_autoadd_u_32(arr[1]),
+      speedTrainer: dco_decode_opt_box_autoadd_speed_trainer(arr[2]),
+    );
+  }
+
+  @protected
+  Section dco_decode_section(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return Section(
+      label: dco_decode_String(arr[0]),
+      bpm: dco_decode_u_16(arr[1]),
+      timeTop: dco_decode_u_8(arr[2]),
+      timeBottom: dco_decode_u_8(arr[3]),
+      accents: dco_decode_list_bool(arr[4]),
+      notes: dco_decode_list_note(arr[5]),
+      isCustom: dco_decode_bool(arr[6]),
+      polyrhythm: dco_decode_opt_box_autoadd_polyrhythm(arr[7]),
+    );
+  }
+
+  @protected
+  SpeedTrainer dco_decode_speed_trainer(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return SpeedTrainer(
+      barsPerStep: dco_decode_u_16(arr[0]),
+      stepBpm: dco_decode_u_16(arr[1]),
+      highestBpm: dco_decode_u_16(arr[2]),
+    );
+  }
+
+  @protected
   Status dco_decode_status(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return Status(
       isPlaying: dco_decode_bool(arr[0]),
-      bpm: dco_decode_u_16(arr[1]),
-      beatsPerBar: dco_decode_u_8(arr[2]),
-      message: dco_decode_opt_String(arr[3]),
-      isBeatWindowOpen: dco_decode_bool(arr[4]),
-      isBeatWindowOnTop: dco_decode_bool(arr[5]),
+      startedAtUs: dco_decode_opt_box_autoadd_i_64(arr[1]),
+      section: dco_decode_opt_box_autoadd_section(arr[2]),
+      barId: dco_decode_u_32(arr[3]),
+      practice: dco_decode_practice(arr[4]),
+      message: dco_decode_opt_String(arr[5]),
+      isBeatWindowOpen: dco_decode_bool(arr[6]),
+      isBeatWindowOnTop: dco_decode_bool(arr[7]),
     );
   }
 
@@ -552,9 +899,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Bar sse_decode_bar(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_length = sse_decode_f_64(deserializer);
+    var var_notes = sse_decode_list_bar_note(deserializer);
+    var var_mainPulses = sse_decode_list_prim_f_64_strict(deserializer);
+    var var_secondaryPulses = sse_decode_list_prim_f_64_strict(deserializer);
+    return Bar(
+      length: var_length,
+      notes: var_notes,
+      mainPulses: var_mainPulses,
+      secondaryPulses: var_secondaryPulses,
+    );
+  }
+
+  @protected
+  BarNote sse_decode_bar_note(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_position = sse_decode_f_64(deserializer);
+    var var_stroke = sse_decode_stroke(deserializer);
+    return BarNote(position: var_position, stroke: var_stroke);
+  }
+
+  @protected
   Beat sse_decode_beat(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_heardAtUs = sse_decode_i_64(deserializer);
+    var var_barId = sse_decode_u_32(deserializer);
     var var_isCountIn = sse_decode_bool(deserializer);
     var var_bar = sse_decode_u_32(deserializer);
     var var_note = sse_decode_u_32(deserializer);
@@ -562,6 +933,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_bpm = sse_decode_u_16(deserializer);
     return Beat(
       heardAtUs: var_heardAtUs,
+      barId: var_barId,
       isCountIn: var_isCountIn,
       bar: var_bar,
       note: var_note,
@@ -577,6 +949,56 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_i_64(deserializer));
+  }
+
+  @protected
+  Polyrhythm sse_decode_box_autoadd_polyrhythm(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_polyrhythm(deserializer));
+  }
+
+  @protected
+  Practice sse_decode_box_autoadd_practice(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_practice(deserializer));
+  }
+
+  @protected
+  Section sse_decode_box_autoadd_section(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_section(deserializer));
+  }
+
+  @protected
+  SpeedTrainer sse_decode_box_autoadd_speed_trainer(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_speed_trainer(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_32(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_8(deserializer));
+  }
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
+  }
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -589,10 +1011,75 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<BarNote> sse_decode_list_bar_note(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <BarNote>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bar_note(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <bool>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bool(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Note> sse_decode_list_note(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Note>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_note(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  Float64List sse_decode_list_prim_f_64_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getFloat64List(len_);
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  Note sse_decode_note(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_value = sse_decode_note_value(deserializer);
+    var var_isDotted = sse_decode_bool(deserializer);
+    var var_tuplet = sse_decode_opt_box_autoadd_u_8(deserializer);
+    var var_stroke = sse_decode_stroke(deserializer);
+    return Note(
+      value: var_value,
+      isDotted: var_isDotted,
+      tuplet: var_tuplet,
+      stroke: var_stroke,
+    );
+  }
+
+  @protected
+  NoteValue sse_decode_note_value(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return NoteValue.values[inner];
   }
 
   @protected
@@ -607,18 +1094,156 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_i_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  Polyrhythm? sse_decode_opt_box_autoadd_polyrhythm(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_polyrhythm(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  Section? sse_decode_opt_box_autoadd_section(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_section(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  SpeedTrainer? sse_decode_opt_box_autoadd_speed_trainer(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_speed_trainer(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_32(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_8(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  Polyrhythm sse_decode_polyrhythm(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_main = sse_decode_u_8(deserializer);
+    var var_secondary = sse_decode_u_8(deserializer);
+    var var_isPerBeat = sse_decode_bool(deserializer);
+    return Polyrhythm(
+      main: var_main,
+      secondary: var_secondary,
+      isPerBeat: var_isPerBeat,
+    );
+  }
+
+  @protected
+  Practice sse_decode_practice(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_hasCountIn = sse_decode_bool(deserializer);
+    var var_timerSeconds = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_speedTrainer = sse_decode_opt_box_autoadd_speed_trainer(
+      deserializer,
+    );
+    return Practice(
+      hasCountIn: var_hasCountIn,
+      timerSeconds: var_timerSeconds,
+      speedTrainer: var_speedTrainer,
+    );
+  }
+
+  @protected
+  Section sse_decode_section(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_label = sse_decode_String(deserializer);
+    var var_bpm = sse_decode_u_16(deserializer);
+    var var_timeTop = sse_decode_u_8(deserializer);
+    var var_timeBottom = sse_decode_u_8(deserializer);
+    var var_accents = sse_decode_list_bool(deserializer);
+    var var_notes = sse_decode_list_note(deserializer);
+    var var_isCustom = sse_decode_bool(deserializer);
+    var var_polyrhythm = sse_decode_opt_box_autoadd_polyrhythm(deserializer);
+    return Section(
+      label: var_label,
+      bpm: var_bpm,
+      timeTop: var_timeTop,
+      timeBottom: var_timeBottom,
+      accents: var_accents,
+      notes: var_notes,
+      isCustom: var_isCustom,
+      polyrhythm: var_polyrhythm,
+    );
+  }
+
+  @protected
+  SpeedTrainer sse_decode_speed_trainer(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_barsPerStep = sse_decode_u_16(deserializer);
+    var var_stepBpm = sse_decode_u_16(deserializer);
+    var var_highestBpm = sse_decode_u_16(deserializer);
+    return SpeedTrainer(
+      barsPerStep: var_barsPerStep,
+      stepBpm: var_stepBpm,
+      highestBpm: var_highestBpm,
+    );
+  }
+
+  @protected
   Status sse_decode_status(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_isPlaying = sse_decode_bool(deserializer);
-    var var_bpm = sse_decode_u_16(deserializer);
-    var var_beatsPerBar = sse_decode_u_8(deserializer);
+    var var_startedAtUs = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_section = sse_decode_opt_box_autoadd_section(deserializer);
+    var var_barId = sse_decode_u_32(deserializer);
+    var var_practice = sse_decode_practice(deserializer);
     var var_message = sse_decode_opt_String(deserializer);
     var var_isBeatWindowOpen = sse_decode_bool(deserializer);
     var var_isBeatWindowOnTop = sse_decode_bool(deserializer);
     return Status(
       isPlaying: var_isPlaying,
-      bpm: var_bpm,
-      beatsPerBar: var_beatsPerBar,
+      startedAtUs: var_startedAtUs,
+      section: var_section,
+      barId: var_barId,
+      practice: var_practice,
       message: var_message,
       isBeatWindowOpen: var_isBeatWindowOpen,
       isBeatWindowOnTop: var_isBeatWindowOnTop,
@@ -705,9 +1330,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_bar(Bar self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.length, serializer);
+    sse_encode_list_bar_note(self.notes, serializer);
+    sse_encode_list_prim_f_64_strict(self.mainPulses, serializer);
+    sse_encode_list_prim_f_64_strict(self.secondaryPulses, serializer);
+  }
+
+  @protected
+  void sse_encode_bar_note(BarNote self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.position, serializer);
+    sse_encode_stroke(self.stroke, serializer);
+  }
+
+  @protected
   void sse_encode_beat(Beat self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self.heardAtUs, serializer);
+    sse_encode_u_32(self.barId, serializer);
     sse_encode_bool(self.isCountIn, serializer);
     sse_encode_u_32(self.bar, serializer);
     sse_encode_u_32(self.note, serializer);
@@ -719,6 +1361,66 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_polyrhythm(
+    Polyrhythm self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_polyrhythm(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_practice(
+    Practice self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_practice(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_section(Section self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_section(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_speed_trainer(
+    SpeedTrainer self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_speed_trainer(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self, serializer);
+  }
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
   }
 
   @protected
@@ -734,6 +1436,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_bar_note(List<BarNote> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bar_note(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bool(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_note(List<Note> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_note(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_prim_f_64_strict(
+    Float64List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putFloat64List(self);
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -741,6 +1480,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_note(Note self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_note_value(self.value, serializer);
+    sse_encode_bool(self.isDotted, serializer);
+    sse_encode_opt_box_autoadd_u_8(self.tuplet, serializer);
+    sse_encode_stroke(self.stroke, serializer);
+  }
+
+  @protected
+  void sse_encode_note_value(NoteValue self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -754,11 +1508,122 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_i_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_polyrhythm(
+    Polyrhythm? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_polyrhythm(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_section(
+    Section? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_section(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_speed_trainer(
+    SpeedTrainer? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_speed_trainer(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_32(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_8(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_polyrhythm(Polyrhythm self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self.main, serializer);
+    sse_encode_u_8(self.secondary, serializer);
+    sse_encode_bool(self.isPerBeat, serializer);
+  }
+
+  @protected
+  void sse_encode_practice(Practice self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.hasCountIn, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.timerSeconds, serializer);
+    sse_encode_opt_box_autoadd_speed_trainer(self.speedTrainer, serializer);
+  }
+
+  @protected
+  void sse_encode_section(Section self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.label, serializer);
+    sse_encode_u_16(self.bpm, serializer);
+    sse_encode_u_8(self.timeTop, serializer);
+    sse_encode_u_8(self.timeBottom, serializer);
+    sse_encode_list_bool(self.accents, serializer);
+    sse_encode_list_note(self.notes, serializer);
+    sse_encode_bool(self.isCustom, serializer);
+    sse_encode_opt_box_autoadd_polyrhythm(self.polyrhythm, serializer);
+  }
+
+  @protected
+  void sse_encode_speed_trainer(SpeedTrainer self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_16(self.barsPerStep, serializer);
+    sse_encode_u_16(self.stepBpm, serializer);
+    sse_encode_u_16(self.highestBpm, serializer);
+  }
+
+  @protected
   void sse_encode_status(Status self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.isPlaying, serializer);
-    sse_encode_u_16(self.bpm, serializer);
-    sse_encode_u_8(self.beatsPerBar, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.startedAtUs, serializer);
+    sse_encode_opt_box_autoadd_section(self.section, serializer);
+    sse_encode_u_32(self.barId, serializer);
+    sse_encode_practice(self.practice, serializer);
     sse_encode_opt_String(self.message, serializer);
     sse_encode_bool(self.isBeatWindowOpen, serializer);
     sse_encode_bool(self.isBeatWindowOnTop, serializer);

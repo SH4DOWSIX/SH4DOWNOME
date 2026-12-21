@@ -40,6 +40,7 @@ engine/                     Rust workspace
     audio/tests/            Rendered audio, changes while playing, changing device, audio thread safety and speed
     bridge/src/
       api.rs                Everything Dart can call. `cargo xtask bridge` turns it into Dart
+      section.rs            Sections, practice tools and bars, as Dart knows them
       playback.rs           Looks after the player
       news.rs               Tells everyone who is watching about beats and the status
       beat_window.rs        Opens the Beat Window as a program of its own, and keeps it informed
@@ -121,7 +122,7 @@ One command runs all of these, from the top folder. GitHub runs the same command
 cargo xtask check
 ```
 
-Two more commands: `cargo xtask app` builds and opens the app, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs`.
+Two more commands: `cargo xtask app` builds and opens the app, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
 
 The Rust version is pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. `.cargo/config.toml` says where Flutter is installed: `D:\flutter`, unless `FLUTTER_ROOT` says otherwise.
 

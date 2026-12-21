@@ -1,6 +1,6 @@
 //! Lets the Flutter interface use the engine: commands in, beats and status out.
 //!
-//! Run `cargo xtask bridge` after changing [`api`], to write the Dart side again.
+//! Run `cargo xtask bridge` after changing [`api`] or [`section`], to write the Dart side again.
 
 #![warn(missing_docs)]
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
@@ -22,6 +22,7 @@ mod frb_generated;
 mod message;
 mod news;
 mod playback;
+pub mod section;
 
 pub use news::News;
 pub use playback::Playback;

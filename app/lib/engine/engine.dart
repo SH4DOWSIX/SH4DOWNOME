@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'generated/api.dart';
+import 'generated/section.dart';
 
-export 'generated/api.dart' show Beat, Status, Stroke;
+export 'generated/api.dart' show Beat, Status;
+export 'generated/section.dart' hide barOf;
 
 /// The playback engine, as the rest of the app sees it.
 ///
@@ -11,12 +13,22 @@ abstract interface class Engine {
   static const slowestTempo = 1;
   static const fastestTempo = 300;
 
-  void start();
+  /// Starts from the first beat.
+  void start(Practice practice);
 
   void stop();
 
   /// Applies from the next note.
   void changeTempo(int bpm);
+
+  /// Applies from the next bar.
+  void changeSection(Section section);
+
+  /// From 0, which is silent, to 100.
+  void changeVolume(int percent);
+
+  /// Where every note of this section is in the bar.
+  Bar barOf(Section section);
 
   void openBeatWindow();
 

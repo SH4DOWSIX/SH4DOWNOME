@@ -1,48 +1,54 @@
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{self, TryRecvError};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use sh4downome_audio::{Command, HeardEvent, OutputError, Player, PlayerEvent, SoundSet, Volume};
-use sh4downome_core::{
-    Accents, BarPlan, BeatUnit, Place, PlayedNote, Practice, Rhythm, RhythmError, Tempo,
-    TimeSignature, TransportEvent, built_in_subdivisions,
-};
+use sh4downome_core::{Place, PlayedNote, RhythmError, Tempo, TransportEvent};
 
-use crate::api::{Beat, Stroke, us_on_clock};
+use crate::api::{Beat, Status, us_on_clock};
 use crate::news::News;
+use crate::section::{Practice, Section};
 
 /// The player on a thread of its own, so that the interface never waits for it. Dropping it ends
 /// the sound.
 #[derive(Debug)]
 pub struct Playback {
     /// Only empty while closing.
-    commands: Option<mpsc::Sender<Command>>,
+    orders: Option<mpsc::Sender<Order>>,
     thread: Option<JoinHandle<()>>,
+    /// The [`Status::bar_id`] of the last section.
+    bar_id: AtomicU32,
+}
+
+/// Something for the player to do, and what the status says from then on.
+struct Order {
+    command: Command,
+    announce: Box<dyn FnOnce(&mut Status) + Send>,
 }
 
 impl Playback {
     /// Beats are only reported about one sound card buffer ahead, so this has to be short.
     const LOOK_EVERY: Duration = Duration::from_millis(2);
+    const FIRST_BAR_ID: u32 = 1;
 
-    /// Gets ready to play quarter notes, with the first beat accented.
-    pub fn open(
-        bpm: u16,
-        beats_per_bar: u8,
-        volume_percent: u8,
-        news: News,
-    ) -> Result<Self, String> {
-        let tempo = Tempo::new(bpm).map_err(|error| error.to_string())?;
-        let bar = quarter_notes(beats_per_bar).map_err(|error| error.to_string())?;
+    /// Gets ready to play this section.
+    pub fn open(section: Section, volume_percent: u8, news: News) -> Result<Self, String> {
+        let tempo = section.tempo().map_err(in_words)?;
+        let bar = section
+            .plan()
+            .map_err(in_words)?
+            .with_id(Self::FIRST_BAR_ID);
         let volume = Volume::from_percent(volume_percent);
         news.change_status(|status| {
-            status.bpm = bpm;
-            status.beats_per_bar = beats_per_bar;
+            status.section = Some(section);
+            status.bar_id = Self::FIRST_BAR_ID;
         });
-        let (commands, received) = mpsc::channel();
+        let (orders, received) = mpsc::channel();
         let thread = thread::Builder::new()
             .name("playback".to_owned())
             .spawn(move || {
-                // Loading the sounds takes a moment. Commands wait in the channel until then.
+                // Loading the sounds takes a moment. Orders wait in the channel until then.
                 match Player::open(SoundSet::Default, volume, bar, tempo) {
                     Ok(player) => run(player, &received, &news),
                     Err(problem) => {
@@ -52,39 +58,73 @@ impl Playback {
             })
             .map_err(|error| error.to_string())?;
         Ok(Self {
-            commands: Some(commands),
+            orders: Some(orders),
             thread: Some(thread),
+            bar_id: AtomicU32::new(Self::FIRST_BAR_ID),
         })
     }
 
     /// Starts from the first beat.
-    pub fn start(&self) {
-        self.send(Command::Start(Practice::default()));
+    pub fn start(&self, practice: Practice) -> Result<(), String> {
+        let command = Command::Start(practice.try_into().map_err(in_words)?);
+        self.send(command, move |status| {
+            status.is_playing = true;
+            status.started_at_us = None;
+            status.practice = practice;
+        });
+        Ok(())
     }
 
     /// Stops with a short fade.
     pub fn stop(&self) {
-        self.send(Command::Stop);
+        self.send(Command::Stop, announce_stop);
     }
 
     /// Changes the tempo from the next note.
     pub fn change_tempo(&self, bpm: u16) -> Result<(), String> {
-        let tempo = Tempo::new(bpm).map_err(|error| error.to_string())?;
-        self.send(Command::ChangeTempo(tempo));
+        let tempo = Tempo::new(bpm).map_err(in_words)?;
+        self.send(Command::ChangeTempo(tempo), move |status| {
+            // While the speed trainer runs, the section keeps its own tempo.
+            let has_speed_trainer = status.is_playing && status.practice.speed_trainer.is_some();
+            if let Some(section) = &mut status.section
+                && !has_speed_trainer
+            {
+                section.bpm = bpm;
+            }
+        });
         Ok(())
     }
 
-    fn send(&self, command: Command) {
-        if let Some(commands) = &self.commands {
+    /// Carries on with this section from the next bar.
+    pub fn change_section(&self, section: Section) -> Result<(), String> {
+        let tempo = section.tempo().map_err(in_words)?;
+        let plan = section.plan().map_err(in_words)?;
+        let bar_id = self.bar_id.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+        let command = Command::ChangeSection(plan.with_id(bar_id), tempo);
+        self.send(command, move |status| {
+            status.section = Some(section);
+            status.bar_id = bar_id;
+        });
+        Ok(())
+    }
+
+    /// Changes the volume at once, from 0 to 100.
+    pub fn change_volume(&self, percent: u8) {
+        self.send(Command::ChangeVolume(Volume::from_percent(percent)), |_| {});
+    }
+
+    fn send(&self, command: Command, announce: impl FnOnce(&mut Status) + Send + 'static) {
+        if let Some(orders) = &self.orders {
+            let announce = Box::new(announce);
             // Fails only without a player, and the status says why there is none.
-            let _ = commands.send(command);
+            let _ = orders.send(Order { command, announce });
         }
     }
 }
 
 impl Drop for Playback {
     fn drop(&mut self) {
-        self.commands = None;
+        self.orders = None;
         if let Some(thread) = self.thread.take() {
             // Fails only if the thread panicked, and the sound has ended either way.
             let _ = thread.join();
@@ -92,15 +132,14 @@ impl Drop for Playback {
     }
 }
 
-/// Passes commands on to the player and its events on to the news, until the [`Playback`] is
+/// Passes orders on to the player and its events on to the news, until the [`Playback`] is
 /// dropped.
-fn run(mut player: Player, received: &mpsc::Receiver<Command>, news: &News) {
+fn run(mut player: Player, received: &mpsc::Receiver<Order>, news: &News) {
     loop {
         match received.try_recv() {
-            Ok(command) => {
-                let sent = command.clone();
+            Ok(Order { command, announce }) => {
                 player.send(command);
-                announce_command(&sent, news);
+                news.change_status(announce);
             }
             Err(TryRecvError::Empty) => {
                 while let Some(event) = player.next_event() {
@@ -112,28 +151,28 @@ fn run(mut player: Player, received: &mpsc::Receiver<Command>, news: &News) {
         }
     }
     drop(player);
-    news.change_status(|status| status.is_playing = false);
+    news.change_status(announce_stop);
 }
 
-fn announce_command(command: &Command, news: &News) {
-    match command {
-        Command::Start(_) => news.change_status(|status| status.is_playing = true),
-        Command::Stop => news.change_status(|status| status.is_playing = false),
-        Command::ChangeTempo(tempo) => news.change_status(|status| status.bpm = tempo.bpm()),
-        _ => {}
-    }
+fn announce_stop(status: &mut Status) {
+    status.is_playing = false;
+    status.started_at_us = None;
 }
 
 fn announce_event(event: PlayerEvent, news: &News) {
     match event {
         PlayerEvent::Heard(HeardEvent { event, heard_at }) => match event {
-            TransportEvent::Note(note) => news.report(&beat(note, us_on_clock(heard_at))),
-            TransportEvent::TimerEnded(_) => {
-                news.change_status(|status| status.is_playing = false);
+            TransportEvent::Note(note) => {
+                let beat = beat(note, us_on_clock(heard_at));
+                if beat.bar == 0 && beat.note == 0 {
+                    news.change_status(|status| announce_first(&beat, status));
+                }
+                news.report(&beat);
             }
+            TransportEvent::TimerEnded(_) => news.change_status(announce_stop),
         },
         PlayerEvent::StoppedBySleep => news.change_status(|status| {
-            status.is_playing = false;
+            announce_stop(status);
             status.message = Some("Stopped, because the computer was asleep".to_owned());
         }),
         PlayerEvent::PlayingOn { .. } => news.change_status(|status| status.message = None),
@@ -143,17 +182,19 @@ fn announce_event(event: PlayerEvent, news: &News) {
     }
 }
 
+fn announce_first(beat: &Beat, status: &mut Status) {
+    // The count-in comes before the first bar. Later speed trainer steps count from 0 again.
+    if status.is_playing && status.started_at_us.is_none() {
+        status.started_at_us = Some(beat.heard_at_us);
+    }
+}
+
 fn no_sound(problem: &OutputError) -> String {
     format!("No sound: {problem}")
 }
 
-fn quarter_notes(beats_per_bar: u8) -> Result<BarPlan, RhythmError> {
-    let quarters = built_in_subdivisions(BeatUnit::Quarter)?.remove(0).pattern;
-    BarPlan::new(
-        TimeSignature::new(beats_per_bar, 4)?,
-        &Rhythm::Subdivision(quarters),
-        Accents::NONE.with(0, true),
-    )
+fn in_words(error: RhythmError) -> String {
+    error.to_string()
 }
 
 fn beat(note: PlayedNote, heard_at_us: i64) -> Beat {
@@ -163,15 +204,12 @@ fn beat(note: PlayedNote, heard_at_us: i64) -> Beat {
     };
     Beat {
         heard_at_us,
+        bar_id: note.plan,
         is_count_in,
         // Four thousand million bars take far longer than anyone plays.
         bar: u32::try_from(bar).unwrap_or(u32::MAX),
         note: u32::try_from(place).unwrap_or(u32::MAX),
-        stroke: match note.stroke {
-            sh4downome_core::Stroke::Accent => Stroke::Accent,
-            sh4downome_core::Stroke::Normal => Stroke::Normal,
-            sh4downome_core::Stroke::Rest => Stroke::Rest,
-        },
+        stroke: note.stroke.into(),
         bpm: note.tempo.bpm(),
     }
 }

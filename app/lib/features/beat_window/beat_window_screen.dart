@@ -12,9 +12,9 @@ class BeatWindowScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(statusProvider).value;
+    final section = ref.watch(statusProvider).value?.section;
     // Until the main window has said something, there is nothing to show.
-    if (status == null || status.bpm == 0) return const SizedBox.shrink();
+    if (section == null) return const SizedBox.shrink();
     return Column(
       children: [
         Expanded(
@@ -22,14 +22,14 @@ class BeatWindowScreen extends ConsumerWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                '${status.bpm}',
-                semanticsLabel: '${status.bpm} beats per minute',
+                '${section.bpm}',
+                semanticsLabel: '${section.bpm} beats per minute',
                 style: const TextStyle(fontSize: 160, height: 1.1),
               ),
             ),
           ),
         ),
-        BeatRow(beatsPerBar: status.beatsPerBar, height: _beatHeight),
+        BeatRow(beatsPerBar: section.timeTop, height: _beatHeight),
       ],
     );
   }

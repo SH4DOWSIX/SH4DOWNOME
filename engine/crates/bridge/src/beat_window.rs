@@ -91,7 +91,8 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
-    use crate::api::{Beat, Status, Stroke};
+    use crate::api::{Beat, Status};
+    use crate::section::Stroke;
 
     const PATIENCE: Duration = Duration::from_secs(5);
 
@@ -109,13 +110,14 @@ mod tests {
         let window = thread::spawn(move || {
             follow_main_window(BufReader::new(reader), &beat_window);
         });
-        main_window.change_status(|status| status.bpm = 77);
-        let bpm = |status: Status| status.bpm;
-        assert_eq!(status.recv_timeout(PATIENCE).map(bpm), Ok(0));
-        assert_eq!(status.recv_timeout(PATIENCE).map(bpm), Ok(77));
+        main_window.change_status(|status| status.bar_id = 77);
+        let bar_id = |status: Status| status.bar_id;
+        assert_eq!(status.recv_timeout(PATIENCE).map(bar_id), Ok(0));
+        assert_eq!(status.recv_timeout(PATIENCE).map(bar_id), Ok(77));
 
         let sent = Beat {
             heard_at_us: now_us() + 50_000,
+            bar_id: 77,
             is_count_in: false,
             bar: 1,
             note: 2,
@@ -141,8 +143,8 @@ mod tests {
         let _messages = send_news(&news, writer);
         let (done, finished) = mpsc::channel();
         thread::spawn(move || {
-            for bpm in 0..20_000 {
-                news.change_status(|status| status.bpm = bpm);
+            for bar_id in 0..20_000 {
+                news.change_status(|status| status.bar_id = bar_id);
             }
             done.send(()).unwrap();
         });

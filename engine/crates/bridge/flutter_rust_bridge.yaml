@@ -1,5 +1,5 @@
 # What `cargo xtask bridge` generates. Paths start from this folder.
-rust_input: crate::api
+rust_input: crate::api,crate::section
 rust_root: .
 dart_output: ../../../app/lib/engine/generated
 dart_root: ../../../app

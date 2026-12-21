@@ -1,11 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:sh4downome/data/first_section.dart';
 import 'package:sh4downome/engine/engine.dart';
 
 /// Follows commands at once, and reports only the beats a test gives it.
 class FakeEngine implements Engine {
-  FakeEngine({bool isPlaying = false, int bpm = 120})
-    : _status = statusWith(isPlaying: isPlaying, bpm: bpm);
+  FakeEngine({Status? status}) : _status = status ?? statusWith();
 
   final commands = <String>[];
 
@@ -16,6 +17,8 @@ class FakeEngine implements Engine {
   final _changes = StreamController<Status>.broadcast();
   Status _status;
 
+  Status get status => _status;
+
   void report(Beat beat) => _beats.add(beat);
 
   void show(Status status) {
@@ -23,57 +26,73 @@ class FakeEngine implements Engine {
     _changes.add(status);
   }
 
-  void _change({
-    bool? isPlaying,
-    int? bpm,
-    bool? isBeatWindowOpen,
-    bool? isBeatWindowOnTop,
-  }) => show(
-    statusWith(
-      isPlaying: isPlaying ?? _status.isPlaying,
-      bpm: bpm ?? _status.bpm,
-      isBeatWindowOpen: isBeatWindowOpen ?? _status.isBeatWindowOpen,
-      isBeatWindowOnTop: isBeatWindowOnTop ?? _status.isBeatWindowOnTop,
-    ),
-  );
-
   /// As when the main window is closed.
   Future<void> endStatus() => _changes.close();
 
   @override
-  void start() {
+  void start(Practice practice) {
     commands.add('start');
-    _change(isPlaying: true);
+    show(_status.copyWith(isPlaying: true, practice: practice));
   }
 
   @override
   void stop() {
     commands.add('stop');
-    _change(isPlaying: false);
+    show(_status.copyWith(isPlaying: false));
   }
 
   @override
   void changeTempo(int bpm) {
     commands.add('tempo $bpm');
-    _change(bpm: bpm);
+    show(_status.copyWith(section: sectionWith(bpm: bpm)));
+  }
+
+  @override
+  void changeSection(Section section) {
+    commands.add('section ${section.label}');
+    show(_status.copyWith(section: section, barId: _status.barId + 1));
+  }
+
+  @override
+  void changeVolume(int percent) => commands.add('volume $percent');
+
+  /// Good enough for equal notes. The real one is tested in Rust.
+  @override
+  Bar barOf(Section section) {
+    final perBeat = section.notes.length;
+    return Bar(
+      length: section.timeTop.toDouble(),
+      notes: [
+        for (var beat = 0; beat < section.timeTop; beat++)
+          for (final (index, note) in section.notes.indexed)
+            BarNote(
+              position: beat + index / perBeat,
+              stroke: index == 0 && section.accents[beat]
+                  ? Stroke.accent
+                  : note.stroke,
+            ),
+      ],
+      mainPulses: Float64List(0),
+      secondaryPulses: Float64List(0),
+    );
   }
 
   @override
   void openBeatWindow() {
     commands.add('open beat window');
-    _change(isBeatWindowOpen: true);
+    show(_status.copyWith(isBeatWindowOpen: true));
   }
 
   @override
   void closeBeatWindow() {
     commands.add('close beat window');
-    _change(isBeatWindowOpen: false);
+    show(_status.copyWith(isBeatWindowOpen: false));
   }
 
   @override
   void keepBeatWindowOnTop(bool isOnTop) {
     commands.add('on top $isOnTop');
-    _change(isBeatWindowOnTop: isOnTop);
+    show(_status.copyWith(isBeatWindowOnTop: isOnTop));
   }
 
   @override
@@ -92,26 +111,72 @@ class FakeEngine implements Engine {
   Future<void> close() async => commands.add('close');
 }
 
-Status statusWith({
-  bool isPlaying = false,
+/// The first section of a new piece, with these changes.
+Section sectionWith({
+  String label = 'Section 1',
   int bpm = 120,
-  String? message,
-  bool isBeatWindowOpen = false,
-  bool isBeatWindowOnTop = false,
-}) => Status(
-  isPlaying: isPlaying,
+  int beats = 4,
+  List<Note>? notes,
+}) => Section(
+  label: label,
   bpm: bpm,
-  beatsPerBar: 4,
-  message: message,
-  isBeatWindowOpen: isBeatWindowOpen,
-  isBeatWindowOnTop: isBeatWindowOnTop,
+  timeTop: beats,
+  timeBottom: 4,
+  accents: [for (var beat = 0; beat < beats; beat++) beat == 0],
+  notes: notes ?? firstSection.notes,
+  isCustom: false,
 );
 
-Beat beatAt(int heardAtUs, {required int note}) => Beat(
+Status statusWith({
+  bool isPlaying = false,
+  Section? section = firstSection,
+  Practice practice = const Practice(hasCountIn: false),
+  int? startedAtUs,
+  String? message,
+}) => Status(
+  isPlaying: isPlaying,
+  startedAtUs: startedAtUs,
+  section: section,
+  barId: 1,
+  practice: practice,
+  message: message,
+  isBeatWindowOpen: false,
+  isBeatWindowOnTop: false,
+);
+
+extension on Status {
+  Status copyWith({
+    bool? isPlaying,
+    Section? section,
+    int? barId,
+    Practice? practice,
+    bool? isBeatWindowOpen,
+    bool? isBeatWindowOnTop,
+  }) => Status(
+    isPlaying: isPlaying ?? this.isPlaying,
+    startedAtUs: startedAtUs,
+    section: section ?? this.section,
+    barId: barId ?? this.barId,
+    practice: practice ?? this.practice,
+    message: message,
+    isBeatWindowOpen: isBeatWindowOpen ?? this.isBeatWindowOpen,
+    isBeatWindowOnTop: isBeatWindowOnTop ?? this.isBeatWindowOnTop,
+  );
+}
+
+Beat beatAt(
+  int heardAtUs, {
+  required int note,
+  int barId = 1,
+  int bar = 0,
+  int bpm = 120,
+  bool isCountIn = false,
+}) => Beat(
   heardAtUs: heardAtUs,
-  isCountIn: false,
-  bar: 0,
+  barId: barId,
+  isCountIn: isCountIn,
+  bar: bar,
   note: note,
   stroke: note == 0 ? Stroke.accent : Stroke.normal,
-  bpm: 120,
+  bpm: bpm,
 );

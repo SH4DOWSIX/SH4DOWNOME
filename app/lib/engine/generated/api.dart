@@ -7,28 +7,27 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'section.dart';
+
 // These functions are ignored because they are not marked as `pub`: `lock`, `us_on_clock`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`
 
-/// Gets ready to play quarter notes, with the first beat accented. Does nothing if that was done
-/// already.
+/// Gets ready to play this section. Does nothing if that was done already.
 ///
-/// Fails if the tempo or number of beats is not possible.
-void openPlayer({
-  required int bpm,
-  required int beatsPerBar,
-  required int volumePercent,
-}) => RustLib.instance.api.crateApiOpenPlayer(
-  bpm: bpm,
-  beatsPerBar: beatsPerBar,
-  volumePercent: volumePercent,
-);
+/// Fails if the section cannot be played.
+void openPlayer({required Section section, required int volumePercent}) =>
+    RustLib.instance.api.crateApiOpenPlayer(
+      section: section,
+      volumePercent: volumePercent,
+    );
 
-/// Fades out and lets go of the sound card. Returns when that is done.
+/// Closes the Beat Window, fades out and lets go of the sound card. Returns when that is done.
+/// After that, there is no more news.
 Future<void> closePlayer() => RustLib.instance.api.crateApiClosePlayer();
 
-/// Starts from the first beat.
-void start() => RustLib.instance.api.crateApiStart();
+/// Starts from the first beat. Fails if the speed trainer's highest tempo is not from 1 to 300 BPM.
+void start({required Practice practice}) =>
+    RustLib.instance.api.crateApiStart(practice: practice);
 
 /// Stops with a short fade.
 void stop() => RustLib.instance.api.crateApiStop();
@@ -36,6 +35,14 @@ void stop() => RustLib.instance.api.crateApiStop();
 /// Changes the tempo from the next note. Fails if it is not from 1 to 300 BPM.
 void changeTempo({required int bpm}) =>
     RustLib.instance.api.crateApiChangeTempo(bpm: bpm);
+
+/// Plays this section from the next bar on. Fails if it cannot be played.
+void changeSection({required Section section}) =>
+    RustLib.instance.api.crateApiChangeSection(section: section);
+
+/// From 0, which is silent, to 100.
+void changeVolume({required int percent}) =>
+    RustLib.instance.api.crateApiChangeVolume(percent: percent);
 
 /// Every note from now on.
 Stream<Beat> watchBeats() => RustLib.instance.api.crateApiWatchBeats();
@@ -65,6 +72,9 @@ class Beat {
   /// When it leaves the sound card, on the clock of [`now_us`].
   final PlatformInt64 heardAtUs;
 
+  /// The [`Status::bar_id`] of the bar it belongs to. For a count-in, of the bar that follows.
+  final int barId;
+
   /// Whether it belongs to the count-in. Then `note` is the beat and `bar` is 0.
   final bool isCountIn;
 
@@ -82,6 +92,7 @@ class Beat {
 
   const Beat({
     required this.heardAtUs,
+    required this.barId,
     required this.isCountIn,
     required this.bar,
     required this.note,
@@ -92,6 +103,7 @@ class Beat {
   @override
   int get hashCode =>
       heardAtUs.hashCode ^
+      barId.hashCode ^
       isCountIn.hashCode ^
       bar.hashCode ^
       note.hashCode ^
@@ -104,6 +116,7 @@ class Beat {
       other is Beat &&
           runtimeType == other.runtimeType &&
           heardAtUs == other.heardAtUs &&
+          barId == other.barId &&
           isCountIn == other.isCountIn &&
           bar == other.bar &&
           note == other.note &&
@@ -116,11 +129,18 @@ class Status {
   /// Whether playback is going on, also when there is no device to hear it on.
   final bool isPlaying;
 
-  /// The tempo that was set. The speed trainer does not change it.
-  final int bpm;
+  /// When the first click of this playback is heard, on the clock of [`now_us`]. The timer
+  /// counts from there. Not known until shortly before.
+  final PlatformInt64? startedAtUs;
 
-  /// How many beats the time signature has.
-  final int beatsPerBar;
+  /// The section that was chosen last. While playing, it takes over at the next bar.
+  final Section? section;
+
+  /// Tells the beats of this section from those of the sections before it.
+  final int barId;
+
+  /// The practice tools of this playback, or the last one.
+  final Practice practice;
 
   /// Something the user should know, such as why there is no sound.
   final String? message;
@@ -133,18 +153,25 @@ class Status {
 
   const Status({
     required this.isPlaying,
-    required this.bpm,
-    required this.beatsPerBar,
+    this.startedAtUs,
+    this.section,
+    required this.barId,
+    required this.practice,
     this.message,
     required this.isBeatWindowOpen,
     required this.isBeatWindowOnTop,
   });
 
+  static Future<Status> default_() =>
+      RustLib.instance.api.crateApiStatusDefault();
+
   @override
   int get hashCode =>
       isPlaying.hashCode ^
-      bpm.hashCode ^
-      beatsPerBar.hashCode ^
+      startedAtUs.hashCode ^
+      section.hashCode ^
+      barId.hashCode ^
+      practice.hashCode ^
       message.hashCode ^
       isBeatWindowOpen.hashCode ^
       isBeatWindowOnTop.hashCode;
@@ -155,21 +182,11 @@ class Status {
       other is Status &&
           runtimeType == other.runtimeType &&
           isPlaying == other.isPlaying &&
-          bpm == other.bpm &&
-          beatsPerBar == other.beatsPerBar &&
+          startedAtUs == other.startedAtUs &&
+          section == other.section &&
+          barId == other.barId &&
+          practice == other.practice &&
           message == other.message &&
           isBeatWindowOpen == other.isBeatWindowOpen &&
           isBeatWindowOnTop == other.isBeatWindowOnTop;
-}
-
-/// How a note is played.
-enum Stroke {
-  /// The accented click.
-  accent,
-
-  /// The normal click.
-  normal,
-
-  /// Silent.
-  rest,
 }

@@ -22,6 +22,7 @@ pub enum Rhythm {
 /// plan is safe to use on the audio thread.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BarPlan {
+    id: u32,
     notes: Vec<Slot>,
     length: Beats,
     beats_per_bar: u8,
@@ -70,11 +71,25 @@ impl BarPlan {
             Rhythm::Polyrhythm(polyrhythm) => (polyrhythm_notes(*polyrhythm, beats_per_bar), bar),
         };
         Ok(Self {
+            id: 0,
             notes,
             length,
             beats_per_bar,
             accents,
         })
+    }
+
+    /// The same bar with this number, which comes back with every note that is played from it. It
+    /// tells bars apart when one takes over from another. Without it, the number is 0.
+    #[must_use]
+    pub const fn with_id(mut self, id: u32) -> Self {
+        self.id = id;
+        self
+    }
+
+    /// The number given with [`BarPlan::with_id`].
+    pub const fn id(&self) -> u32 {
+        self.id
     }
 
     /// The note or rest at this place in the order, counting from 0.

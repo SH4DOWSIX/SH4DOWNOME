@@ -10,27 +10,11 @@ pub struct News(Arc<Mutex<Board>>);
 /// Is told something, and gives whether it still wants to know. It must not wait for anything.
 type Watcher<T> = Box<dyn FnMut(T) -> bool + Send>;
 
+#[derive(Default)]
 struct Board {
     status: Status,
     status_watchers: Vec<Watcher<Status>>,
     beat_watchers: Vec<Watcher<Beat>>,
-}
-
-impl Default for Board {
-    fn default() -> Self {
-        Self {
-            status: Status {
-                is_playing: false,
-                bpm: 0,
-                beats_per_bar: 0,
-                message: None,
-                is_beat_window_open: false,
-                is_beat_window_on_top: false,
-            },
-            status_watchers: Vec::new(),
-            beat_watchers: Vec::new(),
-        }
-    }
 }
 
 impl News {

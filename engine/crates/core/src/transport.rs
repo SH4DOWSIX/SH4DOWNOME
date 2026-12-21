@@ -66,6 +66,8 @@ pub struct PlayedNote {
     pub stroke: Stroke,
     /// The tempo from here on.
     pub tempo: Tempo,
+    /// The [`BarPlan::id`] of the bar it belongs to. For a count-in, of the bar that follows.
+    pub plan: u32,
     /// Which note it is.
     pub place: Place,
 }
@@ -243,6 +245,7 @@ impl Transport {
             sample,
             stroke,
             tempo: run.timeline.tempo(),
+            plan: self.bars.playing().id(),
             place,
         }))
     }

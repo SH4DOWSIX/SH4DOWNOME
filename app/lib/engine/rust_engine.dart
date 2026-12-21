@@ -4,6 +4,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
 import 'engine.dart';
 import 'generated/api.dart' as api;
 import 'generated/frb_generated.dart';
+import 'generated/section.dart' as sections;
 
 /// The real engine. Only the main window has a player. The Beat Window is told what happens.
 class RustEngine implements Engine {
@@ -16,28 +17,30 @@ class RustEngine implements Engine {
     return RustEngine._();
   }
 
-  /// Gets ready to play quarter notes. For the main window.
-  void open({
-    required int bpm,
-    required int beatsPerBar,
-    required int volumePercent,
-  }) => api.openPlayer(
-    bpm: bpm,
-    beatsPerBar: beatsPerBar,
-    volumePercent: volumePercent,
-  );
+  /// Gets ready to play this section. For the main window.
+  void open({required Section section, required int volumePercent}) =>
+      api.openPlayer(section: section, volumePercent: volumePercent);
 
   /// Has the main window tell this one what happens. For the Beat Window.
   void followMainWindow() => api.followMainWindow();
 
   @override
-  void start() => api.start();
+  void start(Practice practice) => api.start(practice: practice);
 
   @override
   void stop() => api.stop();
 
   @override
   void changeTempo(int bpm) => api.changeTempo(bpm: bpm);
+
+  @override
+  void changeSection(Section section) => api.changeSection(section: section);
+
+  @override
+  void changeVolume(int percent) => api.changeVolume(percent: percent);
+
+  @override
+  Bar barOf(Section section) => sections.barOf(section: section);
 
   @override
   void openBeatWindow() => api.openBeatWindow();

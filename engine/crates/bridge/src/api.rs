@@ -14,6 +14,7 @@ use crate::beat_window::{self, BeatWindow};
 use crate::frb_generated::StreamSink;
 use crate::news::News;
 use crate::playback::Playback;
+use crate::section::{Practice, Section, Stroke};
 
 /// Times are given to Dart as microseconds since this moment.
 static CLOCK_START: LazyLock<Instant> = LazyLock::new(Instant::now);
@@ -22,22 +23,13 @@ static BEAT_WINDOW: Mutex<Option<BeatWindow>> = Mutex::new(None);
 /// What this window is told, whether it has the player or is the Beat Window.
 static NEWS: LazyLock<News> = LazyLock::new(News::new);
 
-/// How a note is played.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Stroke {
-    /// The accented click.
-    Accent,
-    /// The normal click.
-    Normal,
-    /// Silent.
-    Rest,
-}
-
 /// A note or rest, reported shortly before it is heard.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Beat {
     /// When it leaves the sound card, on the clock of [`now_us`].
     pub heard_at_us: i64,
+    /// The [`Status::bar_id`] of the bar it belongs to. For a count-in, of the bar that follows.
+    pub bar_id: u32,
     /// Whether it belongs to the count-in. Then `note` is the beat and `bar` is 0.
     pub is_count_in: bool,
     /// Whole bars since playback started or the speed trainer last stepped up, from 0.
@@ -51,14 +43,19 @@ pub struct Beat {
 }
 
 /// What every window shows, whichever window changed it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Status {
     /// Whether playback is going on, also when there is no device to hear it on.
     pub is_playing: bool,
-    /// The tempo that was set. The speed trainer does not change it.
-    pub bpm: u16,
-    /// How many beats the time signature has.
-    pub beats_per_bar: u8,
+    /// When the first click of this playback is heard, on the clock of [`now_us`]. The timer
+    /// counts from there. Not known until shortly before.
+    pub started_at_us: Option<i64>,
+    /// The section that was chosen last. While playing, it takes over at the next bar.
+    pub section: Option<Section>,
+    /// Tells the beats of this section from those of the sections before it.
+    pub bar_id: u32,
+    /// The practice tools of this playback, or the last one.
+    pub practice: Practice,
     /// Something the user should know, such as why there is no sound.
     pub message: Option<String>,
     /// Whether the Beat Window is there.
@@ -67,16 +64,15 @@ pub struct Status {
     pub is_beat_window_on_top: bool,
 }
 
-/// Gets ready to play quarter notes, with the first beat accented. Does nothing if that was done
-/// already.
+/// Gets ready to play this section. Does nothing if that was done already.
 ///
-/// Fails if the tempo or number of beats is not possible.
+/// Fails if the section cannot be played.
 #[frb(sync)]
-pub fn open_player(bpm: u16, beats_per_bar: u8, volume_percent: u8) -> Result<(), String> {
+pub fn open_player(section: Section, volume_percent: u8) -> Result<(), String> {
     let mut playback = lock(&PLAYBACK);
     if playback.is_none() {
         let news = NEWS.clone();
-        *playback = Some(Playback::open(bpm, beats_per_bar, volume_percent, news)?);
+        *playback = Some(Playback::open(section, volume_percent, news)?);
     }
     Ok(())
 }
@@ -90,11 +86,12 @@ pub fn close_player() {
     NEWS.end();
 }
 
-/// Starts from the first beat.
+/// Starts from the first beat. Fails if the speed trainer's highest tempo is not from 1 to 300 BPM.
 #[frb(sync)]
-pub fn start() {
-    if let Some(playback) = &*lock(&PLAYBACK) {
-        playback.start();
+pub fn start(practice: Practice) -> Result<(), String> {
+    match &*lock(&PLAYBACK) {
+        Some(playback) => playback.start(practice),
+        None => Ok(()),
     }
 }
 
@@ -112,6 +109,23 @@ pub fn change_tempo(bpm: u16) -> Result<(), String> {
     match &*lock(&PLAYBACK) {
         Some(playback) => playback.change_tempo(bpm),
         None => Ok(()),
+    }
+}
+
+/// Plays this section from the next bar on. Fails if it cannot be played.
+#[frb(sync)]
+pub fn change_section(section: Section) -> Result<(), String> {
+    match &*lock(&PLAYBACK) {
+        Some(playback) => playback.change_section(section),
+        None => Ok(()),
+    }
+}
+
+/// From 0, which is silent, to 100.
+#[frb(sync)]
+pub fn change_volume(percent: u8) {
+    if let Some(playback) = &*lock(&PLAYBACK) {
+        playback.change_volume(percent);
     }
 }
 

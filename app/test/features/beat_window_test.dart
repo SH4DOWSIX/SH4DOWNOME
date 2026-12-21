@@ -41,7 +41,9 @@ void main() {
   testWidgets('it follows a tempo change made in the main window', (
     tester,
   ) async {
-    final engine = FakeEngine(bpm: 90);
+    final engine = FakeEngine(
+      status: statusWith(section: sectionWith(bpm: 90)),
+    );
     await open(tester, engine, const BeatWindow());
     expect(find.text('90'), findsOneWidget);
     engine.changeTempo(200);
@@ -77,7 +79,11 @@ void main() {
   testWidgets('it stays empty until the main window has said something', (
     tester,
   ) async {
-    await open(tester, FakeEngine(bpm: 0), const BeatWindow());
+    await open(
+      tester,
+      FakeEngine(status: statusWith(section: null)),
+      const BeatWindow(),
+    );
     expect(find.byType(Text), findsNothing);
   });
 

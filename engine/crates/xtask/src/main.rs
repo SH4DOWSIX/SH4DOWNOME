@@ -12,7 +12,7 @@ const HELP: &str = "\
 usage:
   cargo xtask check     run every check
   cargo xtask app       build the app and open it
-  cargo xtask bridge    write the generated code again, after changing engine/crates/bridge/src/api.rs";
+  cargo xtask bridge    write the generated code again, after changing api.rs or section.rs in engine/crates/bridge/src";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

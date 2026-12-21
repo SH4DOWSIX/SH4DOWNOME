@@ -212,6 +212,22 @@ fn every_replaced_bar_is_handed_back() {
     assert_eq!(transport.change_bar(plain_bar(6, 4)), Some(plain_bar(4, 4)));
 }
 
+/// The interface draws the bar that is heard, not the one that was chosen last.
+#[test]
+fn every_note_says_which_bar_it_belongs_to() {
+    let practice = Practice {
+        count_in: true,
+        ..Practice::default()
+    };
+    let mut transport = playing(plain_bar(2, 4).with_id(1), 60, practice);
+    let mut plans = vec![next(&mut transport).plan];
+    drop(transport.change_section(plain_bar(3, 4).with_id(2), tempo(90)));
+    plans.extend(take(&mut transport, 6).iter().map(|note| note.plan));
+    drop(transport.change_bar(plain_bar(3, 4).with_id(3)));
+    plans.extend(take(&mut transport, 2).iter().map(|note| note.plan));
+    assert_eq!(plans, [1, 1, 2, 2, 2, 2, 2, 2, 3]);
+}
+
 #[test]
 fn changes_apply_at_once_while_stopped() {
     let mut transport = Transport::new(sample_rate(RATE), plain_bar(4, 4), tempo(60));
