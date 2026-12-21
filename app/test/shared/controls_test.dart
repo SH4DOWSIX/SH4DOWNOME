@@ -133,7 +133,74 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.byType(IconButton)));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    expect(find.text('New piece'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(find.text('New piece'), findsOneWidget);
+    await mouse.removePointer();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a button name is never in the way', (tester) async {
+    var pressed = 0;
+    var pressedBelow = 0;
+    await show(
+      tester,
+      SizedBox.square(
+        dimension: 200,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            TextButton(label: 'Below', onPressed: () => pressedBelow++),
+            Align(
+              alignment: Alignment.topCenter,
+              child: IconButton(
+                icon: .plus,
+                label: 'New piece',
+                onPressed: () => pressed++,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: .mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byType(IconButton)));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    final name = find.text('New piece');
+    expect(name, findsOneWidget);
+
+    // A click on the name goes to what is under it.
+    final onName = tester.getCenter(name);
+    final hit = tester
+        .hitTestOnBinding(onName)
+        .path
+        .map((entry) => entry.target);
+    expect(hit, isNot(contains(tester.renderObject(name))));
+    final atBottom = tester.getBottomLeft(name) + const Offset(0, 3);
+    await mouse.moveTo(atBottom);
+    await mouse.down(atBottom);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(pressedBelow, 1);
+
+    // Pressing the button takes its name away.
+    await mouse.moveTo(tester.getCenter(find.byType(IconButton)));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(name, findsOneWidget);
+    final inButton = find.descendant(
+      of: find.byType(IconButton),
+      matching: find.byType(DecoratedBox),
+    );
+    Focus.of(tester.element(inButton.first)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(pressed, 1);
+    expect(name, findsNothing);
     await mouse.removePointer();
     await tester.pumpAndSettle();
   });

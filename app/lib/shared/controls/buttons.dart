@@ -4,7 +4,8 @@ import '../theme.dart';
 import 'app_icon.dart';
 import 'pressable.dart';
 
-/// A button with only an icon. Its name shows when the mouse stays on it.
+/// A button with only an icon. Its name shows when the mouse stays on it, and never takes a click
+/// from what is under it.
 class IconButton extends StatelessWidget {
   const IconButton({
     required this.icon,
@@ -15,7 +16,7 @@ class IconButton extends StatelessWidget {
     super.key,
   });
 
-  static const _tooltipDelay = Duration(milliseconds: 600);
+  static const _tooltipDelay = Duration(milliseconds: 1500);
 
   final AppIcons icon;
   final String label;
@@ -29,10 +30,11 @@ class IconButton extends StatelessWidget {
       // The button already says its name.
       semanticsTooltip: null,
       hoverDelay: _tooltipDelay,
+      ignorePointer: true,
       tooltipBuilder: (_, _) => _Tooltip(label),
       child: Pressable(
         label: label,
-        onPressed: onPressed,
+        onPressed: _pressed,
         child: SizedBox.fromSize(
           size: size,
           child: Center(child: AppIcon(icon, size: iconSize)),
@@ -40,6 +42,15 @@ class IconButton extends StatelessWidget {
       ),
     );
   }
+
+  // The keyboard can press it while the name shows.
+  VoidCallback? get _pressed => switch (onPressed) {
+    final onPressed? => () {
+      RawTooltip.dismissAllToolTips();
+      onPressed();
+    },
+    null => null,
+  };
 }
 
 class _Tooltip extends StatelessWidget {
