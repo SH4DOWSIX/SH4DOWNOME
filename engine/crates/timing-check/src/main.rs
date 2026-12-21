@@ -254,7 +254,9 @@ fn record(music: &Music, app: String, mut player: Option<Player>) -> Outcome<boo
         "normal use"
     };
     let found = if is_other_app {
-        found.with_unknown_shape()
+        found
+            .with_unknown_shape()
+            .ok_or("The clicks differ too much from the sound files to be measured")?
     } else {
         found
     };

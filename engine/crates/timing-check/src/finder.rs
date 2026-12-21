@@ -3,6 +3,8 @@
 //! Each click that is found is taken out of the sound, so the next one can be found even if the
 //! first still rings on. Whatever is left over was not a click.
 
+use std::ops::RangeInclusive;
+
 use sh4downome_audio::{ClickSounds, SoundSet};
 
 /// Enough of a click to recognise it by. Clicks closer together than this cannot be told apart.
@@ -24,6 +26,9 @@ const EQUAL_FIT: f64 = 0.01;
 const FIRST_SOUND_LEVEL: f32 = 0.002;
 /// Sound that is louder than this share of a click has to be explained.
 const LOUD: f32 = 0.25;
+/// How loud a click can be, compared with the first one. All are played at the same volume, but
+/// others that ring on can blur it.
+const LIKELY_VOLUME: RangeInclusive<f32> = 0.6..=1.6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FoundClick {
@@ -76,6 +81,8 @@ pub struct Finder<'a> {
     ringing: Vec<Ringing>,
     /// How loud the quieter click is, once one was found.
     click_level: Option<f32>,
+    /// The volume of the first click.
+    first_gain: Option<f32>,
     strange_until: u64,
     findings: Findings,
 }
@@ -98,6 +105,7 @@ impl<'a> Finder<'a> {
             looked_until: 0,
             ringing: Vec::new(),
             click_level: None,
+            first_gain: None,
             strange_until: 0,
             findings: Findings::default(),
         }
@@ -148,6 +156,7 @@ impl<'a> Finder<'a> {
                 });
                 let level = self.sounds[0].peak.min(self.sounds[1].peak) * click.gain;
                 self.click_level.get_or_insert(level);
+                self.first_gain.get_or_insert(click.gain);
                 self.take_out(click, click.start);
                 self.ringing.push(click);
                 self.looked_until = click.start;
@@ -203,7 +212,10 @@ impl<'a> Finder<'a> {
                     sound,
                     gain: fit.gain,
                 };
-                Some((click, fit.quality))
+                let volume = fit.gain / self.first_gain.unwrap_or(fit.gain);
+                LIKELY_VOLUME
+                    .contains(&volume)
+                    .then_some((click, fit.quality))
             })
             .max_by(|(_, a), (_, b)| a.total_cmp(b))
             .map(|(click, _)| click)

@@ -85,6 +85,38 @@ fn every_usual_sample_rate_can_be_measured() {
     }
 }
 
+/// Otherwise what is left of one click can be taken for the next one, louder every time.
+#[test]
+fn something_much_quieter_or_louder_is_not_a_click() {
+    let set = SoundSet::Drum;
+    let click = |gain: f32| -> Vec<f32> {
+        let mut sound: Vec<f32> = sounds().normal(set).iter().map(|s| s * gain).collect();
+        sound.resize(24_000, 0.0);
+        sound
+    };
+    for (gain, clicks) in [(0.1, 2), (0.2, 3), (0.3, 3), (0.9, 2)] {
+        let mut finder = Finder::new(sounds(), set);
+        for gain in [0.2, gain, 0.2, 0.0] {
+            finder.listen(&click(gain));
+        }
+        let findings = finder.finish();
+        assert_eq!(findings.clicks.len(), clicks, "volume {gain}");
+        assert_eq!(findings.strange_sounds.is_empty(), clicks == 3);
+    }
+}
+
+#[test]
+fn another_app_is_only_measured_if_its_clicks_are_recognised() {
+    let measured = |leftover| Measurement {
+        strange_sounds: Some(3),
+        loudest_leftover: Some(leftover),
+        ..Measurement::default()
+    };
+    let found = measured(0.4).with_unknown_shape().unwrap();
+    assert_eq!((found.strange_sounds, found.loudest_leftover), (None, None));
+    assert_eq!(measured(0.9).with_unknown_shape(), None);
+}
+
 #[test]
 fn silence_does_not_pass() {
     let hz = sounds().sample_rate().hz();

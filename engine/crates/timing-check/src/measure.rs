@@ -18,6 +18,9 @@ const DROPOUT_MS: f64 = 1.0;
 /// The last clicks of a recording may be cut off, so they are left out.
 const UNSURE_AT_END_SECONDS: f64 = 0.1;
 
+/// With more than this share of a click left over, the rest of one can hide or pass for the next.
+const TOO_DIFFERENT: f32 = 0.5;
+
 const MS_PER_SECOND: f64 = 1_000.0;
 const SECONDS_PER_HOUR: f64 = 3_600.0;
 
@@ -109,13 +112,17 @@ impl Measurement {
 
     /// For another app, which can convert the sound files in its own way. Its clicks are then
     /// recognised, but have a slightly different shape, so nothing can be said about what is left.
-    #[must_use]
-    pub fn with_unknown_shape(self) -> Self {
-        Self {
+    ///
+    /// `None` if they are so different that nothing can be trusted.
+    pub fn with_unknown_shape(self) -> Option<Self> {
+        let is_known = self
+            .loudest_leftover
+            .is_some_and(|left| left <= TOO_DIFFERENT);
+        is_known.then_some(Self {
             strange_sounds: None,
             loudest_leftover: None,
             ..self
-        }
+        })
     }
 
     /// Every way in which this falls short of docs/TESTING.md.

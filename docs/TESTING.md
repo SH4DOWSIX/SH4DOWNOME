@@ -67,7 +67,7 @@ First check the tool on a file with known, deliberate errors, so a pass can be t
 - **The card's clock offset** needs no correction in a digital recording. Clicks are counted in the card's own samples, so any drift that shows is the app's own.
 - **A dropout** shows as every later click being late by the same amount.
 - **Not measured:** clicks less than 3 ms apart, and full volume with overlapping clicks, where the limiter changes their shape. "Rendered audio" covers those.
-- **Another app** can convert the sound files in its own way, as the Qt app does. Its clicks then have a slightly different shape, so sounds other than clicks are "not tested".
+- **Another app** can convert the sound files in its own way, as the Qt app does. Its clicks then have a slightly different shape, so sounds other than clicks are "not tested". At 48 kHz, the Drum clicks of the Qt app differ too much to be measured at all.
 
 Each run saves a short report in `docs/timing-reports/`: device, app version, settings, worst gap, average gap, drift and dropouts. A result that was not measured is written as "not tested".
 
