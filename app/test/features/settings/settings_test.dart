@@ -5,6 +5,7 @@ import 'package:sh4downome/app.dart';
 import 'package:sh4downome/data/settings.dart';
 import 'package:sh4downome/data/settings_editor.dart';
 import 'package:sh4downome/engine/engine.dart';
+import 'package:sh4downome/features/pieces/pieces_screen.dart';
 import 'package:sh4downome/shared/theme.dart';
 
 import '../../support/fake_engine.dart';
@@ -154,4 +155,37 @@ void main() {
     await press(tester, 'Done');
     expect(settingsOf(tester).accent, AppColors.accentChoices['Green']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('the wording is used wherever they are named', (tester) async {
+    await open(tester, settings: const Settings(wording: Wording.songs));
+    await press(tester, 'Done');
+    expect(find.bySemanticsLabel('Song: 16th 4/4'), findsOneWidget);
+    expect(find.bySemanticsLabel('New song'), findsOneWidget);
+    await press(tester, 'Song: 16th 4/4');
+    expect(find.text('Songs'), findsOneWidget);
+    expect(find.bySemanticsLabel('Search songs'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PiecesScreen),
+        matching: find.bySemanticsLabel('New song'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the accent colour is told to the engine for the Beat Window', (
+    tester,
+  ) async {
+    final engine = await open(tester);
+    await press(tester, 'Accent: Violet');
+    expect(engine.status.accentRgb, 0x8250DF);
+    final visualSync = find.bySemanticsLabel('Visual sync');
+    await tester.tapAt(tester.getRect(visualSync).centerRight - _inside);
+    await tester.pump();
+    expect(engine.status.visualSyncMs, Settings.mostVisualSyncMs);
+    expect(
+      Accent.of(tester.element(find.text('Settings'))),
+      const Color(0xFF8250DF),
+    );
+  });
 }

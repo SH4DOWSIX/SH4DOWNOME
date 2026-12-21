@@ -20,17 +20,23 @@ import 'features/settings/settings_screen.dart';
 import 'shared/theme.dart';
 import 'shared/window_frame.dart';
 
-class BeatWindow extends StatelessWidget {
+class BeatWindow extends ConsumerWidget {
   const BeatWindow({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const WindowFrame(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final accentRgb = ref.watch(
+      statusProvider.select((status) => status.value?.accentRgb),
+    );
+    return WindowFrame(
       title: 'SH4DOWNOME Beat Window',
       background: AppColors.beatWindow,
-      child: FollowMainWindow(child: BeatWindowScreen()),
+      accent: accentRgb == null ? AppColors.accent : Color(_opaque | accentRgb),
+      child: const FollowMainWindow(child: BeatWindowScreen()),
     );
   }
+
+  static const _opaque = 0xFF000000;
 }
 
 class MainWindow extends ConsumerStatefulWidget {
@@ -49,7 +55,18 @@ class _MainWindowState extends ConsumerState<MainWindow> {
     // Every change is saved while this window is there.
     ref
       ..listenManual(librarySaverProvider, (_, _) {})
-      ..listenManual(settingsSaverProvider, (_, _) {});
+      ..listenManual(settingsSaverProvider, (_, _) {})
+      // The Beat Window in its own window draws the beat in the same way.
+      ..listenManual(
+        settingsProvider.select((s) => (s.accent, s.visualSyncMs)),
+        (_, look) => ref
+            .read(engineProvider)
+            .changeLook(
+              accentRgb: look.$1.toARGB32() & _rgb,
+              visualSyncMs: look.$2,
+            ),
+        fireImmediately: true,
+      );
     _lifecycle = AppLifecycleListener(onExitRequested: _fadeOutAndExit);
   }
 
@@ -66,9 +83,15 @@ class _MainWindowState extends ConsumerState<MainWindow> {
     return AppExitResponse.exit;
   }
 
+  static const _rgb = 0xFFFFFF;
+
   @override
   Widget build(BuildContext context) {
-    return const WindowFrame(title: 'SH4DOWNOME', child: _MainScreens());
+    return WindowFrame(
+      title: 'SH4DOWNOME',
+      accent: ref.watch(settingsProvider.select((s) => s.accent)),
+      child: const _MainScreens(),
+    );
   }
 }
 
@@ -149,17 +172,44 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
     );
   }
 
-  void _openBeatWindow() {
-    final navigator = Navigator.of(context);
-    unawaited(
-      navigator.push(
-        PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => BeatWindowScreen(onClose: navigator.pop),
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-        ),
-      ),
+  /// The Beat Window inside the app, while it is open.
+  Route<void>? _beatWindow;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      statusProvider.select((status) => status.value?.isPlaying ?? false),
+      (_, isPlaying) => _followPlayback(isPlaying: isPlaying),
     );
+  }
+
+  void _followPlayback({required bool isPlaying}) {
+    if (!ref.read(settingsProvider).opensBeatWindow) return;
+    isPlaying ? _openBeatWindow() : _closeBeatWindow();
+  }
+
+  void _openBeatWindow() {
+    if (_beatWindow != null) return;
+    final navigator = Navigator.of(context);
+    final route = PageRouteBuilder<void>(
+      pageBuilder: (_, _, _) => BeatWindowScreen(onClose: navigator.pop),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    );
+    _beatWindow = route;
+    unawaited(
+      navigator.push(route).whenComplete(() {
+        if (_beatWindow == route) _beatWindow = null;
+      }),
+    );
+  }
+
+  void _closeBeatWindow() {
+    final route = _beatWindow;
+    if (route == null) return;
+    _beatWindow = null;
+    Navigator.of(context).removeRoute(route);
   }
 
   @override

@@ -14,6 +14,10 @@ enum Wording {
   /// With a capital, as at the start of a line.
   final String one;
   final String many;
+
+  /// As in the middle of a line.
+  String get oneInText => one.toLowerCase();
+  String get manyInText => many.toLowerCase();
 }
 
 /// The name of each sound, as the user sees it and the Qt app saves it.

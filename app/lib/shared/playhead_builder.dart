@@ -20,6 +20,8 @@ class PlayheadBuilder extends ConsumerStatefulWidget {
 
 class _PlayheadBuilderState extends ConsumerState<PlayheadBuilder>
     with SingleTickerProviderStateMixin {
+  static const _usPerMs = 1000;
+
   final _queue = BeatQueue();
 
   /// The section that is heard, and those that take over soon, by [Status.barId].
@@ -69,7 +71,9 @@ class _PlayheadBuilderState extends ConsumerState<PlayheadBuilder>
   }
 
   void _showNow() {
-    final now = _engine.nowUs();
+    // With Bluetooth, the sound is heard later than it leaves the computer.
+    final delayMs = ref.read(statusProvider).value?.visualSyncMs ?? 0;
+    final now = _engine.nowUs() - delayMs * _usPerMs;
     final heard = _queue.at(now);
     final playing = _sections[heard?.barId];
     if (heard == null || playing == null) return;

@@ -68,6 +68,11 @@ class SettingsEditor extends Notifier<Settings> {
   }
 }
 
+/// What the user calls the things that hold sections.
+final wordingProvider = Provider<Wording>(
+  (ref) => ref.watch(settingsProvider.select((settings) => settings.wording)),
+);
+
 /// What is wrong with loading or saving the settings, if anything.
 final settingsProblemProvider = NotifierProvider<SettingsProblem, String?>(
   SettingsProblem.new,

@@ -242,7 +242,7 @@ class _PlayButton extends ConsumerWidget {
       child: TextButton(
         label: isPlaying ? 'Stop' : 'Play pattern',
         fontSize: 20,
-        color: isPlaying ? AppColors.light : AppColors.startButton,
+        color: isPlaying ? AppColors.light : Accent.startOf(context),
         // Only the word is pale, as in the design.
         textColor: isPlaying
             ? AppColors.background

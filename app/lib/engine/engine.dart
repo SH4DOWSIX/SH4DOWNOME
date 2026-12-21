@@ -79,6 +79,10 @@ abstract interface class Engine {
   /// Whether it stays above all other windows, now or once it is opened.
   void keepBeatWindowOnTop(bool isOnTop);
 
+  /// How every window draws the beat: the accent colour as `0xRRGGBB`, and how much later than
+  /// the sound leaves the computer.
+  void changeLook({required int accentRgb, required int visualSyncMs});
+
   /// Every note from now on, each reported shortly before it is heard.
   Stream<Beat> watchBeats();
 

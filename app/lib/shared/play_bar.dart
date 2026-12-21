@@ -49,7 +49,7 @@ class PlayBar extends ConsumerWidget {
             child: TextButton(
               label: isPlaying ? 'Stop' : 'Start',
               fontSize: 24,
-              color: isPlaying ? AppColors.light : AppColors.startButton,
+              color: isPlaying ? AppColors.light : Accent.startOf(context),
               textColor: isPlaying ? AppColors.background : AppColors.white,
               onPressed: controls.startOrStop,
             ),

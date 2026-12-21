@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/piece_editor.dart';
+import '../../data/settings_editor.dart';
 import '../../shared/controls/app_icon.dart';
 import '../../shared/controls/buttons.dart';
 import '../../shared/controls/pressable.dart';
@@ -30,6 +31,7 @@ class PieceHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(pieceProvider.select((piece) => piece.name));
     final isLocked = ref.watch(isSpeedTrainerRunningProvider);
+    final wording = ref.watch(wordingProvider);
     return Container(
       height: isWide ? _wideHeight : narrowHeight,
       padding: const EdgeInsets.only(left: 16, right: 6),
@@ -42,7 +44,7 @@ class PieceHeader extends ConsumerWidget {
         children: [
           Expanded(
             child: Pressable(
-              label: 'Piece: $name',
+              label: '${wording.one}: $name',
               onPressed: onPiecesPressed,
               child: SizedBox(
                 height: _buttonHeight,
@@ -67,7 +69,7 @@ class PieceHeader extends ConsumerWidget {
           ),
           IconButton(
             icon: AppIcons.plus,
-            label: 'New piece',
+            label: 'New ${wording.oneInText}',
             onPressed: isLocked ? null : onNewPiecePressed,
           ),
           IconButton(

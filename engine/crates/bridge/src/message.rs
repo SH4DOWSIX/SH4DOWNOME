@@ -74,6 +74,8 @@ fn status_words(status: &Status, now_us: i64) -> Vec<String> {
         or_none(status.message.as_deref().map(escaped)),
         status.is_beat_window_open.to_string(),
         status.is_beat_window_on_top.to_string(),
+        or_none(status.accent_rgb),
+        status.visual_sync_ms.to_string(),
     ];
     if let Some(section) = &status.section {
         words.extend(section_words(section));
@@ -223,6 +225,8 @@ impl<'a, I: Iterator<Item = &'a str>> Words<'a, I> {
             message: self.optional(unescaped)?,
             is_beat_window_open: self.value()?,
             is_beat_window_on_top: self.value()?,
+            accent_rgb: self.optional(|word| word.parse().ok())?,
+            visual_sync_ms: self.value()?,
             section: match self.words.next() {
                 Some(label) => Some(self.section(label)?),
                 None => None,
@@ -375,6 +379,8 @@ mod tests {
             message: Some("No sound: the card said  no".to_owned()),
             is_beat_window_open: true,
             is_beat_window_on_top: false,
+            accent_rgb: Some(0x1D_9A_8A),
+            visual_sync_ms: 240,
         }
     }
 

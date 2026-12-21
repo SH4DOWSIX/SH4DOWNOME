@@ -105,7 +105,10 @@ class _RulerState extends State<_Ruler> {
               child: ClipRect(
                 child: CustomPaint(
                   size: Size.infinite,
-                  painter: _RulerPainter(_dragged ?? bpm.toDouble()),
+                  painter: _RulerPainter(
+                    _dragged ?? bpm.toDouble(),
+                    Accent.of(context),
+                  ),
                 ),
               ),
             ),
@@ -117,7 +120,7 @@ class _RulerState extends State<_Ruler> {
 }
 
 class _RulerPainter extends CustomPainter {
-  const _RulerPainter(this.tempo);
+  const _RulerPainter(this.tempo, this.accent);
 
   static const widthPerBpm = 8.0;
   static const _lineColor = Color(0xFF5A6068);
@@ -132,6 +135,7 @@ class _RulerPainter extends CustomPainter {
 
   /// In the middle.
   final double tempo;
+  final Color accent;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -154,7 +158,7 @@ class _RulerPainter extends CustomPainter {
         line(x, 1, _lineLength, _lineColor);
       }
     }
-    line(middle, 2, size.height, AppColors.accent);
+    line(middle, 2, size.height, accent);
   }
 
   /// The line in the middle never runs through a number. The dial shows that tempo already.
@@ -179,5 +183,6 @@ class _RulerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RulerPainter old) => old.tempo != tempo;
+  bool shouldRepaint(_RulerPainter old) =>
+      old.tempo != tempo || old.accent != accent;
 }

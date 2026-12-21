@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/library_editor.dart';
 import '../../data/piece_editor.dart';
+import '../../data/settings_editor.dart';
 import '../../shared/controls/app_icon.dart';
 import '../../shared/controls/buttons.dart';
 import '../../shared/controls/sheet.dart';
@@ -70,11 +71,12 @@ class _PiecesScreenState extends ConsumerState<PiecesScreen> {
   Future<void> _rename(int index) async {
     final library = ref.read(libraryProvider);
     final oldName = library.pieces[index].name;
+    final wording = ref.read(wordingProvider);
     final name = await askForName(
       context,
-      title: 'Rename piece',
+      title: 'Rename ${wording.oneInText}',
       action: 'Rename',
-      thing: 'piece',
+      thing: wording.oneInText,
       name: oldName,
       taken: library.names.difference({oldName}),
     );
@@ -94,20 +96,25 @@ class _PiecesScreenState extends ConsumerState<PiecesScreen> {
   @override
   Widget build(BuildContext context) {
     final isLocked = ref.watch(isSpeedTrainerRunningProvider);
+    final wording = ref.watch(wordingProvider);
     return Sheet(
-      title: 'Pieces',
+      title: wording.many,
       onClose: widget.onClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _SearchLine(controller: _search, onChanged: _hideActions),
+          _SearchLine(
+            controller: _search,
+            label: 'Search ${wording.manyInText}',
+            onChanged: _hideActions,
+          ),
           Expanded(child: _list(isLocked: isLocked)),
           SizedBox(
             height: 60,
             child: TextButton(
-              label: 'New piece',
+              label: 'New ${wording.oneInText}',
               fontSize: 20,
-              color: AppColors.startButton,
+              color: Accent.startOf(context),
               textColor: AppColors.white,
               onPressed: isLocked ? null : () => unawaited(_make()),
             ),
@@ -121,9 +128,12 @@ class _PiecesScreenState extends ConsumerState<PiecesScreen> {
     final library = ref.watch(libraryProvider);
     final found = library.search(_search.text);
     if (found.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text('No pieces found', style: AppText.quiet),
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'No ${ref.watch(wordingProvider).manyInText} found',
+          style: AppText.quiet,
+        ),
       );
     }
     return ScrollConfiguration(
@@ -153,9 +163,16 @@ class _PiecesScreenState extends ConsumerState<PiecesScreen> {
 }
 
 class _SearchLine extends StatelessWidget {
-  const _SearchLine({required this.controller, required this.onChanged});
+  const _SearchLine({
+    required this.controller,
+    required this.label,
+    required this.onChanged,
+  });
 
   final TextEditingController controller;
+
+  /// For a screen reader.
+  final String label;
   final VoidCallback onChanged;
 
   @override
@@ -173,7 +190,7 @@ class _SearchLine extends StatelessWidget {
           Expanded(
             child: TextEntry(
               controller: controller,
-              label: 'Search pieces',
+              label: label,
               hint: 'Search',
               onChanged: (_) => onChanged(),
             ),

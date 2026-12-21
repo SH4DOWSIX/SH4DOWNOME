@@ -14,7 +14,7 @@ class Dial extends StatelessWidget {
     this.beat = 0,
     this.note = 0,
     this.isGraduated = false,
-    this.accentColor = AppColors.accent,
+    this.accentColor,
     this.onBeatPressed,
     this.onNotePressed,
     super.key,
@@ -36,7 +36,9 @@ class Dial extends StatelessWidget {
 
   /// Whether there are fine marks between the notes, as on the main screen and in the Beat Window.
   final bool isGraduated;
-  final Color accentColor;
+
+  /// The user's accent colour, unless given.
+  final Color? accentColor;
 
   /// Given a part of the outer ring. It only works with a mouse or finger, so there have to be
   /// buttons that do the same.
@@ -52,7 +54,7 @@ class Dial extends StatelessWidget {
       beat: beat,
       note: note,
       isGraduated: isGraduated,
-      accentColor: accentColor,
+      accentColor: accentColor ?? Accent.of(context),
     );
     final canBePressed = onBeatPressed != null || onNotePressed != null;
     return Semantics(

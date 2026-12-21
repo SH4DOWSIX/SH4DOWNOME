@@ -129,7 +129,7 @@ class _SectionRangeScreenState extends ConsumerState<SectionRangeScreen> {
               child: TextButton(
                 label: count == 1 ? 'Add 1 section' : 'Add $count sections',
                 fontSize: 20,
-                color: AppColors.startButton,
+                color: Accent.startOf(context),
                 textColor: AppColors.white,
                 onPressed: canAdd ? _add : null,
               ),

@@ -38,12 +38,37 @@ abstract final class AppColors {
 class Accent extends InheritedWidget {
   const Accent({required this.colour, required super.child, super.key});
 
+  /// The note that is heard in the pattern editor, a shade lighter than the accent.
+  static const _designedHeard = Color(0xFFFF4A50);
+
   final Color colour;
 
   /// [AppColors.accent] where no other was chosen.
   static Color of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Accent>()?.colour ??
       AppColors.accent;
+
+  /// For the Start button: a shade darker, as [AppColors.startButton] is of the designs' red.
+  static Color startOf(BuildContext context) =>
+      _shade(of(context), AppColors.startButton);
+
+  /// For what is heard right now: a shade lighter.
+  static Color heardOf(BuildContext context) =>
+      _shade(of(context), _designedHeard);
+
+  /// Is to [accent] as [designed] is to the designs' red.
+  static Color _shade(Color accent, Color designed) {
+    if (accent == AppColors.accent) return designed;
+    final red = HSVColor.fromColor(AppColors.accent);
+    final shade = HSVColor.fromColor(designed);
+    final chosen = HSVColor.fromColor(accent);
+    return HSVColor.fromAHSV(
+      1,
+      (chosen.hue + shade.hue - red.hue) % 360,
+      (chosen.saturation * shade.saturation / red.saturation).clamp(0, 1),
+      (chosen.value * shade.value / red.value).clamp(0, 1),
+    ).toColor();
+  }
 
   @override
   bool updateShouldNotify(Accent old) => old.colour != colour;

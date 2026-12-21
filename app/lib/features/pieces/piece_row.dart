@@ -45,7 +45,7 @@ class PieceRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(width: 3, color: isOpen ? AppColors.accent : null),
+              Container(width: 3, color: isOpen ? Accent.of(context) : null),
               Expanded(
                 child: Pressable(
                   label: name,

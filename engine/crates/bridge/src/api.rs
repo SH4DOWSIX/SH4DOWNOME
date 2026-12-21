@@ -66,6 +66,10 @@ pub struct Status {
     pub is_beat_window_open: bool,
     /// Whether the Beat Window stays above all other windows, now or once it is opened.
     pub is_beat_window_on_top: bool,
+    /// The accent colour the user chose, as `0xRRGGBB`. `None` for the usual one.
+    pub accent_rgb: Option<u32>,
+    /// How much later than the sound leaves the computer the beat is drawn.
+    pub visual_sync_ms: u16,
 }
 
 /// The sounds a click can have. Each has a normal and an accented version.
@@ -243,6 +247,16 @@ pub fn close_beat_window() {
 #[frb(sync)]
 pub fn keep_beat_window_on_top(is_on_top: bool) {
     NEWS.change_status(|status| status.is_beat_window_on_top = is_on_top);
+}
+
+/// How every window draws the beat: the accent colour as `0xRRGGBB`, and how much later than the
+/// sound leaves the computer.
+#[frb(sync)]
+pub fn change_look(accent_rgb: u32, visual_sync_ms: u16) {
+    NEWS.change_status(|status| {
+        status.accent_rgb = Some(accent_rgb);
+        status.visual_sync_ms = visual_sync_ms;
+    });
 }
 
 /// For the Beat Window itself: has the main window tell it what happens.

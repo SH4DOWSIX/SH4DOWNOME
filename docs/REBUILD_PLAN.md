@@ -28,7 +28,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
 | 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited there. The rhythm screens were added in phase 5. How closely the picture follows the sound: not tested |
-| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, and timer and speed. Next: settings, export and import, Beat Window styles and keyboard shortcuts |
+| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, and settings. Next: export and import, Beat Window styles and keyboard shortcuts, each with its row in Settings |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -218,6 +218,13 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - The practice tools can be changed during playback without stopping it. A new timer value counts from the moment it is changed. The speed trainer starts or stops at the next bar, and its bar count begins again. When it is switched off, the tempo stays where it is until playback stops. The count-in is used at the next speed trainer step, or the next start.
 - Timer and speed opens from the timer or speed trainer value below the dial. Its limits are those of the Qt app: up to 99 minutes 59 seconds, every 1 to 99 bars, add 1 to 50 BPM, stop at 1 to 300 BPM. The timer is at least one second, so Minutes and Seconds cannot both be 0. X puts the values back, and a timer that was changed while playing then counts again from that moment.
 - Once a speed trainer switched off during playback has stopped, the sections can be changed again. A new tempo, from the ruler or from another section, ends the trainer's tempo.
+- Settings are saved in `settings.json`, next to `pieces.json`. The first time, `settings.ini` of the Qt app is read, and never changed. Its own red, `#960000`, becomes the red of the designs. Any other colour chosen there is kept.
+- Visual sync goes from 0 to 500 ms, and only draws the beat later than the sound leaves the computer, as Bluetooth needs. Beats are known only shortly before they are heard, so they cannot be drawn earlier. The design shows 0 ms in the middle.
+- The Start button follows the accent colour, a shade darker, as `#C11E24` is of `#D0252B`. A note heard in the pattern editor is a shade lighter in the same way.
+- A click sound is heard when it is pressed in Click sound. While playing, the next click lets it be heard, and no click is added between.
+- An accent colour of one's own shows inside the button beside the five colours, once it is chosen.
+- "Open when playback starts" opens the Beat Window inside the app when playback starts, and closes it when playback stops, as in the Qt app. On Windows, "Open in its own window" stays as a switch of its own.
+- Check for updates waits for phase 6, when there is a release to compare with.
 
 **Still needed**
 

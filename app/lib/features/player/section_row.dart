@@ -53,7 +53,7 @@ class SectionRow extends StatelessWidget {
             children: [
               Container(
                 width: 3,
-                color: isSelected ? AppColors.accent : AppColors.outline,
+                color: isSelected ? Accent.of(context) : AppColors.outline,
               ),
               _Fitted(
                 width: 18,

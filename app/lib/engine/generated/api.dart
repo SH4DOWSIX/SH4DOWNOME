@@ -88,6 +88,13 @@ void closeBeatWindow() => RustLib.instance.api.crateApiCloseBeatWindow();
 void keepBeatWindowOnTop({required bool isOnTop}) =>
     RustLib.instance.api.crateApiKeepBeatWindowOnTop(isOnTop: isOnTop);
 
+/// How every window draws the beat: the accent colour as `0xRRGGBB`, and how much later than the
+/// sound leaves the computer.
+void changeLook({required int accentRgb, required int visualSyncMs}) => RustLib
+    .instance
+    .api
+    .crateApiChangeLook(accentRgb: accentRgb, visualSyncMs: visualSyncMs);
+
 /// For the Beat Window itself: has the main window tell it what happens.
 void followMainWindow() => RustLib.instance.api.crateApiFollowMainWindow();
 
@@ -196,6 +203,12 @@ class Status {
   /// Whether the Beat Window stays above all other windows, now or once it is opened.
   final bool isBeatWindowOnTop;
 
+  /// The accent colour the user chose, as `0xRRGGBB`. `None` for the usual one.
+  final int? accentRgb;
+
+  /// How much later than the sound leaves the computer the beat is drawn.
+  final int visualSyncMs;
+
   const Status({
     required this.isPlaying,
     this.timerFromUs,
@@ -206,6 +219,8 @@ class Status {
     this.message,
     required this.isBeatWindowOpen,
     required this.isBeatWindowOnTop,
+    this.accentRgb,
+    required this.visualSyncMs,
   });
 
   static Future<Status> default_() =>
@@ -221,7 +236,9 @@ class Status {
       practice.hashCode ^
       message.hashCode ^
       isBeatWindowOpen.hashCode ^
-      isBeatWindowOnTop.hashCode;
+      isBeatWindowOnTop.hashCode ^
+      accentRgb.hashCode ^
+      visualSyncMs.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -236,5 +253,7 @@ class Status {
           practice == other.practice &&
           message == other.message &&
           isBeatWindowOpen == other.isBeatWindowOpen &&
-          isBeatWindowOnTop == other.isBeatWindowOnTop;
+          isBeatWindowOnTop == other.isBeatWindowOnTop &&
+          accentRgb == other.accentRgb &&
+          visualSyncMs == other.visualSyncMs;
 }

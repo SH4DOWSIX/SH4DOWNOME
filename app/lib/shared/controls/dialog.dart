@@ -109,7 +109,7 @@ class Dialog extends StatelessWidget {
           child: TextButton(
             label: action,
             fontSize: 18,
-            color: isDangerous ? AppColors.startButton : AppColors.light,
+            color: isDangerous ? Accent.startOf(context) : AppColors.light,
             textColor: isDangerous ? AppColors.white : AppColors.background,
             onPressed: onAction,
           ),

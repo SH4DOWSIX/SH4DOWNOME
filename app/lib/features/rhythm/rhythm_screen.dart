@@ -107,35 +107,39 @@ class _Tabs extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final tab in RhythmTab.values)
-            Expanded(child: _tab(tab, isChosen: tab == chosen)),
+            Expanded(child: _tab(context, tab, isChosen: tab == chosen)),
         ],
       ),
     );
   }
 
-  Widget _tab(RhythmTab tab, {required bool isChosen}) => Pressable(
-    label: tab.label,
-    isSelected: isChosen,
-    onPressed: () => onChosen(tab),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        border: isChosen
-            ? const Border(
-                bottom: BorderSide(color: AppColors.accent, width: _markHeight),
-              )
-            : null,
-      ),
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            tab.label,
-            style: AppText.strong.copyWith(
-              color: isChosen ? AppColors.white : AppColors.quietText,
+  Widget _tab(BuildContext context, RhythmTab tab, {required bool isChosen}) =>
+      Pressable(
+        label: tab.label,
+        isSelected: isChosen,
+        onPressed: () => onChosen(tab),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: isChosen
+                ? Border(
+                    bottom: BorderSide(
+                      color: Accent.of(context),
+                      width: _markHeight,
+                    ),
+                  )
+                : null,
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                tab.label,
+                style: AppText.strong.copyWith(
+                  color: isChosen ? AppColors.white : AppColors.quietText,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

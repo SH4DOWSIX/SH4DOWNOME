@@ -2,7 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
+import 'package:sh4downome/data/settings.dart';
 import 'package:sh4downome/engine/engine.dart';
+import 'package:sh4downome/features/beat_window/beat_window_screen.dart';
+import 'package:sh4downome/shared/theme.dart';
 
 import '../support/fake_engine.dart';
 import '../support/open_app.dart';
@@ -35,6 +38,58 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Sections'), findsOneWidget);
+  });
+
+  testWidgets('it can open when playback starts, and close when it stops', (
+    tester,
+  ) async {
+    Future<void> tap(String text) async {
+      await tester.tap(find.text(text).last);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await openApp(
+      tester,
+      FakeEngine(),
+      settings: const Settings(opensBeatWindow: true),
+    );
+    final beatWindow = find.byType(BeatWindowScreen);
+    await tap('Start');
+    expect(beatWindow, findsOneWidget);
+    await tap('Stop');
+    expect(beatWindow, findsNothing);
+
+    // Closed by hand, it stays closed until the next start.
+    await tap('Start');
+    await tester.tap(find.bySemanticsLabel('Close Beat Window'));
+    await tester.pump();
+    expect(beatWindow, findsNothing);
+    await tap('Stop');
+    expect(beatWindow, findsNothing);
+    await tap('Start');
+    expect(beatWindow, findsOneWidget);
+  });
+
+  testWidgets('without the setting, playback does not open it', (tester) async {
+    await openApp(tester, FakeEngine());
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(BeatWindowScreen), findsNothing);
+  });
+
+  testWidgets('its own window has the accent colour of the main one', (
+    tester,
+  ) async {
+    final engine = FakeEngine();
+    await open(tester, engine, const BeatWindow());
+    final screen = find.byType(BeatWindowScreen);
+    expect(Accent.of(tester.element(screen)), AppColors.accent);
+    engine.changeLook(accentRgb: 0x2F6FDB, visualSyncMs: 0);
+    await tester.pump();
+    await tester.pump();
+    expect(Accent.of(tester.element(screen)), const Color(0xFF2F6FDB));
   });
 
   testWidgets('the settings open, pin and close its own window', (

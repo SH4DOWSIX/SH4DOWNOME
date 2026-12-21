@@ -158,6 +158,11 @@ class FakeEngine implements Engine {
   }
 
   @override
+  void changeLook({required int accentRgb, required int visualSyncMs}) =>
+      // Only the status tells about it, so the commands stay as they were.
+      show(_status.copyWith(accentRgb: accentRgb, visualSyncMs: visualSyncMs));
+
+  @override
   void keepBeatWindowOnTop(bool isOnTop) {
     commands.add('on top $isOnTop');
     show(_status.copyWith(isBeatWindowOnTop: isOnTop));
@@ -224,6 +229,7 @@ Status statusWith({
   message: message,
   isBeatWindowOpen: false,
   isBeatWindowOnTop: false,
+  visualSyncMs: 0,
 );
 
 extension on Status {
@@ -235,6 +241,8 @@ extension on Status {
     bool? hasTrainerTempo,
     bool? isBeatWindowOpen,
     bool? isBeatWindowOnTop,
+    int? accentRgb,
+    int? visualSyncMs,
   }) => Status(
     isPlaying: isPlaying ?? this.isPlaying,
     timerFromUs: timerFromUs,
@@ -245,6 +253,8 @@ extension on Status {
     message: message,
     isBeatWindowOpen: isBeatWindowOpen ?? this.isBeatWindowOpen,
     isBeatWindowOnTop: isBeatWindowOnTop ?? this.isBeatWindowOnTop,
+    accentRgb: accentRgb ?? this.accentRgb,
+    visualSyncMs: visualSyncMs ?? this.visualSyncMs,
   );
 }
 

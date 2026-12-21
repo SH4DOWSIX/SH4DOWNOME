@@ -24,14 +24,18 @@ class TempoBars extends StatelessWidget {
                 'from ${tempos.first} to ${tempos.last} BPM',
       child: CustomPaint(
         size: Size.infinite,
-        painter: _BarsPainter(tempos, MediaQuery.textScalerOf(context)),
+        painter: _BarsPainter(
+          tempos,
+          MediaQuery.textScalerOf(context),
+          Accent.of(context),
+        ),
       ),
     );
   }
 }
 
 class _BarsPainter extends CustomPainter {
-  _BarsPainter(this.tempos, this.textScaler);
+  _BarsPainter(this.tempos, this.textScaler, this.accent);
 
   /// Up to 100 BPM, bars grow by this share of the height for each BPM, as in the design.
   static const _heightPerBpm = 0.01;
@@ -49,6 +53,7 @@ class _BarsPainter extends CustomPainter {
 
   final List<int> tempos;
   final TextScaler textScaler;
+  final Color accent;
 
   TextPainter _label(int bpm) => TextPainter(
     text: TextSpan(text: '$bpm', style: AppText.normal.copyWith(fontSize: 14)),
@@ -85,7 +90,7 @@ class _BarsPainter extends CustomPainter {
       final height = bpm * perBpm;
       canvas.drawRect(
         Rect.fromLTWH(left, roomForBars - height, barWidth, height),
-        Paint()..color = place == 0 ? AppColors.accent : AppColors.outline,
+        Paint()..color = place == 0 ? accent : AppColors.outline,
       );
       if (place % labelEvery != 0) continue;
       final label = _label(bpm);
@@ -104,5 +109,7 @@ class _BarsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarsPainter old) =>
-      old.textScaler != textScaler || !listEquals(old.tempos, tempos);
+      old.textScaler != textScaler ||
+      old.accent != accent ||
+      !listEquals(old.tempos, tempos);
 }

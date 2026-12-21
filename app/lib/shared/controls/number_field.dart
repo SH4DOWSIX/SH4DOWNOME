@@ -127,7 +127,7 @@ class _NumberFieldState extends State<NumberField> {
             focusNode: _focus,
             style: style,
             textAlign: TextAlign.center,
-            cursorColor: AppColors.accent,
+            cursorColor: Accent.of(context),
             backgroundCursorColor: AppColors.lines,
             selectionColor: AppColors.outline,
             keyboardType: TextInputType.number,

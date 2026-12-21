@@ -112,6 +112,10 @@ class RustEngine implements Engine {
   void closeBeatWindow() => api.closeBeatWindow();
 
   @override
+  void changeLook({required int accentRgb, required int visualSyncMs}) =>
+      api.changeLook(accentRgb: accentRgb, visualSyncMs: visualSyncMs);
+
+  @override
   void keepBeatWindowOnTop(bool isOnTop) =>
       api.keepBeatWindowOnTop(isOnTop: isOnTop);
 

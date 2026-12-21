@@ -51,6 +51,17 @@ void main() {
     expect(shown, isNull);
   });
 
+  testWidgets('with visual sync, a beat shows that much later', (tester) async {
+    final engine = await open(tester);
+    engine
+      ..changeLook(accentRgb: 0xD0252B, visualSyncMs: 240)
+      ..report(beatAt(1000, note: 0));
+    await pumpAt(tester, engine, 240999);
+    expect(shown, isNull);
+    await pumpAt(tester, engine, 241000);
+    expect(shown?.note, 0);
+  });
+
   testWidgets('another section shows when it is heard, not when it is chosen', (
     tester,
   ) async {

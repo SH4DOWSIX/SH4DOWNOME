@@ -8,18 +8,22 @@ class WindowFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.background = AppColors.background,
+    this.accent = AppColors.accent,
     super.key,
   });
 
   final String title;
   final Color background;
+
+  /// The one the user chose.
+  final Color accent;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return WidgetsApp(
       title: title,
-      color: AppColors.accent,
+      color: accent,
       debugShowCheckedModeBanner: false,
       textStyle: AppText.normal,
       pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
@@ -28,9 +32,12 @@ class WindowFrame extends StatelessWidget {
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
       ),
-      builder: (context, navigator) => ColoredBox(
-        color: background,
-        child: SafeArea(child: navigator!),
+      builder: (context, navigator) => Accent(
+        colour: accent,
+        child: ColoredBox(
+          color: background,
+          child: SafeArea(child: navigator!),
+        ),
       ),
       // Lets the keyboard in without a click first.
       home: FocusScope(autofocus: true, child: child),

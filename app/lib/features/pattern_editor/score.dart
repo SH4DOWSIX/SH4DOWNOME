@@ -71,7 +71,7 @@ class Score extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: ScoreLayout.betweenLines,
               children: [
-                for (final line in layout.lines) _line(line, width),
+                for (final line in layout.lines) _line(context, line, width),
                 if (notes.isEmpty)
                   const Text(
                     'Choose a note below, then tap Add.',
@@ -85,7 +85,7 @@ class Score extends StatelessWidget {
     );
   }
 
-  Widget _line(ScoreLine line, double width) => SizedBox(
+  Widget _line(BuildContext context, ScoreLine line, double width) => SizedBox(
     width: width,
     height: ScoreLayout.lineHeight,
     child: Stack(
@@ -98,6 +98,8 @@ class Score extends StatelessWidget {
               selected: selected,
               heard: heard,
               showsCursor: showsCursor,
+              accent: Accent.of(context),
+              heardColour: Accent.heardOf(context),
             ),
           ),
         ),
@@ -126,6 +128,8 @@ class _LinePainter extends CustomPainter {
     required this.selected,
     required this.heard,
     required this.showsCursor,
+    required this.accent,
+    required this.heardColour,
   });
 
   /// One staff space, in pixels.
@@ -137,7 +141,6 @@ class _LinePainter extends CustomPainter {
   /// From the left of a rest's place to the middle that [EngravingInk] draws it around.
   static const _restInset = 0.1 * Engraving.space + 4;
   static const _selection = Color(0xFF343A41);
-  static const _heardColor = Color(0xFFFF4A50);
   static const _selectionTop = 4.0;
   static const _selectionHeight = 82.0;
   static const _underline = 3.0;
@@ -160,9 +163,11 @@ class _LinePainter extends CustomPainter {
   final int? selected;
   final int? heard;
   final bool showsCursor;
+  final Color accent;
+  final Color heardColour;
 
   Color _colorOf(Note note, int index) =>
-      index == heard ? _heardColor : AppColors.light;
+      index == heard ? heardColour : AppColors.light;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -186,7 +191,7 @@ class _LinePainter extends CustomPainter {
     if (line.cursor case final x? when showsCursor) {
       canvas.drawRect(
         Rect.fromLTWH(x, _cursorTop, _cursorWidth, _cursorHeight),
-        Paint()..color = AppColors.accent,
+        Paint()..color = accent,
       );
     }
   }
@@ -234,7 +239,7 @@ class _LinePainter extends CustomPainter {
       numberStyle: AppText.normal
           .merge(AppText.strong)
           .copyWith(fontSize: _numberSize / _scale),
-      colorOf: (index) => first + index == heard ? _heardColor : null,
+      colorOf: (index) => first + index == heard ? heardColour : null,
     ).paint(canvas);
     canvas.restore();
   }
@@ -309,5 +314,6 @@ class _LinePainter extends CustomPainter {
       old.time != time ||
       old.selected != selected ||
       old.heard != heard ||
-      old.showsCursor != showsCursor;
+      old.showsCursor != showsCursor ||
+      old.accent != accent;
 }
