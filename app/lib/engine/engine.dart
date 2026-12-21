@@ -1,0 +1,41 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'generated/api.dart';
+
+export 'generated/api.dart' show Beat, Status, Stroke;
+
+/// The playback engine, as the rest of the app sees it.
+///
+/// It does all the timing. Dart sends commands, and draws the beats it reports.
+abstract interface class Engine {
+  static const slowestTempo = 1;
+  static const fastestTempo = 300;
+
+  void start();
+
+  void stop();
+
+  /// Applies from the next note.
+  void changeTempo(int bpm);
+
+  /// Every note from now on, each reported shortly before it is heard.
+  Stream<Beat> watchBeats();
+
+  /// The status now, and again each time it changes.
+  Stream<Status> watchStatus();
+
+  /// The time now in microseconds, on the clock that beats are reported with.
+  int nowUs();
+
+  /// Fades out and lets go of the sound card.
+  Future<void> close();
+}
+
+/// Set where the app starts.
+final engineProvider = Provider<Engine>(
+  (ref) => throw StateError('The engine has not been loaded'),
+);
+
+final statusProvider = StreamProvider<Status>(
+  (ref) => ref.watch(engineProvider).watchStatus(),
+);

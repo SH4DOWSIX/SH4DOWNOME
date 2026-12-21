@@ -9,9 +9,12 @@ jobs:
   check:
     # Windows, because the app ships there. The same command runs on a developer's computer.
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       # Reads the version and components from rust-toolchain.toml.
       - run: rustup toolchain install
+      # The version in app/pubspec.yaml.
+      - run: git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter "$env:RUNNER_TEMP/flutter"
+      - run: echo "FLUTTER_ROOT=$env:RUNNER_TEMP/flutter" >> $env:GITHUB_ENV
       - run: cargo xtask check

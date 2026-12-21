@@ -1,0 +1,18 @@
+[package]
+name = "sh4downome-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# Always the same version as in app/pubspec.yaml and the generator in xtask.
+flutter_rust_bridge = "=2.13.0"
+sh4downome-audio = { path = "../audio" }
+sh4downome-core = { path = "../core" }

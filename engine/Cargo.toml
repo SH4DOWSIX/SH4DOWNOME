@@ -11,6 +11,8 @@ publish = false
 [workspace.lints.rust]
 # `core` forbids unsafe code outright. Other crates may allow it for one item, with a SAFETY comment.
 unsafe_code = "deny"
+# Used inside the macro that marks functions for flutter_rust_bridge.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

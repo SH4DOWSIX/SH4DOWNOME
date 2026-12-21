@@ -38,7 +38,9 @@ engine/                     Rust workspace
       supervisor.rs         Moves to another device when one is lost or changed
       player.rs             All of it together, playing through the speakers
     audio/tests/            Rendered audio, changes while playing, changing device, audio thread safety and speed
-    bridge/                 Flutter interface to the engine
+    bridge/src/
+      api.rs                Everything Dart can call. `cargo xtask bridge` turns it into Dart
+      playback.rs           Looks after the player, and tells every window what happens
     timing-check/src/
       parse.rs              Rhythms and settings as typed on the command line
       recorder.rs           Records what Windows sends to the speakers
@@ -52,11 +54,15 @@ engine/                     Rust workspace
     xtask/                  The command that runs every check
 app/                        Flutter
   lib/
+    main.dart               Where the app starts
     engine/                 The only Dart code that talks to the bridge
+      generated/            Written by `cargo xtask bridge`. Never edit it
     data/                   Pieces, settings, import and export
     features/               One folder per screen: player, rhythm, pattern_editor,
                             pieces, practice, settings, beat_window
     shared/                 Theme, controls, notation, dial
+  test/                     Fast tests, some with the real engine, played silently
+  windows/                  The Windows program around it. Also builds the engine
 docs/
 src/                        The old Qt app. Reference only
 ```
@@ -112,7 +118,9 @@ One command runs all of these, from the top folder. GitHub runs the same command
 cargo xtask check
 ```
 
-The Rust version is pinned in `rust-toolchain.toml`. The Dart checks join in phase 3.
+Two more commands: `cargo xtask app` builds and opens the app, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs`.
+
+The Rust version is pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. `.cargo/config.toml` says where Flutter is installed: `D:\flutter`, unless `FLUTTER_ROOT` says otherwise.
 
 ## Working method
 

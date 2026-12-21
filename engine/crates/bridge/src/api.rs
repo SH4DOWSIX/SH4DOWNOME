@@ -1,0 +1,132 @@
+//! Everything Dart can call.
+//!
+//! All windows of the app share one player. Nothing here waits for the sound card.
+
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
+use std::time::Instant;
+
+use flutter_rust_bridge::frb;
+
+use crate::frb_generated::StreamSink;
+use crate::playback::Playback;
+
+/// Times are given to Dart as microseconds since this moment.
+static CLOCK_START: LazyLock<Instant> = LazyLock::new(Instant::now);
+static PLAYBACK: Mutex<Option<Playback>> = Mutex::new(None);
+
+/// How a note is played.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stroke {
+    /// The accented click.
+    Accent,
+    /// The normal click.
+    Normal,
+    /// Silent.
+    Rest,
+}
+
+/// A note or rest, reported shortly before it is heard.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Beat {
+    /// When it leaves the sound card, on the clock of [`now_us`].
+    pub heard_at_us: i64,
+    /// Whether it belongs to the count-in. Then `note` is the beat and `bar` is 0.
+    pub is_count_in: bool,
+    /// Whole bars since playback started or the speed trainer last stepped up, from 0.
+    pub bar: u32,
+    /// Its place in the bar, from 0.
+    pub note: u32,
+    /// How it is played.
+    pub stroke: Stroke,
+    /// The tempo from here on.
+    pub bpm: u16,
+}
+
+/// What every window shows, whichever window changed it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Status {
+    /// Whether playback is going on, also when there is no device to hear it on.
+    pub is_playing: bool,
+    /// The tempo that was set. The speed trainer does not change it.
+    pub bpm: u16,
+    /// How many beats the time signature has.
+    pub beats_per_bar: u8,
+    /// Something the user should know, such as why there is no sound.
+    pub message: Option<String>,
+}
+
+/// Gets ready to play quarter notes, with the first beat accented. Does nothing if that was done
+/// already.
+///
+/// Fails if the tempo or number of beats is not possible.
+#[frb(sync)]
+pub fn open_player(bpm: u16, beats_per_bar: u8, volume_percent: u8) -> Result<(), String> {
+    let mut playback = playback();
+    if playback.is_none() {
+        *playback = Some(Playback::open(bpm, beats_per_bar, volume_percent)?);
+    }
+    Ok(())
+}
+
+/// Fades out and lets go of the sound card. Returns when that is done.
+pub fn close_player() {
+    let closing = playback().take();
+    drop(closing);
+}
+
+/// Starts from the first beat.
+#[frb(sync)]
+pub fn start() {
+    if let Some(playback) = &*playback() {
+        playback.start();
+    }
+}
+
+/// Stops with a short fade.
+#[frb(sync)]
+pub fn stop() {
+    if let Some(playback) = &*playback() {
+        playback.stop();
+    }
+}
+
+/// Changes the tempo from the next note. Fails if it is not from 1 to 300 BPM.
+#[frb(sync)]
+pub fn change_tempo(bpm: u16) -> Result<(), String> {
+    match &*playback() {
+        Some(playback) => playback.change_tempo(bpm),
+        None => Ok(()),
+    }
+}
+
+/// Every note from now on.
+#[frb(sync)]
+pub fn watch_beats(sink: StreamSink<Beat>) {
+    if let Some(playback) = &*playback() {
+        playback.watch_beats(move |beat| sink.add(beat).is_ok());
+    }
+}
+
+/// The status now, and again each time it changes.
+#[frb(sync)]
+pub fn watch_status(sink: StreamSink<Status>) {
+    if let Some(playback) = &*playback() {
+        playback.watch_status(move |status| sink.add(status).is_ok());
+    }
+}
+
+/// The time now, on the clock that beats are reported with.
+#[frb(sync)]
+pub fn now_us() -> i64 {
+    us_on_clock(Instant::now())
+}
+
+pub(crate) fn us_on_clock(time: Instant) -> i64 {
+    let since = time.saturating_duration_since(*CLOCK_START);
+    i64::try_from(since.as_micros()).unwrap_or(i64::MAX)
+}
+
+/// A panic elsewhere cannot leave this half changed, so it stays usable.
+fn playback() -> MutexGuard<'static, Option<Playback>> {
+    PLAYBACK.lock().unwrap_or_else(PoisonError::into_inner)
+}
