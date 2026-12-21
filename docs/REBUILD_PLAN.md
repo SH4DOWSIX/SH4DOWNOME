@@ -28,7 +28,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
 | 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited there. The rhythm screens were added in phase 5. How closely the picture follows the sound: not tested |
-| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, settings, export and import, and the Beat Window styles. Next: keyboard shortcuts, with its row in Settings |
+| 5. Remaining features | Every feature built on Windows: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, settings, export and import, the Beat Window styles and keyboard shortcuts. Check for updates waits for phase 6. Next: the by-hand checklist in [TESTING.md](TESTING.md) on Windows, then the Android parts of phase 3 |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -236,6 +236,8 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Pulse glows on each beat for 260 ms, and Stage flashes for 180 ms in a shade darker than the Start button, as in the Qt app. While stopped, Stage is dark.
 - Score writes the bar on a staff with a percussion clef. The notes between beats are counted "e & a" in 16ths, "&" in 8ths and "& a" in thirds of a beat. A beat split in another way has only its number.
 - Sweep has a bar for every note, as the Qt app has. Rests are shorter.
+- The keyboard shortcuts are those of the Qt app: Space starts and stops, Up and Down choose a section, Ctrl+Up and Ctrl+Down move it. Space works in the main window and the Beat Window inside the app, also when a button has the focus, as in the Qt app. Enter presses that button. While typing, the keys are for the text. The section keys only work on the main screen with nothing open over it, and not while the speed trainer runs. The Beat Window in its own window has none, as it only follows the main window.
+- Settings has a "Keyboard" heading before "Your data", on Windows only, with a "Shortcuts" row. It lists each key and what it does. They cannot be changed.
 
 **Still needed**
 

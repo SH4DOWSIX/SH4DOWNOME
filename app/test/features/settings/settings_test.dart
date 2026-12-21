@@ -214,4 +214,23 @@ void main() {
       const Color(0xFF8250DF),
     );
   });
+
+  testWidgets('Shortcuts lists the keys, and X goes back to Settings', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.ensureVisible(find.bySemanticsLabel('Shortcuts'));
+    await press(tester, 'Shortcuts');
+    expect(find.text('Keyboard shortcuts'), findsOneWidget);
+    expect(find.bySemanticsLabel('Start or stop\nSpace'), findsOneWidget);
+    expect(find.text('Ctrl+Down'), findsOneWidget);
+    await press(tester, 'Close');
+    expect(find.text('Settings'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('phones have no row for keyboard shortcuts', (tester) async {
+    await open(tester);
+    expect(find.text('Keyboard'), findsNothing);
+    expect(find.bySemanticsLabel('Shortcuts'), findsNothing);
+  });
 }

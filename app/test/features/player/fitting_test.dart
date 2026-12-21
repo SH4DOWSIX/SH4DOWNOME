@@ -40,7 +40,7 @@ void main() {
       );
       if (hasStart.evaluate().isNotEmpty) break;
     }
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(engine.commands, ['start']);
   });

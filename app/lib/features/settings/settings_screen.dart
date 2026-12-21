@@ -17,9 +17,11 @@ import 'accent_row.dart';
 import 'choice_screens.dart';
 import 'export_screen.dart';
 import 'import_screen.dart';
+import 'shortcuts_screen.dart';
 
-/// Sound, look and the Beat Window with its styles, and the way to export and import pieces. Changes to settings are
-/// heard and seen straight away, and X puts back what there was. Imported pieces stay.
+/// Sound, look and the Beat Window with its styles, the keyboard shortcuts, and the way to export and import
+/// pieces. Changes to settings are heard and seen straight away, and X puts back what there was. Imported pieces
+/// stay.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({required this.onClose, super.key});
 
@@ -36,6 +38,7 @@ enum _Page {
   accent,
   style,
   polyrhythmStyle,
+  shortcuts,
   export,
   import,
 }
@@ -113,6 +116,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _Page.accent => AccentColourScreen(onClose: back),
       _Page.style => StyleScreen(forPolyrhythm: false, onClose: back),
       _Page.polyrhythmStyle => StyleScreen(forPolyrhythm: true, onClose: back),
+      _Page.shortcuts => ShortcutsScreen(onClose: back),
       _Page.export => ExportScreen(onClose: back),
       _Page.import => ImportScreen(
         found: _found,
@@ -135,6 +139,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ..._sound(settings),
             ..._look(settings),
             ..._beatWindow(settings),
+            if (_hasWindows) ..._keyboard(),
             ..._yourData(settings),
           ],
         ),
@@ -213,6 +218,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         onChanged: (isOnTop) => _editor.keepBeatWindowOnTop(isOnTop: isOnTop),
       ),
     ],
+  ];
+
+  /// Phones seldom have one.
+  List<Widget> _keyboard() => [
+    const SettingsHeading('Keyboard'),
+    LinkRow(label: 'Shortcuts', onPressed: () => _show(_Page.shortcuts)),
   ];
 
   List<Widget> _yourData(Settings settings) => [

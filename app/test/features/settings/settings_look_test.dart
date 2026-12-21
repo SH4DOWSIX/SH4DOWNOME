@@ -121,4 +121,12 @@ void main() {
     await press(tester, 'A Time of Wonder, Replaces yours');
     await expectLook('settings_import');
   }, variant: windows);
+
+  testWidgets('the keyboard shortcuts look like the other lists', (
+    tester,
+  ) async {
+    await open(tester, narrowWindow);
+    await press(tester, 'Shortcuts');
+    await expectLook('settings_shortcuts');
+  }, variant: windows);
 }

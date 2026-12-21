@@ -17,6 +17,7 @@ import 'features/practice/practice_screen.dart';
 import 'features/rhythm/rhythm_screen.dart';
 import 'features/section_range/section_range_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'shared/keyboard_shortcuts.dart';
 import 'shared/theme.dart';
 import 'shared/window_frame.dart';
 
@@ -197,7 +198,10 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
     if (_beatWindow != null) return;
     final navigator = Navigator.of(context);
     final route = PageRouteBuilder<void>(
-      pageBuilder: (_, _, _) => BeatWindowScreen(onClose: navigator.pop),
+      pageBuilder: (_, _, _) => KeyboardShortcuts(
+        hasSections: false,
+        child: BeatWindowScreen(onClose: navigator.pop),
+      ),
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
     );
@@ -218,8 +222,13 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
 
   @override
   Widget build(BuildContext context) {
+    final sheet = _shownSheet;
+    return KeyboardShortcuts(hasSections: sheet == null, child: _player(sheet));
+  }
+
+  Widget _player(Widget? sheet) {
     return PlayerScreen(
-      sheet: _shownSheet,
+      sheet: sheet,
       onPiecesPressed: () => _open(PiecesScreen(onClose: _close)),
       onNewPiecePressed: () => unawaited(makeNewPiece(context, ref)),
       onSettingsPressed: () => _open(SettingsScreen(onClose: _close)),
