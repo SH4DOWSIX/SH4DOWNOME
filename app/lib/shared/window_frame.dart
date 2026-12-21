@@ -22,11 +22,18 @@ class WindowFrame extends StatelessWidget {
       color: AppColors.accent,
       debugShowCheckedModeBanner: false,
       textStyle: AppText.normal,
-      builder: (context, _) => ColoredBox(
-        color: background,
-        // Lets the keyboard in without a click first.
-        child: FocusScope(autofocus: true, child: SafeArea(child: child)),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
       ),
+      builder: (context, navigator) => ColoredBox(
+        color: background,
+        child: SafeArea(child: navigator!),
+      ),
+      // Lets the keyboard in without a click first.
+      home: FocusScope(autofocus: true, child: child),
     );
   }
 }

@@ -1,0 +1,66 @@
+import 'dart:math';
+
+import '../engine/engine.dart';
+import 'dial/dial_marks.dart';
+
+/// Where playback is in the bar that can be heard right now.
+class Playhead {
+  Playhead._({
+    required this.section,
+    required this.bar,
+    required this.beat,
+    required this.beatOfBar,
+    required this.note,
+  });
+
+  /// [heard] is the latest beat that was heard, and belongs to [section].
+  factory Playhead.at(
+    int nowUs, {
+    required Beat heard,
+    required Section section,
+    required Bar bar,
+  }) {
+    final marks = DialMarks(section, bar);
+    if (heard.isCountIn) {
+      final position = heard.note % bar.length;
+      return Playhead._(
+        section: section,
+        bar: bar,
+        beat: heard,
+        beatOfBar: marks.beatAt(position),
+        note: marks.noteAt(position),
+      );
+    }
+    // Beats go on during long notes and between the clicks of a polyrhythm.
+    final note = min(heard.note, bar.notes.length - 1);
+    final beatsSince =
+        max(0, nowUs - heard.heardAtUs) * heard.bpm / _usPerMinute;
+    return Playhead._(
+      section: section,
+      bar: bar,
+      beat: heard,
+      beatOfBar: marks.beatAt(bar.notes[note].position + beatsSince),
+      note: note,
+    );
+  }
+
+  static const _usPerMinute = 60000000;
+
+  /// The section that is heard. Another one may have been chosen already.
+  final Section section;
+  final Bar bar;
+  final Beat beat;
+
+  /// Which part of the dial's outer ring is lit.
+  final int beatOfBar;
+
+  /// Which note of [bar] is lit.
+  final int note;
+
+  /// Whether it would be drawn in the same way.
+  bool looksLike(Playhead? other) =>
+      other != null &&
+      identical(other.bar, bar) &&
+      other.beat == beat &&
+      other.beatOfBar == beatOfBar;
+}

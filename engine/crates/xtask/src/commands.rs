@@ -9,6 +9,15 @@ pub type Outcome = Result<(), String>;
 /// The app as it will be released.
 pub const BUILD_APP: &[&str] = &["build", "windows", "--release"];
 
+/// While it is open, press `r` to see a change.
+pub const RUN_GALLERY: &[&str] = &[
+    "run",
+    "--device-id",
+    "windows",
+    "--target",
+    "lib/gallery.dart",
+];
+
 pub fn project_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .ancestors()

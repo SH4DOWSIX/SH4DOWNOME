@@ -59,13 +59,16 @@ engine/                     Rust workspace
 app/                        Flutter
   lib/
     main.dart               Where the app starts
+    gallery.dart            Where `cargo xtask gallery` starts
     engine/                 The only Dart code that talks to the bridge
       generated/            Written by `cargo xtask bridge`. Never edit it
     data/                   Pieces, settings, import and export
     features/               One folder per screen: player, rhythm, pattern_editor,
-                            pieces, practice, settings, beat_window
+                            pieces, practice, settings, beat_window, gallery
     shared/                 Theme, controls, notation, dial
+  fonts/                    Barlow Semi Condensed, and its licence
   test/                     Fast tests, some with the real engine, played silently
+    images/                 What screens should look like
   windows/                  The Windows program around it. Also builds the engine
 docs/
 src/                        The old Qt app. Reference only
@@ -122,7 +125,9 @@ One command runs all of these, from the top folder. GitHub runs the same command
 cargo xtask check
 ```
 
-Two more commands: `cargo xtask app` builds and opens the app, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
+Three more commands: `cargo xtask app` builds and opens the app, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
+
+Saved images of screens are compared on Windows. After a wanted change, run `flutter test --update-goldens` in `app/`, and look at the new images before committing them.
 
 The Rust version is pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. `.cargo/config.toml` says where Flutter is installed: `D:\flutter`, unless `FLUTTER_ROOT` says otherwise.
 
