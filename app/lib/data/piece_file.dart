@@ -8,11 +8,22 @@ import 'piece.dart';
 /// The app's own file format. Raise the version when older apps could not read it any more.
 const _version = 1;
 
-String writePieceFile(Library library) => jsonEncode({
+String writePieceFile(Library library) =>
+    _write(library.pieces, library.patterns, openName: library.piece.name);
+
+/// The same file, with some of the pieces, and no piece that is open. [readPieceFile] reads it.
+String writeExportFile(List<Piece> pieces, List<SavedPattern> patterns) =>
+    _write(pieces, patterns);
+
+String _write(
+  List<Piece> pieces,
+  List<SavedPattern> patterns, {
+  String? openName,
+}) => jsonEncode({
   'version': _version,
-  'open': library.piece.name,
+  'open': ?openName,
   'pieces': [
-    for (final piece in library.pieces)
+    for (final piece in pieces)
       {
         'name': piece.name,
         'selected': piece.selected,
@@ -20,7 +31,7 @@ String writePieceFile(Library library) => jsonEncode({
       },
   ],
   'patterns': [
-    for (final pattern in library.patterns)
+    for (final pattern in patterns)
       {'name': pattern.name, 'notes': pattern.notes.map(_note).toList()},
   ],
 });

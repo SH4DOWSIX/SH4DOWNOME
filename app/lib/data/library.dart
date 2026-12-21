@@ -68,6 +68,34 @@ class Library {
   Library replacePiece(Piece piece) =>
       _with([...pieces]..[openIndex] = piece, openIndex);
 
+  /// Adds these pieces. Each takes the place of the one with its name, if there is one. Of the
+  /// patterns, those with a name that is free are added, as in the Qt app.
+  Library importPieces(List<Piece> imported, List<SavedPattern> patterns) {
+    final all = [...pieces];
+    final places = {
+      for (final (index, piece) in all.indexed) piece.name: index,
+    };
+    for (final piece in imported) {
+      final place = places[piece.name];
+      if (place == null) {
+        places[piece.name] = all.length;
+        all.add(piece);
+      } else {
+        all[place] = piece;
+      }
+    }
+    final names = patternNames;
+    return Library(
+      pieces: all,
+      openIndex: openIndex,
+      patterns: [
+        ...this.patterns,
+        for (final pattern in patterns)
+          if (names.add(pattern.name)) pattern,
+      ],
+    );
+  }
+
   /// Adds a pattern, or puts it in place of the one at [index]. Sections of the open piece that
   /// played the one it replaces play the new one, as in the Qt app.
   Library savePattern(SavedPattern pattern, {int? index}) {
@@ -119,6 +147,14 @@ class ReadPieces {
 
   /// The piece that was open.
   final String? openName;
+
+  /// Names what could not be read, if anything.
+  String? get whatIsMissing => switch (unreadable) {
+    [] => null,
+    [final name] => 'Could not be read: $name',
+    [final name, ...final others] =>
+      'Could not be read: $name, and ${others.length} more',
+  };
 
   Library get library {
     if (pieces.isEmpty) {

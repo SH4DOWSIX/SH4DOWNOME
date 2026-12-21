@@ -9,6 +9,8 @@ environment:
   flutter: 3.50.3
 
 dependencies:
+  # The system's own dialogs, to choose where pieces are exported to and imported from.
+  file_selector: 1.1.0
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0

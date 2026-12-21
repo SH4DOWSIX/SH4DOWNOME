@@ -52,6 +52,20 @@ class LibraryEditor extends Notifier<Library> {
     }
   }
 
+  /// Adds these pieces, each in place of the one with its name. If that is the open piece, playback
+  /// goes on with the new one from the next bar.
+  void importPieces(List<Piece> pieces, List<SavedPattern> patterns) {
+    final library = state.importPieces(pieces, patterns);
+    final isOpenReplaced = pieces.any(
+      (piece) => piece.name == state.piece.name,
+    );
+    if (isOpenReplaced) {
+      _play(library);
+    } else {
+      state = library;
+    }
+  }
+
   /// Adds a pattern, or puts it in place of the one at [index]. The chosen section already plays
   /// it, and the other sections of the open piece that played the old one play it from now on.
   void savePattern(SavedPattern pattern, {int? index}) =>

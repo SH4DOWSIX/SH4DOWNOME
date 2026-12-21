@@ -66,6 +66,57 @@ void main() {
     expect(freeName(long, {long}), '$long 2');
   });
 
+  test('imported pieces take the place of those with their name', () {
+    final imported = [
+      Piece(
+        name: 'B',
+        sections: [sectionWith(label: 'New B')],
+      ),
+      Piece(
+        name: 'D',
+        sections: [sectionWith(label: 'New D')],
+      ),
+    ];
+    final library = libraryWith([
+      'A',
+      'B',
+      'C',
+    ], open: 2).importPieces(imported, const []);
+    expect(
+      [for (final piece in library.pieces) piece.name],
+      ['A', 'B', 'C', 'D'],
+    );
+    expect(library.pieces[1].section.label, 'New B');
+    expect(library.piece.name, 'C');
+  });
+
+  test('imported patterns are added if their name is free', () {
+    const quarter = Note(
+      value: NoteValue.quarter,
+      isDotted: false,
+      stroke: Stroke.normal,
+    );
+    const rest = Note(
+      value: NoteValue.quarter,
+      isDotted: false,
+      stroke: Stroke.rest,
+    );
+    final library =
+        Library(
+          pieces: libraryWith(['A']).pieces,
+          patterns: const [
+            SavedPattern(name: 'Mine', notes: [quarter]),
+          ],
+        ).importPieces(const [], const [
+          SavedPattern(name: 'Mine', notes: [rest]),
+          SavedPattern(name: 'Theirs', notes: [rest]),
+          SavedPattern(name: 'Theirs', notes: [quarter]),
+        ]);
+    expect(library.patternNames, {'Mine', 'Theirs'});
+    expect(library.patterns.first.notes, [quarter]);
+    expect(library.patterns.last.notes, [rest]);
+  });
+
   group('Saving a pattern', () {
     const eighth = Note(
       value: NoteValue.eighth,

@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
+import 'package:sh4downome/data/piece.dart';
+import 'package:sh4downome/data/piece_file.dart';
 import 'package:sh4downome/data/settings.dart';
 import 'package:sh4downome/engine/engine.dart';
 
@@ -16,21 +18,25 @@ void main() {
     WidgetTester tester,
     Size size, {
     Settings settings = const Settings(),
+    FakePieceFiles? pieceFiles,
   }) async {
     final engine = FakeEngine(status: statusWith(section: designPiece.section));
     await openApp(
       tester,
       engine,
       size: size,
-      piece: designPiece,
+      library: designLibrary,
       settings: settings,
+      pieceFiles: pieceFiles,
     );
     await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pumpAndSettle();
   }
 
   Future<void> press(WidgetTester tester, Pattern label) async {
-    await tester.tap(find.bySemanticsLabel(label));
+    final found = find.bySemanticsLabel(label);
+    await tester.ensureVisible(found);
+    await tester.tap(found);
     await tester.pumpAndSettle();
   }
 
@@ -88,4 +94,31 @@ void main() {
     await press(tester, 'Call them: Pieces');
     await expectLook('settings_wording');
   });
+
+  testWidgets('Export looks as designed', (tester) async {
+    await open(tester, narrowWindow);
+    await press(tester, 'Export pieces');
+    await press(tester, 'Select none');
+    for (final name in ['16th 4/4', 'A Time of Wonder', 'Andantino']) {
+      await press(tester, name);
+    }
+    await expectLook('settings_export');
+  }, variant: windows);
+
+  testWidgets('Import looks as drawn', (tester) async {
+    final files = FakePieceFiles()
+      ..toOpen = writeExportFile([
+        for (final name in [
+          'Nocturne',
+          'Andantino',
+          'A Time of Wonder',
+          '16th 4/4',
+        ])
+          Piece(name: name, sections: [sectionWith()]),
+      ], const []);
+    await open(tester, narrowWindow, pieceFiles: files);
+    await press(tester, 'Import pieces');
+    await press(tester, 'A Time of Wonder, Replaces yours');
+    await expectLook('settings_import');
+  }, variant: windows);
 }

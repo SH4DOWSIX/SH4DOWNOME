@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/library.dart';
+import '../../data/piece_files.dart';
 import '../../data/settings.dart';
 import '../../data/settings_editor.dart';
 import '../../engine/engine.dart';
@@ -10,9 +14,11 @@ import '../../shared/controls/sheet.dart';
 import 'accent_colour_screen.dart';
 import 'accent_row.dart';
 import 'choice_screens.dart';
+import 'export_screen.dart';
+import 'import_screen.dart';
 
-/// Sound, look and the Beat Window. Changes are heard and seen straight away, and X puts back what
-/// there was.
+/// Sound, look and the Beat Window, and the way to export and import pieces. Changes to settings are
+/// heard and seen straight away, and X puts back what there was. Imported pieces stay.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({required this.onClose, super.key});
 
@@ -22,7 +28,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-enum _Page { settings, sound, wording, accent }
+enum _Page { settings, sound, wording, accent, export, import }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// Android has no windows.
@@ -34,6 +40,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final bool _hadBeatWindow;
 
   var _page = _Page.settings;
+
+  /// What the file chosen to import from holds, and why not more.
+  ReadPieces _found = _nothing;
+  String? _importProblem;
+  static const _nothing = ReadPieces(pieces: [], patterns: [], unreadable: []);
 
   @override
   void initState() {
@@ -60,6 +71,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _show(_Page page) => setState(() => _page = page);
 
+  /// Asks for a file, and shows what it holds. Nothing happens if no file is chosen.
+  Future<void> _chooseImport() async {
+    final wording = ref.read(wordingProvider);
+    ReadPieces found = _nothing;
+    String? problem;
+    try {
+      final text = await ref.read(pieceFilesProvider).open();
+      if (text == null) return;
+      found = readExportedPieces(text, _engine);
+    } on FormatException {
+      problem = 'This is not a file with ${wording.manyInText}';
+    } on Exception {
+      problem = 'The file could not be read';
+    }
+    if (!mounted) return;
+    setState(() {
+      _found = found;
+      _importProblem = problem;
+      _page = _Page.import;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     void back() => _show(_Page.settings);
@@ -68,6 +101,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _Page.sound => SoundScreen(onClose: back),
       _Page.wording => WordingScreen(onClose: back),
       _Page.accent => AccentColourScreen(onClose: back),
+      _Page.export => ExportScreen(onClose: back),
+      _Page.import => ImportScreen(
+        found: _found,
+        problem: _importProblem,
+        onClose: back,
+      ),
     };
   }
 
@@ -84,6 +123,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ..._sound(settings),
             ..._look(settings),
             ..._beatWindow(settings),
+            ..._yourData(settings),
           ],
         ),
       ),
@@ -151,5 +191,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         onChanged: (isOnTop) => _editor.keepBeatWindowOnTop(isOnTop: isOnTop),
       ),
     ],
+  ];
+
+  List<Widget> _yourData(Settings settings) => [
+    const SettingsHeading('Your data'),
+    LinkRow(
+      label: 'Export ${settings.wording.manyInText}',
+      onPressed: () => _show(_Page.export),
+    ),
+    LinkRow(
+      label: 'Import ${settings.wording.manyInText}',
+      onPressed: () => unawaited(_chooseImport()),
+    ),
   ];
 }

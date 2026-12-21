@@ -10,6 +10,7 @@ class Pressable extends StatefulWidget {
     required this.child,
     this.isOn,
     this.isSelected,
+    this.isChecked,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class Pressable extends StatefulWidget {
 
   /// For one of several choices.
   final bool? isSelected;
+
+  /// For one of several that can each be chosen or not.
+  final bool? isChecked;
   final Widget child;
 
   @override
@@ -43,6 +47,7 @@ class _PressableState extends State<Pressable> {
       enabled: onPressed != null,
       toggled: widget.isOn,
       selected: widget.isSelected,
+      checked: widget.isChecked,
       label: widget.label,
       onTap: onPressed,
       excludeSemantics: true,

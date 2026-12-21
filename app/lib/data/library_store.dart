@@ -43,7 +43,7 @@ class LibraryFolder implements LibraryStore {
   ) async {
     try {
       final found = read(await file.readAsString(), engine);
-      return LoadedLibrary(found.library, _whatIsMissing(found.unreadable));
+      return LoadedLibrary(found.library, found.whatIsMissing);
     } on Exception {
       return const LoadedLibrary(
         Library.empty,
@@ -51,14 +51,6 @@ class LibraryFolder implements LibraryStore {
       );
     }
   }
-
-  static String? _whatIsMissing(List<String> unreadable) =>
-      switch (unreadable) {
-        [] => null,
-        [final name] => 'Could not be read: $name',
-        [final name, ...final others] =>
-          'Could not be read: $name, and ${others.length} more',
-      };
 
   @override
   Future<void> save(Library library) =>

@@ -8,6 +8,7 @@ import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/library_editor.dart';
 import 'package:sh4downome/data/library_store.dart';
 import 'package:sh4downome/data/piece.dart';
+import 'package:sh4downome/data/piece_files.dart';
 import 'package:sh4downome/data/settings.dart';
 import 'package:sh4downome/data/settings_editor.dart';
 import 'package:sh4downome/data/settings_store.dart';
@@ -103,6 +104,35 @@ class FakeSettingsStore implements SettingsStore {
   }
 }
 
+/// Remembers what was exported, and gives what a test puts in it to import.
+class FakePieceFiles implements PieceFiles {
+  /// What was saved, by the name that was suggested.
+  final saved = <String, String>{};
+
+  /// What the next file to import holds. Null as when none is chosen.
+  String? toOpen;
+
+  /// As when no place to save to is chosen.
+  var isCancelled = false;
+
+  /// As when the disk is full, or the file cannot be read.
+  var isBroken = false;
+
+  @override
+  Future<bool> save(String text, {required String suggestedName}) async {
+    if (isBroken) throw const FileSystemException();
+    if (isCancelled) return false;
+    saved[suggestedName] = text;
+    return true;
+  }
+
+  @override
+  Future<String?> open() async {
+    if (isBroken) throw const FileSystemException();
+    return toOpen;
+  }
+}
+
 /// Opens a window of the app at this size, with this piece or these pieces.
 Future<void> openApp(
   WidgetTester tester,
@@ -115,6 +145,7 @@ Future<void> openApp(
   FakeStore? store,
   Settings settings = const Settings(),
   FakeSettingsStore? settingsStore,
+  FakePieceFiles? pieceFiles,
 }) async {
   tester.view
     ..physicalSize = size
@@ -129,6 +160,7 @@ Future<void> openApp(
           settingsStore ?? FakeSettingsStore(),
         ),
         loadedSettingsProvider.overrideWithValue(LoadedSettings(settings)),
+        pieceFilesProvider.overrideWithValue(pieceFiles ?? FakePieceFiles()),
         loadedLibraryProvider.overrideWithValue(
           LoadedLibrary(
             library ??

@@ -25,6 +25,9 @@ enum AppIcons {
   volume('M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6'),
   undo('M9 6L4 11l5 5M4 11h11a4 4 0 0 1 0 8h-3'),
 
+  /// In a check box.
+  check('M5 12.5l4.5 4.5L19 7.5', lineWidth: 3),
+
   /// The Beat Window in the narrow layout.
   fullScreen('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),
 
