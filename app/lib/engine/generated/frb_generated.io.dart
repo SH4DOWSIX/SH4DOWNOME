@@ -45,6 +45,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Beat dco_decode_beat(dynamic raw);
 
   @protected
+  BeatStyle dco_decode_beat_style(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
@@ -188,6 +191,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Beat sse_decode_beat(SseDeserializer deserializer);
+
+  @protected
+  BeatStyle sse_decode_beat_style(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
@@ -344,6 +350,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_beat(Beat self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_beat_style(BeatStyle self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);

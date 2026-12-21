@@ -5,6 +5,7 @@ import '../data/tempo_marking.dart';
 import '../engine/engine.dart';
 import 'controls/number_field.dart';
 import 'dial/dial.dart';
+import 'playhead.dart';
 import 'playhead_builder.dart';
 import 'theme.dart';
 
@@ -45,10 +46,11 @@ class TempoDial extends ConsumerWidget {
           Positioned(
             top: size.numberTop,
             child: _Tempo(
-              // The speed trainer has a tempo of its own.
-              bpm: hasTrainerTempo
-                  ? playhead?.beat.bpm ?? section.bpm
-                  : section.bpm,
+              bpm: tempoShown(
+                section,
+                playhead,
+                hasTrainerTempo: hasTrainerTempo,
+              ),
               size: size,
               onTyped: onTempoTyped,
             ),

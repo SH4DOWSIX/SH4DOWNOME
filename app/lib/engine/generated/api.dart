@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'section.dart';
 
 // These functions are ignored because they are not marked as `pub`: `lock`, `us_on_clock`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// Gets ready to play this section. Does nothing if that was done already.
 ///
@@ -88,12 +88,19 @@ void closeBeatWindow() => RustLib.instance.api.crateApiCloseBeatWindow();
 void keepBeatWindowOnTop({required bool isOnTop}) =>
     RustLib.instance.api.crateApiKeepBeatWindowOnTop(isOnTop: isOnTop);
 
-/// How every window draws the beat: the accent colour as `0xRRGGBB`, and how much later than the
-/// sound leaves the computer.
-void changeLook({required int accentRgb, required int visualSyncMs}) => RustLib
-    .instance
-    .api
-    .crateApiChangeLook(accentRgb: accentRgb, visualSyncMs: visualSyncMs);
+/// How every window draws the beat: the accent colour as `0xRRGGBB`, how much later than the
+/// sound leaves the computer, and the Beat Window's styles without and with a polyrhythm.
+void changeLook({
+  required int accentRgb,
+  required int visualSyncMs,
+  required BeatStyle style,
+  required BeatStyle polyrhythmStyle,
+}) => RustLib.instance.api.crateApiChangeLook(
+  accentRgb: accentRgb,
+  visualSyncMs: visualSyncMs,
+  style: style,
+  polyrhythmStyle: polyrhythmStyle,
+);
 
 /// For the Beat Window itself: has the main window tell it what happens.
 void followMainWindow() => RustLib.instance.api.crateApiFollowMainWindow();
@@ -158,6 +165,21 @@ class Beat {
           bpm == other.bpm;
 }
 
+/// The ways the Beat Window can draw the beat. Only some of them can show a polyrhythm.
+enum BeatStyle {
+  dial,
+  score,
+  classic,
+  pulse,
+  sweep,
+  lcd,
+  stage,
+  polyrhythm;
+
+  static Future<BeatStyle> default_() =>
+      RustLib.instance.api.crateApiBeatStyleDefault();
+}
+
 /// The sounds a click can have. Each has a normal and an accented version.
 enum SoundSet {
   default_,
@@ -209,6 +231,12 @@ class Status {
   /// How much later than the sound leaves the computer the beat is drawn.
   final int visualSyncMs;
 
+  /// How the Beat Window draws a section without a polyrhythm.
+  final BeatStyle style;
+
+  /// How the Beat Window draws a section with a polyrhythm.
+  final BeatStyle polyrhythmStyle;
+
   const Status({
     required this.isPlaying,
     this.timerFromUs,
@@ -221,6 +249,8 @@ class Status {
     required this.isBeatWindowOnTop,
     this.accentRgb,
     required this.visualSyncMs,
+    required this.style,
+    required this.polyrhythmStyle,
   });
 
   static Future<Status> default_() =>
@@ -238,7 +268,9 @@ class Status {
       isBeatWindowOpen.hashCode ^
       isBeatWindowOnTop.hashCode ^
       accentRgb.hashCode ^
-      visualSyncMs.hashCode;
+      visualSyncMs.hashCode ^
+      style.hashCode ^
+      polyrhythmStyle.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -255,5 +287,7 @@ class Status {
           isBeatWindowOpen == other.isBeatWindowOpen &&
           isBeatWindowOnTop == other.isBeatWindowOnTop &&
           accentRgb == other.accentRgb &&
-          visualSyncMs == other.visualSyncMs;
+          visualSyncMs == other.visualSyncMs &&
+          style == other.style &&
+          polyrhythmStyle == other.polyrhythmStyle;
 }

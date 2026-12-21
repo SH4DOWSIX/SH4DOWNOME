@@ -64,3 +64,11 @@ class Playhead {
       other.beat == beat &&
       other.beatOfBar == beatOfBar;
 }
+
+/// The tempo to show: the section's own, or while the speed trainer has a tempo of its own, the one
+/// that is heard.
+int tempoShown(
+  Section section,
+  Playhead? playhead, {
+  required bool hasTrainerTempo,
+}) => hasTrainerTempo ? playhead?.beat.bpm ?? section.bpm : section.bpm;

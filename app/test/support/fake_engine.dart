@@ -158,9 +158,21 @@ class FakeEngine implements Engine {
   }
 
   @override
-  void changeLook({required int accentRgb, required int visualSyncMs}) =>
+  void changeLook({
+    required int accentRgb,
+    required int visualSyncMs,
+    BeatStyle style = BeatStyle.dial,
+    BeatStyle polyrhythmStyle = BeatStyle.dial,
+  }) =>
       // Only the status tells about it, so the commands stay as they were.
-      show(_status.copyWith(accentRgb: accentRgb, visualSyncMs: visualSyncMs));
+      show(
+        _status.copyWith(
+          accentRgb: accentRgb,
+          visualSyncMs: visualSyncMs,
+          style: style,
+          polyrhythmStyle: polyrhythmStyle,
+        ),
+      );
 
   @override
   void keepBeatWindowOnTop(bool isOnTop) {
@@ -219,6 +231,8 @@ Status statusWith({
   int? timerFromUs,
   bool hasTrainerTempo = false,
   String? message,
+  BeatStyle style = BeatStyle.dial,
+  BeatStyle polyrhythmStyle = BeatStyle.dial,
 }) => Status(
   isPlaying: isPlaying,
   timerFromUs: timerFromUs,
@@ -230,6 +244,8 @@ Status statusWith({
   isBeatWindowOpen: false,
   isBeatWindowOnTop: false,
   visualSyncMs: 0,
+  style: style,
+  polyrhythmStyle: polyrhythmStyle,
 );
 
 extension on Status {
@@ -243,6 +259,8 @@ extension on Status {
     bool? isBeatWindowOnTop,
     int? accentRgb,
     int? visualSyncMs,
+    BeatStyle? style,
+    BeatStyle? polyrhythmStyle,
   }) => Status(
     isPlaying: isPlaying ?? this.isPlaying,
     timerFromUs: timerFromUs,
@@ -255,6 +273,8 @@ extension on Status {
     isBeatWindowOnTop: isBeatWindowOnTop ?? this.isBeatWindowOnTop,
     accentRgb: accentRgb ?? this.accentRgb,
     visualSyncMs: visualSyncMs ?? this.visualSyncMs,
+    style: style ?? this.style,
+    polyrhythmStyle: polyrhythmStyle ?? this.polyrhythmStyle,
   );
 }
 

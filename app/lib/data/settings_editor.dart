@@ -54,6 +54,12 @@ class SettingsEditor extends Notifier<Settings> {
     _engine.keepBeatWindowOnTop(isOnTop);
   }
 
+  /// The style for sections without a polyrhythm, or with one.
+  void changeStyle(BeatStyle style, {required bool forPolyrhythm}) =>
+      state = forPolyrhythm
+      ? state.copyWith(polyrhythmStyle: style)
+      : state.copyWith(style: style);
+
   /// Puts back settings from before, as X does. Only what changed is sent to the engine.
   void putBack(Settings settings) {
     final now = state;

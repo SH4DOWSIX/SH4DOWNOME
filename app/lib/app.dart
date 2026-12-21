@@ -58,12 +58,16 @@ class _MainWindowState extends ConsumerState<MainWindow> {
       ..listenManual(settingsSaverProvider, (_, _) {})
       // The Beat Window in its own window draws the beat in the same way.
       ..listenManual(
-        settingsProvider.select((s) => (s.accent, s.visualSyncMs)),
+        settingsProvider.select(
+          (s) => (s.accent, s.visualSyncMs, s.style, s.polyrhythmStyle),
+        ),
         (_, look) => ref
             .read(engineProvider)
             .changeLook(
               accentRgb: look.$1.toARGB32() & _rgb,
               visualSyncMs: look.$2,
+              style: look.$3,
+              polyrhythmStyle: look.$4,
             ),
         fireImmediately: true,
       );

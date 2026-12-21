@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/data/piece.dart';
 import 'package:sh4downome/engine/engine.dart';
 import 'package:sh4downome/features/gallery/dial_samples.dart';
-import 'package:sh4downome/features/pattern_editor/score_layout.dart';
+import 'package:sh4downome/shared/notation/score_layout.dart';
 
-import '../../support/fake_engine.dart';
-import '../../support/real_engine.dart';
+import '../support/fake_engine.dart';
+import '../support/real_engine.dart';
 
 void main() {
   late Engine music;

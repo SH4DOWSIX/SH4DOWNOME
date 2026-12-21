@@ -1,9 +1,9 @@
 import 'dart:math';
 
 import '../../engine/engine.dart';
-import '../../shared/notation/engraving.dart';
+import 'engraving.dart';
 
-/// Where each note of the pattern being written goes, in lines of music. Measured in pixels.
+/// Where each note of a pattern goes, in lines of music. Measured in pixels.
 class ScoreLayout {
   /// [positions] says where each note starts in beats, and [length] how long the pattern is.
   factory ScoreLayout(
@@ -12,9 +12,10 @@ class ScoreLayout {
     required double length,
     required int beatsInBar,
     required double width,
+    double firstIndent = _firstIndent,
   }) {
     final units = _unitsOf(notes, positions, length, beatsInBar);
-    final lines = _linesOf(units, width);
+    final lines = _linesOf(units, width, firstIndent);
     final isWholeBars = length > _tolerance && _isWhole(length / beatsInBar);
     return ScoreLayout._([
       for (final (index, line) in lines.indexed)
@@ -92,6 +93,8 @@ const _roomForDot = 9.0;
 /// of the next note.
 const _roomForFlag = 32.0;
 const _roomForBarline = 14.0;
+
+/// Room for the time signature.
 const _firstIndent = 30.0;
 const _indent = 4.0;
 const _rightMargin = 8.0;
@@ -244,8 +247,8 @@ class _Line {
   }
 }
 
-List<_Line> _linesOf(List<_Unit> units, double width) {
-  final lines = [_Line(_firstIndent)];
+List<_Line> _linesOf(List<_Unit> units, double width, double firstIndent) {
+  final lines = [_Line(firstIndent)];
   for (final unit in units) {
     var line = lines.last;
     final isFull =

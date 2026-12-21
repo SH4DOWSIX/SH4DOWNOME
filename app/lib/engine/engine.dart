@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'generated/api.dart';
 import 'generated/section.dart';
 
-export 'generated/api.dart' show Beat, SoundSet, Status;
+export 'generated/api.dart' show Beat, BeatStyle, SoundSet, Status;
 export 'generated/section.dart'
     hide barOf, beatsInBar, canBeWritten, isCompound, subdivisionsIn;
 
@@ -79,9 +79,14 @@ abstract interface class Engine {
   /// Whether it stays above all other windows, now or once it is opened.
   void keepBeatWindowOnTop(bool isOnTop);
 
-  /// How every window draws the beat: the accent colour as `0xRRGGBB`, and how much later than
-  /// the sound leaves the computer.
-  void changeLook({required int accentRgb, required int visualSyncMs});
+  /// How every window draws the beat: the accent colour as `0xRRGGBB`, how much later than the
+  /// sound leaves the computer, and the Beat Window's styles without and with a polyrhythm.
+  void changeLook({
+    required int accentRgb,
+    required int visualSyncMs,
+    required BeatStyle style,
+    required BeatStyle polyrhythmStyle,
+  });
 
   /// Every note from now on, each reported shortly before it is heard.
   Stream<Beat> watchBeats();

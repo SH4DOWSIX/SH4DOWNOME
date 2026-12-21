@@ -41,6 +41,9 @@ class Accent extends InheritedWidget {
   /// The note that is heard in the pattern editor, a shade lighter than the accent.
   static const _designedHeard = Color(0xFFFF4A50);
 
+  /// The Stage style of the Beat Window, a shade darker than the Start button.
+  static const _designedStage = Color(0xFFB81D22);
+
   final Color colour;
 
   /// [AppColors.accent] where no other was chosen.
@@ -55,6 +58,10 @@ class Accent extends InheritedWidget {
   /// For what is heard right now: a shade lighter.
   static Color heardOf(BuildContext context) =>
       _shade(of(context), _designedHeard);
+
+  /// For the Stage style of the Beat Window: a shade darker than [startOf].
+  static Color stageOf(BuildContext context) =>
+      _shade(of(context), _designedStage);
 
   /// Is to [accent] as [designed] is to the designs' red.
   static Color _shade(Color accent, Color designed) {

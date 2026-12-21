@@ -34,6 +34,36 @@ const soundNames = {
   SoundSet.metal: 'Metal',
 };
 
+/// The Beat Window's styles, by name, in the order they are listed.
+const styleNames = {
+  BeatStyle.dial: 'Dial',
+  BeatStyle.score: 'Score',
+  BeatStyle.classic: 'Classic',
+  BeatStyle.pulse: 'Pulse',
+  BeatStyle.sweep: 'Sweep',
+  BeatStyle.lcd: 'LCD',
+  BeatStyle.stage: 'Stage',
+  BeatStyle.polyrhythm: 'Polyrhythm',
+};
+
+/// The styles that can draw a section without a polyrhythm.
+const plainStyles = [
+  BeatStyle.dial,
+  BeatStyle.score,
+  BeatStyle.classic,
+  BeatStyle.pulse,
+  BeatStyle.sweep,
+  BeatStyle.lcd,
+  BeatStyle.stage,
+];
+
+/// The styles that can draw a polyrhythm.
+const polyrhythmStyles = [
+  BeatStyle.dial,
+  BeatStyle.classic,
+  BeatStyle.polyrhythm,
+];
+
 /// How the app looks and sounds, apart from the pieces.
 class Settings {
   const Settings({
@@ -44,6 +74,8 @@ class Settings {
     this.wording = Wording.pieces,
     this.opensBeatWindow = false,
     this.isBeatWindowOnTop = false,
+    this.style = BeatStyle.dial,
+    this.polyrhythmStyle = BeatStyle.dial,
   });
 
   static const mostVolumePercent = 100;
@@ -72,6 +104,12 @@ class Settings {
   /// Whether the Beat Window in its own window stays above all other windows.
   final bool isBeatWindowOnTop;
 
+  /// How the Beat Window draws a section without a polyrhythm. One of [plainStyles].
+  final BeatStyle style;
+
+  /// How the Beat Window draws a polyrhythm. One of [polyrhythmStyles].
+  final BeatStyle polyrhythmStyle;
+
   Settings copyWith({
     SoundSet? sound,
     int? volumePercent,
@@ -80,6 +118,8 @@ class Settings {
     Wording? wording,
     bool? opensBeatWindow,
     bool? isBeatWindowOnTop,
+    BeatStyle? style,
+    BeatStyle? polyrhythmStyle,
   }) => Settings(
     sound: sound ?? this.sound,
     volumePercent: volumePercent ?? this.volumePercent,
@@ -88,6 +128,8 @@ class Settings {
     wording: wording ?? this.wording,
     opensBeatWindow: opensBeatWindow ?? this.opensBeatWindow,
     isBeatWindowOnTop: isBeatWindowOnTop ?? this.isBeatWindowOnTop,
+    style: style ?? this.style,
+    polyrhythmStyle: polyrhythmStyle ?? this.polyrhythmStyle,
   );
 
   @override
@@ -99,7 +141,9 @@ class Settings {
       other.accent == accent &&
       other.wording == wording &&
       other.opensBeatWindow == opensBeatWindow &&
-      other.isBeatWindowOnTop == isBeatWindowOnTop;
+      other.isBeatWindowOnTop == isBeatWindowOnTop &&
+      other.style == style &&
+      other.polyrhythmStyle == polyrhythmStyle;
 
   @override
   int get hashCode => Object.hash(
@@ -110,6 +154,8 @@ class Settings {
     wording,
     opensBeatWindow,
     isBeatWindowOnTop,
+    style,
+    polyrhythmStyle,
   );
 }
 

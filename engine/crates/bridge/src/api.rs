@@ -70,6 +70,25 @@ pub struct Status {
     pub accent_rgb: Option<u32>,
     /// How much later than the sound leaves the computer the beat is drawn.
     pub visual_sync_ms: u16,
+    /// How the Beat Window draws a section without a polyrhythm.
+    pub style: BeatStyle,
+    /// How the Beat Window draws a section with a polyrhythm.
+    pub polyrhythm_style: BeatStyle,
+}
+
+/// The ways the Beat Window can draw the beat. Only some of them can show a polyrhythm.
+#[allow(missing_docs, reason = "the names say it all")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BeatStyle {
+    #[default]
+    Dial,
+    Score,
+    Classic,
+    Pulse,
+    Sweep,
+    Lcd,
+    Stage,
+    Polyrhythm,
 }
 
 /// The sounds a click can have. Each has a normal and an accented version.
@@ -249,13 +268,20 @@ pub fn keep_beat_window_on_top(is_on_top: bool) {
     NEWS.change_status(|status| status.is_beat_window_on_top = is_on_top);
 }
 
-/// How every window draws the beat: the accent colour as `0xRRGGBB`, and how much later than the
-/// sound leaves the computer.
+/// How every window draws the beat: the accent colour as `0xRRGGBB`, how much later than the
+/// sound leaves the computer, and the Beat Window's styles without and with a polyrhythm.
 #[frb(sync)]
-pub fn change_look(accent_rgb: u32, visual_sync_ms: u16) {
+pub fn change_look(
+    accent_rgb: u32,
+    visual_sync_ms: u16,
+    style: BeatStyle,
+    polyrhythm_style: BeatStyle,
+) {
     NEWS.change_status(|status| {
         status.accent_rgb = Some(accent_rgb);
         status.visual_sync_ms = visual_sync_ms;
+        status.style = style;
+        status.polyrhythm_style = polyrhythm_style;
     });
 }
 

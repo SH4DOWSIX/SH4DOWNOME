@@ -11,13 +11,14 @@ import '../../data/settings_editor.dart';
 import '../../engine/engine.dart';
 import '../../shared/controls/setting_row.dart';
 import '../../shared/controls/sheet.dart';
+import '../../shared/style_screen.dart';
 import 'accent_colour_screen.dart';
 import 'accent_row.dart';
 import 'choice_screens.dart';
 import 'export_screen.dart';
 import 'import_screen.dart';
 
-/// Sound, look and the Beat Window, and the way to export and import pieces. Changes to settings are
+/// Sound, look and the Beat Window with its styles, and the way to export and import pieces. Changes to settings are
 /// heard and seen straight away, and X puts back what there was. Imported pieces stay.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({required this.onClose, super.key});
@@ -28,7 +29,16 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-enum _Page { settings, sound, wording, accent, export, import }
+enum _Page {
+  settings,
+  sound,
+  wording,
+  accent,
+  style,
+  polyrhythmStyle,
+  export,
+  import,
+}
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// Android has no windows.
@@ -101,6 +111,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _Page.sound => SoundScreen(onClose: back),
       _Page.wording => WordingScreen(onClose: back),
       _Page.accent => AccentColourScreen(onClose: back),
+      _Page.style => StyleScreen(forPolyrhythm: false, onClose: back),
+      _Page.polyrhythmStyle => StyleScreen(forPolyrhythm: true, onClose: back),
       _Page.export => ExportScreen(onClose: back),
       _Page.import => ImportScreen(
         found: _found,
@@ -168,6 +180,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   List<Widget> _beatWindow(Settings settings) => [
     const SettingsHeading('Beat Window'),
+    LinkRow(
+      label: 'Style',
+      value: styleNames[settings.style],
+      onPressed: () => _show(_Page.style),
+    ),
+    LinkRow(
+      label: 'With a polyrhythm',
+      value: styleNames[settings.polyrhythmStyle],
+      onPressed: () => _show(_Page.polyrhythmStyle),
+    ),
     SwitchRow(
       label: 'Open when playback starts',
       isOn: settings.opensBeatWindow,

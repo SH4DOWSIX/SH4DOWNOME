@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use crate::api::{Beat, Status};
+use crate::api::{Beat, BeatStyle, Status};
 use crate::section::{Note, NoteValue, Polyrhythm, Practice, Section, SpeedTrainer, Stroke};
 
 /// What the main window tells the Beat Window, as one line of text each.
@@ -76,6 +76,8 @@ fn status_words(status: &Status, now_us: i64) -> Vec<String> {
         status.is_beat_window_on_top.to_string(),
         or_none(status.accent_rgb),
         status.visual_sync_ms.to_string(),
+        letter_of(&STYLES, status.style).to_string(),
+        letter_of(&STYLES, status.polyrhythm_style).to_string(),
     ];
     if let Some(section) = &status.section {
         words.extend(section_words(section));
@@ -227,6 +229,8 @@ impl<'a, I: Iterator<Item = &'a str>> Words<'a, I> {
             is_beat_window_on_top: self.value()?,
             accent_rgb: self.optional(|word| word.parse().ok())?,
             visual_sync_ms: self.value()?,
+            style: named(&STYLES, self.value()?)?,
+            polyrhythm_style: named(&STYLES, self.value()?)?,
             section: match self.words.next() {
                 Some(label) => Some(self.section(label)?),
                 None => None,
@@ -276,6 +280,17 @@ const STROKES: [(Stroke, char); 3] = [
     (Stroke::Accent, 'a'),
     (Stroke::Normal, 'n'),
     (Stroke::Rest, 'r'),
+];
+
+const STYLES: [(BeatStyle, char); 8] = [
+    (BeatStyle::Dial, 'd'),
+    (BeatStyle::Score, 's'),
+    (BeatStyle::Classic, 'c'),
+    (BeatStyle::Pulse, 'p'),
+    (BeatStyle::Sweep, 'w'),
+    (BeatStyle::Lcd, 'l'),
+    (BeatStyle::Stage, 't'),
+    (BeatStyle::Polyrhythm, 'y'),
 ];
 
 const NOTE_VALUES: [(NoteValue, char); 7] = [
@@ -381,6 +396,8 @@ mod tests {
             is_beat_window_on_top: false,
             accent_rgb: Some(0x1D_9A_8A),
             visual_sync_ms: 240,
+            style: BeatStyle::Lcd,
+            polyrhythm_style: BeatStyle::Polyrhythm,
         }
     }
 
@@ -405,6 +422,19 @@ mod tests {
             let line = Message::Status(status.clone()).to_line(9);
             assert_eq!(line.lines().count(), 1);
             assert_eq!(Message::from_line(&line, 9), Some(Message::Status(status)));
+        }
+    }
+
+    #[test]
+    fn every_style_arrives() {
+        for (style, _) in STYLES {
+            let status = Status {
+                style,
+                polyrhythm_style: style,
+                ..Status::default()
+            };
+            let line = Message::Status(status.clone()).to_line(0);
+            assert_eq!(Message::from_line(&line, 0), Some(Message::Status(status)));
         }
     }
 

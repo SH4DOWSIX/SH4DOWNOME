@@ -28,7 +28,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
 | 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited there. The rhythm screens were added in phase 5. How closely the picture follows the sound: not tested |
-| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, settings, and export and import. Next: Beat Window styles and keyboard shortcuts, each with its row in Settings |
+| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, settings, export and import, and the Beat Window styles. Next: keyboard shortcuts, with its row in Settings |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -229,6 +229,13 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Files are chosen with the system's own dialogs, through `file_selector`. On Android it cannot ask where to save, so export there is decided with the Android parts.
 - While the speed trainer runs, the open piece cannot be replaced by an import, as no other piece can be opened.
 - What a file holds that cannot be read is named in a thin line above Import, as problems are on the main screen. A file without pieces shows an empty list that says so.
+- The Beat Window has two styles, as in the Qt app: one for sections without a polyrhythm, and one for those with one. Settings has a row for each under "Beat Window", "Style" and "With a polyrhythm", where the design shows one. "Style" offers Dial, Score, Classic, Pulse, Sweep, LCD and Stage. "With a polyrhythm" offers Dial, Classic and Polyrhythm. Both start as Dial. The Style button in the Beat Window inside the app changes the one in use. In its own window, the Beat Window learns them through the status.
+- From the Qt app, only a style that was changed there carries over, as with its red. Its first styles, Classic and Polyrhythm, become Dial.
+- Classic shows a polyrhythm as two rows of circles, each where it is heard: filled circles for the main clicks, rings for the others. The Qt app drew a grid there, as the Polyrhythm style does.
+- Every style but Dial and LCD shows the tempo as "43 BPM". Below it, every style has the line that the Dial has: time signature, bar of the speed trainer and time left.
+- Pulse glows on each beat for 260 ms, and Stage flashes for 180 ms in a shade darker than the Start button, as in the Qt app. While stopped, Stage is dark.
+- Score writes the bar on a staff with a percussion clef. The notes between beats are counted "e & a" in 16ths, "&" in 8ths and "& a" in thirds of a beat. A beat split in another way has only its number.
+- Sweep has a bar for every note, as the Qt app has. Rests are shorter.
 
 **Still needed**
 

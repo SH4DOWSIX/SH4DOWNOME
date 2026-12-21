@@ -4,9 +4,9 @@ import '../../engine/engine.dart';
 import '../../shared/controls/pressable.dart';
 import '../../shared/notation/engraving.dart';
 import '../../shared/notation/notation.dart';
+import '../../shared/notation/score_layout.dart';
 import '../../shared/theme.dart';
 import 'note_name.dart';
-import 'score_layout.dart';
 
 /// The pattern being written, as sheet music in lines. Notes can be pressed to change them.
 class Score extends StatelessWidget {

@@ -16,6 +16,8 @@ String writeSettingsFile(Settings settings) => jsonEncode({
   'wording': settings.wording.name,
   'opensBeatWindow': settings.opensBeatWindow,
   'beatWindowOnTop': settings.isBeatWindowOnTop,
+  'style': settings.style.name,
+  'polyrhythmStyle': settings.polyrhythmStyle.name,
 });
 
 /// Reads what [writeSettingsFile] wrote. A value that cannot be read is left as it starts.
@@ -40,11 +42,25 @@ Settings readSettingsFile(String text) {
     opensBeatWindow: _yesOrNo(json['opensBeatWindow']) ?? start.opensBeatWindow,
     isBeatWindowOnTop:
         _yesOrNo(json['beatWindowOnTop']) ?? start.isBeatWindowOnTop,
+    style: _named(plainStyles, json['style']) ?? start.style,
+    polyrhythmStyle:
+        _named(polyrhythmStyles, json['polyrhythmStyle']) ??
+        start.polyrhythmStyle,
   );
 }
 
 /// The Qt app's colour until it was changed. The new designs have another red.
 const _qtAccent = '#960000';
+
+/// The Qt app's styles by their number there, apart from the one it starts with, which becomes the
+/// Dial of the designs, as its red becomes theirs.
+const _qtStyles = {
+  1: BeatStyle.pulse,
+  2: BeatStyle.sweep,
+  3: BeatStyle.lcd,
+  4: BeatStyle.stage,
+};
+const _qtPolyrhythmStyles = {0: BeatStyle.classic};
 
 /// Reads the `settings.ini` of the Qt app. What it does not have, or has wrong, is left as it
 /// starts.
@@ -80,6 +96,14 @@ Settings readQtSettings(String text) {
         _trueOrFalse(values['beatWindowAuto']) ?? start.opensBeatWindow,
     isBeatWindowOnTop:
         _trueOrFalse(values['alwaysOnTop']) ?? start.isBeatWindowOnTop,
+    style:
+        _qtStyles[int.tryParse(values['beatWindowSubdivisionStyle'] ?? '')] ??
+        start.style,
+    polyrhythmStyle:
+        _qtPolyrhythmStyles[int.tryParse(
+          values['beatWindowPolyrhythmStyle'] ?? '',
+        )] ??
+        start.polyrhythmStyle,
   );
 }
 

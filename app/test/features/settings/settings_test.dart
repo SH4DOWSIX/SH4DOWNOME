@@ -83,6 +83,30 @@ void main() {
     expect(settingsOf(tester).wording, Wording.songs);
   });
 
+  testWidgets('each kind of rhythm has its style, from those that fit', (
+    tester,
+  ) async {
+    final engine = await open(tester);
+    await press(tester, 'Style: Dial');
+    expect(find.text('Score'), findsOneWidget);
+    expect(find.text('Polyrhythm'), findsNothing);
+    await press(tester, 'Stage');
+    expect(find.bySemanticsLabel('Style: Stage'), findsOneWidget);
+
+    await press(tester, 'With a polyrhythm: Dial');
+    expect(find.text('Style with a polyrhythm'), findsOneWidget);
+    expect(find.text('Score'), findsNothing);
+    await press(tester, 'Polyrhythm');
+    expect(
+      find.bySemanticsLabel('With a polyrhythm: Polyrhythm'),
+      findsOneWidget,
+    );
+    expect(settingsOf(tester).style, BeatStyle.stage);
+    expect(settingsOf(tester).polyrhythmStyle, BeatStyle.polyrhythm);
+    expect(engine.status.style, BeatStyle.stage, reason: 'for its own window');
+    expect(engine.status.polyrhythmStyle, BeatStyle.polyrhythm);
+  });
+
   testWidgets('an accent colour is shown at once', (tester) async {
     await open(tester);
     await press(tester, 'Accent: Blue');
@@ -129,6 +153,8 @@ void main() {
     await press(tester, 'Drum');
     await press(tester, 'Close');
     await press(tester, 'Accent: Green');
+    await press(tester, 'Style: Dial');
+    await press(tester, 'Sweep');
     await press(tester, 'Open when playback starts');
     await press(tester, 'Open in its own window');
     await press(tester, 'Always on top');

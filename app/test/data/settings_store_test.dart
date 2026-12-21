@@ -18,6 +18,8 @@ const _changed = Settings(
   wording: Wording.songs,
   opensBeatWindow: true,
   isBeatWindowOnTop: true,
+  style: BeatStyle.lcd,
+  polyrhythmStyle: BeatStyle.classic,
 );
 
 /// As the Qt app writes it.
@@ -27,7 +29,7 @@ soundSet=Wooden 3
 obsHidden=true
 alwaysOnTop=true
 beatWindowAuto=true
-beatWindowSubdivisionStyle=0
+beatWindowSubdivisionStyle=3
 beatWindowPolyrhythmStyle=0
 volume=15
 terminology=Song
@@ -81,6 +83,19 @@ void main() {
     }
   });
 
+  test("the Qt app's styles carry over, apart from those it starts with", () {
+    Settings read(int style, int polyrhythmStyle) => readQtSettings(
+      'beatWindowSubdivisionStyle=$style\n'
+      'beatWindowPolyrhythmStyle=$polyrhythmStyle\n',
+    );
+    expect(read(0, 5), const Settings());
+    expect(
+      [for (var number = 1; number < 5; number++) read(number, 0).style],
+      [BeatStyle.pulse, BeatStyle.sweep, BeatStyle.lcd, BeatStyle.stage],
+    );
+    expect(read(0, 0).polyrhythmStyle, BeatStyle.classic);
+  });
+
   test('what the Qt app has wrong or not at all is left as it starts', () {
     const wrong = '''
 soundSet=Gong
@@ -88,6 +103,8 @@ volume=101
 terminology=Tune
 accentColor=red
 alwaysOnTop=1
+beatWindowSubdivisionStyle=5
+beatWindowPolyrhythmStyle=2
 ''';
     expect(readQtSettings(wrong), const Settings());
     expect(readQtSettings(''), const Settings());
@@ -101,6 +118,8 @@ alwaysOnTop=1
       ..['volume'] = -1
       ..['visualSyncMs'] = 501
       ..['accent'] = '#12345'
+      ..['style'] = 'polyrhythm'
+      ..['polyrhythmStyle'] = 'score'
       ..remove('wording');
     final settings = readSettingsFile(jsonEncode(json));
     expect(
@@ -111,6 +130,8 @@ alwaysOnTop=1
         visualSyncMs: 0,
         accent: AppColors.accent,
         wording: Wording.pieces,
+        style: BeatStyle.dial,
+        polyrhythmStyle: BeatStyle.dial,
       ),
     );
   });
