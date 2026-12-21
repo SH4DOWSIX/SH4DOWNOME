@@ -25,7 +25,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 |---|---|
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
-| 2. Real audio | All 6 steps done. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested yet, and needed to finish the phase: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
+| 2. Real audio | All 6 steps done. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested: one hour on a busy computer and 8 hours at 130 BPM, which the owner moved to phase 6, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Not started |
 | 4. Main screens | Not started |
 | 5. Remaining features | Not started |
@@ -99,7 +99,7 @@ Everything in `core`. Each step is written with its tests before the next one st
 5. Build `timing-check`: play any pattern, record the output, report the timing.
 6. Measure the Qt app the same way, for a before and after comparison.
 
-**Done when** the "Rendered audio", "Audio thread safety" and Windows "Real output" checks pass, and the owner has listened to it and is happy.
+**Done when** the "Rendered audio", "Audio thread safety" and Windows "Real output" checks pass, except for the long recordings that moved to phase 6, and the owner has listened to it and is happy.
 
 ## Phase 3: prove the risky parts
 
@@ -163,7 +163,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 ## Phase 6: release
 
 - Windows installer or zip, and a properly signed Android release build. Current APKs are debug builds. Anyone using one must export their pieces and uninstall it before installing a build signed with a different key.
-- Run the full timing report on both platforms.
+- Run the full timing report on both platforms. This includes the one-hour busy and 8-hour recordings on Windows, moved here from phase 2.
 - Beta alongside the Qt version, then replace it.
 - Update the README, website and screenshots.
 
