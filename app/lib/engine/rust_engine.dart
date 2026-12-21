@@ -41,6 +41,9 @@ class RustEngine implements Engine {
   void changeRhythm(Section section) => api.changeRhythm(section: section);
 
   @override
+  void changeAccents(List<bool> accents) => api.changeAccents(accents: accents);
+
+  @override
   void changeVolume(int percent) => api.changeVolume(percent: percent);
 
   @override
@@ -70,6 +73,10 @@ class RustEngine implements Engine {
   @override
   bool isCompound(int timeTop, int timeBottom) =>
       sections.isCompound(timeTop: timeTop, timeBottom: timeBottom);
+
+  @override
+  List<Subdivision> subdivisionsIn(int timeTop, int timeBottom) =>
+      sections.subdivisionsIn(timeTop: timeTop, timeBottom: timeBottom);
 
   @override
   Bar barOf(Section section) => sections.barOf(section: section);

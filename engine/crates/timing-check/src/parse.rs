@@ -16,13 +16,8 @@ Rhythm:  quarters, eighths, triplets, sixteenths, or the name of any built-in su
          a pattern of note values: \"8> 16 16 4. 4r 8t3 8t3 8t3\"
            . dotted   t3 triplet (or another number)   > accent   r rest";
 
-/// Short names for some of the built-in subdivisions.
-const SHORT_NAMES: [(&str, &str); 4] = [
-    ("quarters", "Quarter Note"),
-    ("eighths", "Eighth Notes"),
-    ("triplets", "Eighth Triplets"),
-    ("sixteenths", "Sixteenth Notes"),
-];
+/// Short names for some of the built-in subdivisions. Eighths and sixteenths have their own.
+const SHORT_NAMES: [(&str, &str); 2] = [("quarters", "Quarter"), ("triplets", "Eighth triplets")];
 
 pub fn sound_set(name: &str) -> Parsed<SoundSet> {
     let plain = |name: &str| name.replace([' ', '_', '-'], "").to_lowercase();

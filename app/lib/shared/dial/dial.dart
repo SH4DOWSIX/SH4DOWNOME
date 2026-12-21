@@ -15,6 +15,8 @@ class Dial extends StatelessWidget {
     this.note = 0,
     this.isGraduated = false,
     this.accentColor = AppColors.accent,
+    this.onBeatPressed,
+    this.onNotePressed,
     super.key,
   });
 
@@ -36,24 +38,43 @@ class Dial extends StatelessWidget {
   final bool isGraduated;
   final Color accentColor;
 
+  /// Given a part of the outer ring. It only works with a mouse or finger, so there have to be
+  /// buttons that do the same.
+  final ValueChanged<int>? onBeatPressed;
+
+  /// Given a note of the bar. As with [onBeatPressed], there have to be buttons too.
+  final ValueChanged<int>? onNotePressed;
+
   @override
   Widget build(BuildContext context) {
+    final painter = DialPainter(
+      marks: DialMarks(section, bar),
+      beat: beat,
+      note: note,
+      isGraduated: isGraduated,
+      accentColor: accentColor,
+    );
+    final canBePressed = onBeatPressed != null || onNotePressed != null;
     return Semantics(
       image: true,
       label: 'Bar dial',
-      child: RepaintBoundary(
-        child: CustomPaint(
-          size: Size.square(size),
-          painter: DialPainter(
-            marks: DialMarks(section, bar),
-            beat: beat,
-            note: note,
-            isGraduated: isGraduated,
-            accentColor: accentColor,
-          ),
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onTapUp: canBePressed
+            ? (tap) => _press(painter, tap.localPosition)
+            : null,
+        child: RepaintBoundary(
+          child: CustomPaint(size: Size.square(size), painter: painter),
         ),
       ),
     );
+  }
+
+  void _press(DialPainter painter, Offset place) {
+    final beat = painter.beatAt(place, Size.square(size));
+    final note = painter.noteAt(place, Size.square(size));
+    if (beat != null) onBeatPressed?.call(beat);
+    if (note != null) onNotePressed?.call(note);
   }
 }
 

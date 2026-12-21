@@ -53,6 +53,8 @@ class LibraryEditor extends Notifier<Library> {
     }
   }
 
+  void deletePattern(int index) => state = state.removePattern(index);
+
   void _play(Library library) {
     state = library;
     ref.read(engineProvider).changeSection(library.piece.section);

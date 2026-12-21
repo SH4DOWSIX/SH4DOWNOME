@@ -66,6 +66,16 @@ void main() {
     expect((shown?.section.label, shown?.bar.length), ('Coda', 3));
   });
 
+  testWidgets('a change of accents shows without another bar', (tester) async {
+    final engine = await open(tester);
+    engine.report(beatAt(1000, note: 0));
+    await pumpAt(tester, engine, 1000);
+    engine.changeAccents([false, true, false, false]);
+    await tester.pump();
+    await pumpAt(tester, engine, 1001);
+    expect(shown?.section.accents, [false, true, false, false]);
+  });
+
   testWidgets('no frames are drawn while stopped', (tester) async {
     await open(tester, isPlaying: false);
     await tester.pumpAndSettle();

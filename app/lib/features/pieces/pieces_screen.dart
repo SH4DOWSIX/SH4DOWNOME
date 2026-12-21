@@ -85,7 +85,7 @@ class _PiecesScreenState extends ConsumerState<PiecesScreen> {
 
   Future<void> _delete(int index) async {
     final piece = ref.read(libraryProvider).pieces[index];
-    final isSure = await askToDelete(context, piece);
+    final isSure = await askToDeletePiece(context, piece);
     if (!isSure || !mounted) return;
     _editor.deletePiece(index);
     _hideActions();

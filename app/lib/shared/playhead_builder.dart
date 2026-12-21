@@ -53,7 +53,8 @@ class _PlayheadBuilderState extends ConsumerState<PlayheadBuilder>
 
   void _remember(Status status) {
     final section = status.section;
-    if (section == null || _sections.containsKey(status.barId)) return;
+    if (section == null) return;
+    // Accents change without another bar, so it may be here already.
     _sections[status.barId] = (section, _engine.barOf(section));
   }
 

@@ -142,6 +142,14 @@ void main() {
       expect(written(read.notes), List.filled(6, 'sixteenth'));
     });
 
+    test('duplets and quadruplets are written as eighths', () {
+      for (final (name, number) in [('DupletNote', 2), ('QuartupletNote', 4)]) {
+        final notes = List.filled(number, pulse(name));
+        final read = readSection(section(notes, top: 6, bottom: 8));
+        expect(written(read.notes), List.filled(number, 'eighth$number'));
+      }
+    });
+
     test('notes that version 3 made a third too short are repaired', () {
       for (final (saved, expected) in [
         // "Dotted Quarter" and "Quarter Note"

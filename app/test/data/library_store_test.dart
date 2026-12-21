@@ -127,14 +127,23 @@ void main() {
     final sections = (pieces.first! as Map<String, Object?>)['sections']!;
     ((sections as List<Object?>)[1]! as Map<String, Object?>)['time'] = [4, 3];
     pieces.add('nothing');
+    json['patterns'] = [
+      {
+        'name': 'Impossible',
+        'notes': [
+          {'value': 'whole', 'tuplet': 3},
+        ],
+      },
+    ];
     file('pieces.json').writeAsStringSync(jsonEncode(json));
 
     final loaded = await folder.load(engine);
     expect(loaded.library.pieces, hasLength(2));
     expect(loaded.library.pieces.first.sections, hasLength(7));
+    expect(loaded.library.patterns, isEmpty);
     expect(
       loaded.problem,
-      startsWith('Could not be read: 16th 4/4, section 2, and 1 more. '),
+      startsWith('Could not be read: 16th 4/4, section 2, and 2 more. '),
     );
     expect(files(), hasLength(2));
   });

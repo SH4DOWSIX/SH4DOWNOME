@@ -11,13 +11,21 @@ import '../../shared/playhead_builder.dart';
 ///
 /// It shows a change straight away. The main dial waits until it is heard.
 class RhythmDial extends ConsumerWidget {
-  const RhythmDial({required this.size, required this.child, super.key});
+  const RhythmDial({
+    required this.size,
+    required this.child,
+    this.onBeatPressed,
+    this.onNotePressed,
+    super.key,
+  });
 
   /// What fits between the ticks, as a share of the size.
   static const _middle = .64;
 
   final double size;
   final Widget child;
+  final ValueChanged<int>? onBeatPressed;
+  final ValueChanged<int>? onNotePressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,6 +44,8 @@ class RhythmDial extends ConsumerWidget {
                 size: size,
                 beat: heard?.beatOfBar ?? 0,
                 note: heard?.note ?? 0,
+                onBeatPressed: onBeatPressed,
+                onNotePressed: onNotePressed,
               );
             },
           ),

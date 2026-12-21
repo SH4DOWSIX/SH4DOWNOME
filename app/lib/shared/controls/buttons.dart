@@ -73,10 +73,14 @@ class TextButton extends StatelessWidget {
     this.fontWeight = FontWeight.w600,
     this.isOn,
     this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.meaning,
     super.key,
   });
 
   final String label;
+
+  /// What a screen reader says, if the label alone does not tell.
+  final String? meaning;
   final VoidCallback? onPressed;
   final Color? color;
   final Color? textColor;
@@ -91,7 +95,7 @@ class TextButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLit = isOn ?? false;
     return Pressable(
-      label: label,
+      label: meaning ?? label,
       onPressed: onPressed,
       isOn: isOn,
       child: ColoredBox(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../engine/engine.dart';
+import 'first_section.dart';
 import 'library.dart';
 import 'piece.dart';
 
@@ -110,7 +111,10 @@ class _Reader {
       'notes': final List<Object?> all,
     }) {
       final notes = _readNotes(all);
-      if (notes != null && notes.isNotEmpty) {
+      if (notes != null &&
+          _engine.canPlay(
+            firstSection.copyWith(notes: notes, isCustom: true),
+          )) {
         return SavedPattern(name: name, notes: notes);
       }
       _unreadable.add('the pattern $name');

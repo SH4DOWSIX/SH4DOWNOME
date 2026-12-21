@@ -73,6 +73,11 @@ class PieceEditor extends Notifier<Piece> {
     _engine.changeRhythm(section);
   }
 
+  void changeAccents(List<bool> accents) {
+    _keep(_piece.replaceSection(_piece.section.copyWith(accents: accents)));
+    _engine.changeAccents(accents);
+  }
+
   void _play(Piece piece) {
     if (identical(piece, _piece)) return;
     _keep(piece);

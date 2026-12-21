@@ -18,7 +18,6 @@ class DialPainter extends CustomPainter {
 
   static const _drawnSize = 330.0;
 
-  /// Dials without graduations are drawn up to the edge.
   static const _emptyEdge = 14.0;
   static const _fullTurn = 2 * pi;
 
@@ -33,6 +32,10 @@ class DialPainter extends CustomPainter {
   static const _restRadius = 119.0;
   static const _restColor = Color(0xFF767C84);
   static const _graduationLength = 3.0;
+
+  /// Where pressing the dial means a tick, and from where on a beat.
+  static const _insideTicks = 85.0;
+  static const _betweenTicksAndBeats = 131.0;
 
   static const _pointerHalfWidth = 6.0;
 
@@ -55,10 +58,9 @@ class DialPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final edge = isGraduated ? 0.0 : _emptyEdge;
     canvas
       ..translate(size.width / 2, size.height / 2)
-      ..scale(size.width / (_drawnSize - 2 * edge));
+      ..scale(_scale(size));
     _drawBeats(canvas);
     if (marks.isPolyrhythm) {
       _drawPulses(canvas);
@@ -67,6 +69,37 @@ class DialPainter extends CustomPainter {
     if (isGraduated) _drawGraduations(canvas);
     _drawTicks(canvas);
   }
+
+  /// The beat whose part of the ring is at this place, if any.
+  int? beatAt(Offset place, Size size) {
+    final (radius, turn) = _locate(place, size);
+    if (radius < _betweenTicksAndBeats) return null;
+    return marks.beatAt(turn * marks.bar.length);
+  }
+
+  /// The note whose tick is nearest to this place, if it is among the ticks.
+  int? noteAt(Offset place, Size size) {
+    final (radius, turn) = _locate(place, size);
+    if (radius < _insideTicks || radius >= _betweenTicksAndBeats) return null;
+    double distance(int note) {
+      final apart = (marks.turnAt(marks.bar.notes[note].position) - turn).abs();
+      return min(apart, 1 - apart);
+    }
+
+    return Iterable<int>.generate(marks.bar.notes.length)
+        .reduce((a, b) => distance(b) < distance(a) ? b : a);
+  }
+
+  /// How far from the middle a place is, and how far around.
+  (double, double) _locate(Offset place, Size size) {
+    final fromMiddle = (place - size.center(Offset.zero)) / _scale(size);
+    final turn = atan2(fromMiddle.dx, -fromMiddle.dy) / _fullTurn;
+    return (fromMiddle.distance, turn % 1);
+  }
+
+  /// Dials without graduations are drawn up to the edge.
+  double _scale(Size size) =>
+      size.width / (_drawnSize - 2 * (isGraduated ? 0 : _emptyEdge));
 
   void _drawBeats(Canvas canvas) {
     for (var index = 0; index < marks.beats; index++) {

@@ -64,6 +64,13 @@ class Library {
   Library replacePiece(Piece piece) =>
       _with([...pieces]..[openIndex] = piece, openIndex);
 
+  /// Sections that use it keep their notes.
+  Library removePattern(int index) => Library(
+    pieces: pieces,
+    openIndex: openIndex,
+    patterns: [...patterns]..removeAt(index),
+  );
+
   Library _with(List<Piece> pieces, int openIndex) =>
       Library(pieces: pieces, openIndex: openIndex, patterns: patterns);
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
+import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/engine/engine.dart';
+import 'package:sh4downome/features/gallery/dial_samples.dart';
 
 import '../../support/fake_engine.dart';
 import '../../support/open_app.dart';
@@ -23,7 +25,29 @@ void main() {
       status: statusWith(section: designPiece.section),
       music: music,
     );
-    await openApp(tester, engine, size: size, piece: designPiece);
+    final library = Library(
+      pieces: [designPiece],
+      patterns: [
+        SavedPattern(
+          name: 'My pattern',
+          notes: [
+            written(NoteValue.eighth),
+            written(NoteValue.sixteenth),
+            written(NoteValue.sixteenth),
+            written(NoteValue.eighth),
+          ],
+        ),
+        SavedPattern(
+          name: 'Left hand',
+          notes: [
+            written(NoteValue.eighth, isDotted: true),
+            written(NoteValue.sixteenth),
+            ...equalNotes(2, NoteValue.eighth),
+          ],
+        ),
+      ],
+    );
+    await openApp(tester, engine, size: size, library: library);
     await press(tester, RegExp('^Time: '));
   }
 
@@ -35,6 +59,33 @@ void main() {
   testWidgets('Time looks as designed', (tester) async {
     await open(tester, narrowWindow);
     await expectLook('rhythm_time');
+  });
+
+  testWidgets('Subdivision looks as designed', (tester) async {
+    await open(tester, narrowWindow);
+    await press(tester, 'Subdivision');
+    await expectLook('rhythm_subdivision');
+  });
+
+  testWidgets('other groups of patterns look as designed', (tester) async {
+    await open(tester, narrowWindow);
+    await press(tester, 'Subdivision');
+    await press(tester, 'Composite');
+    await press(tester, '32nd, dotted 8th, 32nd');
+    await press(tester, 'Silence note 3');
+    await expectLook('rhythm_composite');
+    await press(tester, 'Custom');
+    await press(tester, 'My pattern');
+    await expectLook('rhythm_custom');
+  });
+
+  testWidgets('in 6/8 there are other patterns', (tester) async {
+    await open(tester, narrowWindow);
+    await press(tester, '6/8');
+    await press(tester, 'Subdivision');
+    await press(tester, 'Tuplets');
+    await press(tester, 'Quadruplets');
+    await expectLook('rhythm_compound');
   });
 
   testWidgets('in a wide window, it is where the sections were', (
@@ -52,6 +103,8 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       await open(tester, const Size(360, 520));
+      expect(tester.takeException(), isNull);
+      await press(tester, 'Subdivision');
       expect(tester.takeException(), isNull);
     });
   }

@@ -8,13 +8,23 @@ import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `core_polyrhythm`, `describe`, `in_beats`, `plan`, `tempo`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `try_from`, `try_from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `try_from`, `try_from`
 
 /// Whether this time signature has beats of a dotted quarter, as 6/8 has.
 bool isCompound({required int timeTop, required int timeBottom}) => RustLib
     .instance
     .api
     .crateSectionIsCompound(timeTop: timeTop, timeBottom: timeBottom);
+
+/// Every built-in subdivision that fits this time signature, in the order they are listed. The
+/// first has one note. Fails if there is no such time signature.
+List<Subdivision> subdivisionsIn({
+  required int timeTop,
+  required int timeBottom,
+}) => RustLib.instance.api.crateSectionSubdivisionsIn(
+  timeTop: timeTop,
+  timeBottom: timeBottom,
+);
 
 /// Works out a section's bar. Fails if the section cannot be played.
 Bar barOf({required Section section}) =>
@@ -296,4 +306,46 @@ enum Stroke {
 
   /// Silent.
   rest,
+}
+
+/// A built-in rhythm that fills one beat.
+class Subdivision {
+  /// Where it is listed.
+  final SubdivisionGroup group;
+
+  /// What it is called on the screen.
+  final String name;
+
+  /// Its notes. None are rests or accents.
+  final List<Note> notes;
+
+  const Subdivision({
+    required this.group,
+    required this.name,
+    required this.notes,
+  });
+
+  @override
+  int get hashCode => group.hashCode ^ name.hashCode ^ notes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Subdivision &&
+          runtimeType == other.runtimeType &&
+          group == other.group &&
+          name == other.name &&
+          notes == other.notes;
+}
+
+/// The tabs that built-in subdivisions are grouped under.
+enum SubdivisionGroup {
+  /// Equal notes.
+  standard,
+
+  /// Mixed note values.
+  composite,
+
+  /// Equal notes that do not divide the beat in the usual way.
+  tuplet,
 }

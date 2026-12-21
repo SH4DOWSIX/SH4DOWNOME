@@ -201,8 +201,20 @@ fn the_built_in_subdivisions_are_the_same_list() {
         let built_in = built_in_subdivisions(bars[0].signature.beat_unit()).unwrap();
         assert_eq!(built_in.len(), bars.len());
         for (new, old) in built_in.iter().zip(bars) {
-            assert_eq!(new.name, old.name);
-            assert_eq!(new.pattern, pattern(old.detail), "{}", old.name);
+            // The names are new, and two are written with other notes. They play the same.
+            let unit = old.signature.beat_unit();
+            let old_pattern = pattern(old.detail);
+            assert!(
+                (new.pattern
+                    .placed_notes(unit)
+                    .map(|(at, note)| (at, note.stroke)))
+                .eq(old_pattern
+                    .placed_notes(unit)
+                    .map(|(at, note)| (at, note.stroke))),
+                "{} is not {}",
+                new.name,
+                old.name
+            );
         }
     }
 }

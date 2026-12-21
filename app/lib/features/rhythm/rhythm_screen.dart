@@ -5,6 +5,7 @@ import '../../data/rhythm_editor.dart';
 import '../../shared/controls/pressable.dart';
 import '../../shared/controls/sheet.dart';
 import '../../shared/theme.dart';
+import 'subdivision_tab.dart';
 import 'time_tab.dart';
 
 enum RhythmTab {
@@ -58,8 +59,8 @@ class _RhythmScreenState extends ConsumerState<RhythmScreen> {
               key: ValueKey(_tab),
               child: switch (_tab) {
                 RhythmTab.time => const TimeTab(),
-                // They come next.
-                RhythmTab.subdivision ||
+                RhythmTab.subdivision => const SubdivisionTab(),
+                // It comes next.
                 RhythmTab.polyrhythm => const SizedBox.shrink(),
               },
             ),

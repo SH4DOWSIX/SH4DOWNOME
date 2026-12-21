@@ -99,7 +99,8 @@ const _lengths = {
   _Written(NoteValue.sixtyFourth): 1 / 64,
 };
 
-/// The names in `src/subdivisionpattern.cpp`.
+/// The names in `src/subdivisionpattern.cpp`. A duplet and a quadruplet without a note value are
+/// written as eighths, as is usual.
 const _named = {
   'Whole': _Written(NoteValue.whole),
   'Half': _Written(NoteValue.half),
@@ -114,8 +115,8 @@ const _named = {
   'SixtyFourth': _Written(NoteValue.sixtyFourth),
   'QuintupletNote': _Written.tuplet(NoteValue.sixteenth, 5),
   'SeptupletNote': _Written.tuplet(NoteValue.sixteenth, 7),
-  'DupletNote': _Written.tuplet(NoteValue.quarter, 2),
-  'QuartupletNote': _Written.tuplet(NoteValue.sixteenth, 4),
+  'DupletNote': _Written.tuplet(NoteValue.eighth, 2),
+  'QuartupletNote': _Written.tuplet(NoteValue.eighth, 4),
   'DupletQuarter': _Written.tuplet(NoteValue.quarter, 2),
   'DupletEighth': _Written.tuplet(NoteValue.eighth, 2),
   'DupletSixteenth': _Written.tuplet(NoteValue.sixteenth, 2),

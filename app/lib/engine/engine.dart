@@ -4,7 +4,7 @@ import 'generated/api.dart';
 import 'generated/section.dart';
 
 export 'generated/api.dart' show Beat, Status;
-export 'generated/section.dart' hide barOf, isCompound;
+export 'generated/section.dart' hide barOf, isCompound, subdivisionsIn;
 
 /// The playback engine, as the rest of the app sees it.
 ///
@@ -32,6 +32,9 @@ abstract interface class Engine {
   /// Changes how this section plays from the next bar. The tempo goes on as it is heard.
   void changeRhythm(Section section);
 
+  /// Applies from the next note. Beats without a setting are not accented.
+  void changeAccents(List<bool> accents);
+
   /// From 0, which is silent, to 100.
   void changeVolume(int percent);
 
@@ -40,6 +43,9 @@ abstract interface class Engine {
 
   /// Whether this time signature has beats of a dotted quarter, as 6/8 has.
   bool isCompound(int timeTop, int timeBottom);
+
+  /// The built-in subdivisions that fit this time signature. The first has one note.
+  List<Subdivision> subdivisionsIn(int timeTop, int timeBottom);
 
   /// Where every note of this section is in the bar.
   Bar barOf(Section section);

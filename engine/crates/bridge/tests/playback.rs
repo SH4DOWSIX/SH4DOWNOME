@@ -220,6 +220,24 @@ fn another_rhythm_leaves_the_tempo_of_the_speed_trainer_alone() {
 }
 
 #[test]
+fn accents_change_without_another_bar() {
+    let (playback, news) = open(300, 1).unwrap();
+    let beats = beats_of(&news);
+    let status = status_of(&news);
+    let bar_id = wait_for(&status, |_| true).bar_id;
+    playback.start(Practice::default()).unwrap();
+    assert_eq!(next(&beats).stroke, Stroke::Accent);
+
+    playback.change_accents(vec![false]);
+    let changed = (0..5)
+        .map(|_| next(&beats))
+        .find(|beat| beat.stroke == Stroke::Normal);
+    assert_eq!(changed.map(|beat| beat.bar_id), Some(bar_id));
+    let accents = |status: &Status| status.section.as_ref().map(|s| s.accents.clone());
+    wait_for(&status, |status| accents(status) == Some(vec![false]));
+}
+
+#[test]
 fn a_tempo_change_reaches_the_next_beats() {
     let (playback, news) = open(300, 4).unwrap();
     let beats = beats_of(&news);

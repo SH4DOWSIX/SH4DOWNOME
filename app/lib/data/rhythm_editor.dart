@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
+import 'library.dart';
 import 'piece.dart';
 import 'piece_editor.dart';
 
@@ -34,10 +37,41 @@ class RhythmEditor {
         timeTop: top,
         timeBottom: bottom,
         accents: List.filled(top, false),
-        notes: next?.notes ?? [_oneToABeat(isDotted: isCompound)],
+        notes: next?.notes ?? _engine.subdivisionsIn(top, bottom).first.notes,
         isCustom: next?.isCustom ?? false,
       ),
     );
+  }
+
+  /// Plays these notes on every beat, also when a polyrhythm took their place before.
+  void useSubdivision(List<Note> notes) => _useNotes(notes, isCustom: false);
+
+  void usePattern(SavedPattern pattern) =>
+      _useNotes(pattern.notes, isCustom: true);
+
+  void _useNotes(List<Note> notes, {required bool isCustom}) => _change(
+    _section.copyWith(notes: notes, isCustom: isCustom).withPolyrhythm(null),
+  );
+
+  void switchAccent(int beat) {
+    final accents = _section.accents;
+    _ref.read(pieceProvider.notifier).changeAccents([
+      for (var index = 0; index < max(accents.length, beat + 1); index++)
+        (index < accents.length && accents[index]) != (index == beat),
+    ]);
+  }
+
+  /// Silences a note of the subdivision on every beat, or has it play again.
+  void switchRest(int note) {
+    final notes = [..._section.notes];
+    final Note(:value, :isDotted, :tuplet, :stroke) = notes[note];
+    notes[note] = Note(
+      value: value,
+      isDotted: isDotted,
+      tuplet: tuplet,
+      stroke: stroke == Stroke.rest ? Stroke.normal : Stroke.rest,
+    );
+    _change(_section.copyWith(notes: notes));
   }
 
   /// The tempo is not part of the rhythm, and stays.
@@ -52,7 +86,4 @@ class RhythmEditor {
 
   void _change(Section section) =>
       _ref.read(pieceProvider.notifier).changeRhythm(section);
-
-  static Note _oneToABeat({required bool isDotted}) =>
-      Note(value: NoteValue.quarter, isDotted: isDotted, stroke: Stroke.normal);
 }

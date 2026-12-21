@@ -84,9 +84,11 @@ class Engraving {
   }
 
   void _number(List<int> group) {
+    final number = notes[group.first].tuplet!;
     numbers.add(
       TupletNumber(
-        number: notes[group.first].tuplet!,
+        // Two triplets in one beat are written as one group of six.
+        number: number == 3 && group.length == 6 ? 6 : number,
         left: stemX(group.first) + stemWidth / 2,
         right: stemX(group.last) + stemWidth / 2,
         needsBracket: !group.every(isBeamed),

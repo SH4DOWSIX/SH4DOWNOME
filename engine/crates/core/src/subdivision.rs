@@ -19,7 +19,7 @@ pub enum SubdivisionGroup {
 pub struct BuiltInSubdivision {
     /// Where it is listed.
     pub group: SubdivisionGroup,
-    /// The name the Qt app saves in pieces.
+    /// What it is called on the screen.
     pub name: &'static str,
     /// Its notes. None are rests or accents.
     pub pattern: Pattern,
@@ -48,33 +48,33 @@ fn simple_time() -> Result<Vec<BuiltInSubdivision>, RhythmError> {
     let septuplet = NoteLength::tuplet(Sixteenth, 7)?;
 
     build(&[
-        (Standard, "Quarter Note", &[quarter]),
-        (Standard, "Eighth Notes", &[eighth; 2]),
-        (Standard, "Sixteenth Notes", &[sixteenth; 4]),
-        (Standard, "Eighth Triplets", &[eighth_triplet; 3]),
-        (Standard, "Sixteenth Triplets", &[sixteenth_triplet; 6]),
-        (Composite, "8th + 2×16th", &[eighth, sixteenth, sixteenth]),
-        (Composite, "2×16th + 8th", &[sixteenth, sixteenth, eighth]),
+        (Standard, "Quarter", &[quarter]),
+        (Standard, "Eighths", &[eighth; 2]),
+        (Standard, "Sixteenths", &[sixteenth; 4]),
+        (Standard, "Eighth triplets", &[eighth_triplet; 3]),
+        (Standard, "Sixteenth triplets", &[sixteenth_triplet; 6]),
+        (Composite, "8th, two 16ths", &[eighth, sixteenth, sixteenth]),
+        (Composite, "Two 16ths, 8th", &[sixteenth, sixteenth, eighth]),
         (
             Composite,
-            "16th + 8th + 16th",
+            "16th, 8th, 16th",
             &[sixteenth, eighth, sixteenth],
         ),
-        (Composite, "Dot.8th + 16th", &[dotted_eighth, sixteenth]),
-        (Composite, "16th + Dot.8th", &[sixteenth, dotted_eighth]),
+        (Composite, "Dotted 8th, 16th", &[dotted_eighth, sixteenth]),
+        (Composite, "16th, dotted 8th", &[sixteenth, dotted_eighth]),
         (
             Composite,
-            "Dot.8th + 2×32nd",
+            "Dotted 8th, two 32nds",
             &[dotted_eighth, thirty_second, thirty_second],
         ),
         (
             Composite,
-            "2×32nd + Dot.8th",
+            "Two 32nds, dotted 8th",
             &[thirty_second, thirty_second, dotted_eighth],
         ),
         (
             Composite,
-            "32nd+Dot.8th+32nd",
+            "32nd, dotted 8th, 32nd",
             &[thirty_second, dotted_eighth, thirty_second],
         ),
         (Tuplet, "Quintuplets", &[quintuplet; 5]),
@@ -91,40 +91,49 @@ fn compound_time() -> Result<Vec<BuiltInSubdivision>, RhythmError> {
     let sixteenth = NoteLength::plain(Sixteenth);
     let dotted_quarter = NoteLength::dotted(Quarter)?;
     let dotted_eighth = NoteLength::dotted(Eighth)?;
-    let duplet = NoteLength::tuplet(Quarter, 2)?;
-    let quadruplet = NoteLength::tuplet(Sixteenth, 4)?;
+    // The Qt app writes these as quarters and 16ths. They last the same.
+    let duplet = NoteLength::tuplet(Eighth, 2)?;
+    let quadruplet = NoteLength::tuplet(Eighth, 4)?;
     let quintuplet = NoteLength::tuplet(Sixteenth, 5)?;
 
     build(&[
-        (Standard, "Dotted Quarter", &[dotted_quarter]),
-        (Standard, "Eighths (3/beat)", &[eighth; 3]),
-        (Standard, "Sixteenths (6/beat)", &[sixteenth; 6]),
-        (Composite, "Qtr + 8th", &[quarter, eighth]),
-        (Composite, "8th + Qtr", &[eighth, quarter]),
+        (Standard, "Dotted quarter", &[dotted_quarter]),
+        (Standard, "Eighths", &[eighth; 3]),
+        (Standard, "Sixteenths", &[sixteenth; 6]),
+        (Composite, "Quarter, 8th", &[quarter, eighth]),
+        (Composite, "8th, quarter", &[eighth, quarter]),
         (
             Composite,
-            "Dot.8th + 16th + 8th",
+            "Dotted 8th, 16th, 8th",
             &[dotted_eighth, sixteenth, eighth],
         ),
         (
             Composite,
-            "16th + Qtr + 16th",
+            "16th, quarter, 16th",
             &[sixteenth, quarter, sixteenth],
         ),
-        (Composite, "Qtr + 2×16th", &[quarter, sixteenth, sixteenth]),
-        (Composite, "2×16th + Qtr", &[sixteenth, sixteenth, quarter]),
         (
             Composite,
-            "8th + Dot.8th + 16th",
+            "Quarter, two 16ths",
+            &[quarter, sixteenth, sixteenth],
+        ),
+        (
+            Composite,
+            "Two 16ths, quarter",
+            &[sixteenth, sixteenth, quarter],
+        ),
+        (
+            Composite,
+            "8th, dotted 8th, 16th",
             &[eighth, dotted_eighth, sixteenth],
         ),
         (
             Composite,
-            "16th + Dot.8th + 8th",
+            "16th, dotted 8th, 8th",
             &[sixteenth, dotted_eighth, eighth],
         ),
         (Tuplet, "Duplets", &[duplet; 2]),
-        (Tuplet, "Quartuplets", &[quadruplet; 4]),
+        (Tuplet, "Quadruplets", &[quadruplet; 4]),
         (Tuplet, "Quintuplets", &[quintuplet; 5]),
     ])
 }

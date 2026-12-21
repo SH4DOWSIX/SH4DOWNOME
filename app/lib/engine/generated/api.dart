@@ -45,6 +45,10 @@ void changeSection({required Section section}) =>
 void changeRhythm({required Section section}) =>
     RustLib.instance.api.crateApiChangeRhythm(section: section);
 
+/// Changes which beats are accented, from the next note. Beats without a setting are not.
+void changeAccents({required List<bool> accents}) =>
+    RustLib.instance.api.crateApiChangeAccents(accents: accents);
+
 /// From 0, which is silent, to 100.
 void changeVolume({required int percent}) =>
     RustLib.instance.api.crateApiChangeVolume(percent: percent);

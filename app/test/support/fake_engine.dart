@@ -64,6 +64,14 @@ class FakeEngine implements Engine {
   }
 
   @override
+  void changeAccents(List<bool> accents) {
+    commands.add('accents ${accents.map((on) => on ? 1 : 0).join()}');
+    show(
+      _status.copyWith(section: _status.section?.copyWith(accents: accents)),
+    );
+  }
+
+  @override
   void changeVolume(int percent) => commands.add('volume $percent');
 
   @override
@@ -72,6 +80,10 @@ class FakeEngine implements Engine {
   @override
   bool isCompound(int timeTop, int timeBottom) =>
       timeBottom == 8 && timeTop > 3 && timeTop % 3 == 0;
+
+  @override
+  List<Subdivision> subdivisionsIn(int timeTop, int timeBottom) =>
+      music?.subdivisionsIn(timeTop, timeBottom) ?? const [];
 
   /// Without [music], good enough for equal notes in simple time.
   @override

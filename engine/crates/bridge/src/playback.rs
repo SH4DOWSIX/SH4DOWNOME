@@ -114,6 +114,16 @@ impl Playback {
         Ok(())
     }
 
+    /// Changes which beats are accented, from the next note.
+    pub fn change_accents(&self, accents: Vec<bool>) {
+        let command = Command::ChangeAccents(accents.iter().copied().collect());
+        self.send(command, move |status| {
+            if let Some(section) = &mut status.section {
+                section.accents = accents;
+            }
+        });
+    }
+
     /// Changes the volume at once, from 0 to 100.
     pub fn change_volume(&self, percent: u8) {
         self.send(Command::ChangeVolume(Volume::from_percent(percent)), |_| {});

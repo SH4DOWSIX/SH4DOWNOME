@@ -131,6 +131,14 @@ pub fn change_rhythm(section: Section) -> Result<(), String> {
     }
 }
 
+/// Changes which beats are accented, from the next note. Beats without a setting are not.
+#[frb(sync)]
+pub fn change_accents(accents: Vec<bool>) {
+    if let Some(playback) = &*lock(&PLAYBACK) {
+        playback.change_accents(accents);
+    }
+}
+
 /// From 0, which is silent, to 100.
 #[frb(sync)]
 pub fn change_volume(percent: u8) {

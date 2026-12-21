@@ -4,8 +4,8 @@ use std::num::{NonZeroU16, NonZeroU32};
 
 use flutter_rust_bridge::frb;
 use sh4downome_core::{
-    Accents, BarPlan, NoteLength, Pattern, PolyrhythmSpan, Rhythm, RhythmError, Tempo,
-    TimeSignature,
+    Accents, BarPlan, BuiltInSubdivision, NoteLength, Pattern, PolyrhythmSpan, Rhythm, RhythmError,
+    Tempo, TimeSignature, built_in_subdivisions,
 };
 
 /// How a note is played.
@@ -134,6 +134,39 @@ pub fn is_compound(time_top: u8, time_bottom: u8) -> bool {
     TimeSignature::new(time_top, time_bottom).is_ok_and(TimeSignature::is_compound)
 }
 
+/// The tabs that built-in subdivisions are grouped under.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubdivisionGroup {
+    /// Equal notes.
+    Standard,
+    /// Mixed note values.
+    Composite,
+    /// Equal notes that do not divide the beat in the usual way.
+    Tuplet,
+}
+
+/// A built-in rhythm that fills one beat.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[frb(non_opaque)]
+pub struct Subdivision {
+    /// Where it is listed.
+    pub group: SubdivisionGroup,
+    /// What it is called on the screen.
+    pub name: String,
+    /// Its notes. None are rests or accents.
+    pub notes: Vec<Note>,
+}
+
+/// Every built-in subdivision that fits this time signature, in the order they are listed. The
+/// first has one note. Fails if there is no such time signature.
+#[frb(sync)]
+pub fn subdivisions_in(time_top: u8, time_bottom: u8) -> Result<Vec<Subdivision>, String> {
+    TimeSignature::new(time_top, time_bottom)
+        .and_then(|time| built_in_subdivisions(time.beat_unit()))
+        .map(|all| all.iter().map(Into::into).collect())
+        .map_err(|error| error.to_string())
+}
+
 /// Works out a section's bar. Fails if the section cannot be played.
 #[frb(sync)]
 pub fn bar_of(section: &Section) -> Result<Bar, String> {
@@ -250,6 +283,36 @@ impl TryFrom<Note> for sh4downome_core::Note {
     }
 }
 
+impl From<&BuiltInSubdivision> for Subdivision {
+    fn from(subdivision: &BuiltInSubdivision) -> Self {
+        Self {
+            group: match subdivision.group {
+                sh4downome_core::SubdivisionGroup::Standard => SubdivisionGroup::Standard,
+                sh4downome_core::SubdivisionGroup::Composite => SubdivisionGroup::Composite,
+                sh4downome_core::SubdivisionGroup::Tuplet => SubdivisionGroup::Tuplet,
+            },
+            name: subdivision.name.to_owned(),
+            notes: subdivision
+                .pattern
+                .notes()
+                .iter()
+                .map(|&note| note.into())
+                .collect(),
+        }
+    }
+}
+
+impl From<sh4downome_core::Note> for Note {
+    fn from(note: sh4downome_core::Note) -> Self {
+        Self {
+            value: note.length.value().into(),
+            is_dotted: note.length.is_dotted(),
+            tuplet: note.length.tuplet_number(),
+            stroke: note.stroke.into(),
+        }
+    }
+}
+
 impl From<sh4downome_core::Stroke> for Stroke {
     fn from(stroke: sh4downome_core::Stroke) -> Self {
         match stroke {
@@ -270,6 +333,20 @@ impl From<NoteValue> for sh4downome_core::NoteValue {
             NoteValue::Sixteenth => Self::Sixteenth,
             NoteValue::ThirtySecond => Self::ThirtySecond,
             NoteValue::SixtyFourth => Self::SixtyFourth,
+        }
+    }
+}
+
+impl From<sh4downome_core::NoteValue> for NoteValue {
+    fn from(value: sh4downome_core::NoteValue) -> Self {
+        match value {
+            sh4downome_core::NoteValue::Whole => Self::Whole,
+            sh4downome_core::NoteValue::Half => Self::Half,
+            sh4downome_core::NoteValue::Quarter => Self::Quarter,
+            sh4downome_core::NoteValue::Eighth => Self::Eighth,
+            sh4downome_core::NoteValue::Sixteenth => Self::Sixteenth,
+            sh4downome_core::NoteValue::ThirtySecond => Self::ThirtySecond,
+            sh4downome_core::NoteValue::SixtyFourth => Self::SixtyFourth,
         }
     }
 }
@@ -349,6 +426,23 @@ mod tests {
         assert_eq!(bar.secondary_pulses, [0.0, 1.0]);
         assert_eq!(bar.length, 2.0);
         assert_eq!(bar_of(&ratio(true)).unwrap().main_pulses.len(), 8);
+    }
+
+    #[test]
+    fn every_listed_subdivision_can_be_played() {
+        for (time_top, time_bottom) in [(4, 4), (6, 8)] {
+            let listed = subdivisions_in(time_top, time_bottom).unwrap();
+            assert_eq!(listed[0].notes.len(), 1);
+            for subdivision in listed {
+                let playing = Section {
+                    time_top,
+                    time_bottom,
+                    ..section(subdivision.notes)
+                };
+                assert!(bar_of(&playing).is_ok(), "{}", subdivision.name);
+            }
+        }
+        assert!(subdivisions_in(4, 3).is_err());
     }
 
     #[test]

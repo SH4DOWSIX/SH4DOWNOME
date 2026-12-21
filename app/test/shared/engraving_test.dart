@@ -41,6 +41,11 @@ void main() {
     expect(engraving.beams, hasLength(2));
   });
 
+  test('six 16th triplets are written as one group of six', () {
+    final six = Engraving(equalNotes(6, NoteValue.sixteenth, tuplet: 3));
+    expect(six.numbers.single.number, 6);
+  });
+
   test('a tuplet has one number in its middle, also over rests', () {
     final beamed = Engraving(equalNotes(3, NoteValue.eighth, tuplet: 3));
     expect(beamed.numbers.single.number, 3);

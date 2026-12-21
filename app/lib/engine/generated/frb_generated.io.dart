@@ -93,6 +93,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<Subdivision> dco_decode_list_subdivision(dynamic raw);
+
+  @protected
   Note dco_decode_note(dynamic raw);
 
   @protected
@@ -136,6 +139,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Stroke dco_decode_stroke(dynamic raw);
+
+  @protected
+  Subdivision dco_decode_subdivision(dynamic raw);
+
+  @protected
+  SubdivisionGroup dco_decode_subdivision_group(dynamic raw);
 
   @protected
   int dco_decode_u_16(dynamic raw);
@@ -225,6 +234,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<Subdivision> sse_decode_list_subdivision(SseDeserializer deserializer);
+
+  @protected
   Note sse_decode_note(SseDeserializer deserializer);
 
   @protected
@@ -272,6 +284,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Stroke sse_decode_stroke(SseDeserializer deserializer);
+
+  @protected
+  Subdivision sse_decode_subdivision(SseDeserializer deserializer);
+
+  @protected
+  SubdivisionGroup sse_decode_subdivision_group(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_16(SseDeserializer deserializer);
@@ -379,6 +397,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_subdivision(
+    List<Subdivision> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_note(Note self, SseSerializer serializer);
 
   @protected
@@ -434,6 +458,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_stroke(Stroke self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_subdivision(Subdivision self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_subdivision_group(
+    SubdivisionGroup self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_u_16(int self, SseSerializer serializer);

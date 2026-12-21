@@ -206,6 +206,8 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - While the speed trainer runs, no other piece can be opened, for the same reason as sections.
 - Where a screen has both an X and Done, changes are heard and seen straight away. Done keeps them, X puts everything back as it was when the screen opened.
 - Changing the time signature takes the accents away, as in the Qt app. Notes that do not fit the new kind of beat are kept until Rhythm closes, so that going from 5/8 to 7/8 past 6/8 does not lose them.
+- Accents and silenced notes can be changed for the built-in subdivisions only. A custom pattern has its own, and a polyrhythm has none, so Rhythm does not show them there. Choosing a subdivision switches a polyrhythm off, because otherwise nothing would change.
+- Deleting a custom pattern takes it out of the list. Sections that use it keep their notes, and X does not bring it back.
 - The practice tools can be changed during playback without stopping it. A new timer value counts from the moment it is changed. The speed trainer starts or stops at the next bar, and its bar count begins again. When it is switched off, the tempo stays where it is until playback stops. The count-in is used at the next speed trainer step, or the next start.
 
 **Still needed**
