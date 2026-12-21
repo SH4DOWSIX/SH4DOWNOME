@@ -8,6 +8,7 @@ import 'data/library_editor.dart';
 import 'engine/engine.dart';
 import 'features/beat_window/beat_window_screen.dart';
 import 'features/beat_window/follow_main_window.dart';
+import 'features/pattern_editor/pattern_editor_screen.dart';
 import 'features/pieces/new_piece.dart';
 import 'features/pieces/pieces_screen.dart';
 import 'features/player/player_screen.dart';
@@ -76,16 +77,71 @@ class _MainScreens extends ConsumerStatefulWidget {
 class _MainScreensState extends ConsumerState<_MainScreens> {
   Widget? _sheet;
 
+  /// Opens over Rhythm, which stays as it was underneath, so that its X still puts everything back.
+  Widget? _patternEditor;
+
   /// Keeps a sheet as it is when the window becomes wide or narrow, where it has another place.
   final _sheetKey = GlobalKey();
+
+  /// Given back to Rhythm when the pattern editor closes, so that its keys work again.
+  final _sheetFocus = FocusScopeNode();
+
+  @override
+  void dispose() {
+    _sheetFocus.dispose();
+    super.dispose();
+  }
 
   void _open(Widget sheet) =>
       setState(() => _sheet = KeyedSubtree(key: _sheetKey, child: sheet));
 
-  void _close() => setState(() => _sheet = null);
+  void _close() => setState(() {
+    _sheet = null;
+    _patternEditor = null;
+  });
 
-  void _openRhythm(RhythmTab tab) =>
-      _open(RhythmScreen(tab: tab, onClose: _close));
+  void _openRhythm(RhythmTab tab) => _open(
+    RhythmScreen(
+      tab: tab,
+      onClose: _close,
+      onOpenPatternEditor: _openPatternEditor,
+    ),
+  );
+
+  void _openPatternEditor(int? index) => setState(
+    () => _patternEditor = PatternEditorScreen(
+      // Each opening starts afresh.
+      key: UniqueKey(),
+      index: index,
+      onClose: _closePatternEditor,
+    ),
+  );
+
+  void _closePatternEditor() {
+    setState(() => _patternEditor = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _sheetFocus.requestFocus();
+    });
+  }
+
+  Widget? get _shownSheet {
+    final sheet = _sheet;
+    if (sheet == null) return null;
+    final editor = _patternEditor;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: editor != null,
+          child: ExcludeFocus(
+            excluding: editor != null,
+            child: FocusScope(node: _sheetFocus, child: sheet),
+          ),
+        ),
+        ?editor,
+      ],
+    );
+  }
 
   void _openBeatWindow() {
     final navigator = Navigator.of(context);
@@ -103,7 +159,7 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
   @override
   Widget build(BuildContext context) {
     return PlayerScreen(
-      sheet: _sheet,
+      sheet: _shownSheet,
       onPiecesPressed: () => _open(PiecesScreen(onClose: _close)),
       onNewPiecePressed: () => unawaited(makeNewPiece(context, ref)),
       onSettingsPressed: () => _open(SettingsScreen(onClose: _close)),

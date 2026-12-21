@@ -20,6 +20,7 @@ enum AppIcons {
   search('M5 11a6 6 0 1 1 12 0a6 6 0 1 1 -12 0M16 16l4 4'),
   more('M5 12h.1M12 12h.1M19 12h.1', lineWidth: 3),
   volume('M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6'),
+  undo('M9 6L4 11l5 5M4 11h11a4 4 0 0 1 0 8h-3'),
 
   /// The Beat Window in the narrow layout.
   fullScreen('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'),

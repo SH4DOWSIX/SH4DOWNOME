@@ -15,9 +15,12 @@ import 'titled.dart';
 
 /// Chooses what plays on every beat, and which beats and notes stand out or are silent.
 class SubdivisionTab extends ConsumerWidget {
-  const SubdivisionTab({super.key});
+  const SubdivisionTab({required this.onOpenPatternEditor, super.key});
 
   static const _notationHeight = 46.0;
+
+  /// With the place of the saved pattern to change, or null for a new one.
+  final ValueChanged<int?> onOpenPatternEditor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,7 +53,7 @@ class SubdivisionTab extends ConsumerWidget {
           isLocked:
               section.polyrhythm != null &&
               ref.watch(isSpeedTrainerRunningProvider),
-          child: const PatternGrid(),
+          child: PatternGrid(onOpenPatternEditor: onOpenPatternEditor),
         ),
         if (isAdjustable) ...[
           Titled(

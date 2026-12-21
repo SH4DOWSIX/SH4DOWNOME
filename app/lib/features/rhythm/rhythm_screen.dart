@@ -23,11 +23,19 @@ enum RhythmTab {
 
 /// Everything about how the chosen section goes, apart from its tempo.
 class RhythmScreen extends ConsumerStatefulWidget {
-  const RhythmScreen({required this.tab, required this.onClose, super.key});
+  const RhythmScreen({
+    required this.tab,
+    required this.onClose,
+    required this.onOpenPatternEditor,
+    super.key,
+  });
 
   /// The one to open with. Another one opens when this widget is replaced.
   final RhythmTab tab;
   final VoidCallback onClose;
+
+  /// With the place of the saved pattern to change, or null for a new one.
+  final ValueChanged<int?> onOpenPatternEditor;
 
   @override
   ConsumerState<RhythmScreen> createState() => _RhythmScreenState();
@@ -62,7 +70,9 @@ class _RhythmScreenState extends ConsumerState<RhythmScreen> {
               key: ValueKey(_tab),
               child: switch (_tab) {
                 RhythmTab.time => const TimeTab(),
-                RhythmTab.subdivision => const SubdivisionTab(),
+                RhythmTab.subdivision => SubdivisionTab(
+                  onOpenPatternEditor: widget.onOpenPatternEditor,
+                ),
                 // It cannot be changed while the speed trainer runs, as in the Qt app.
                 RhythmTab.polyrhythm => Locked(
                   isLocked: ref.watch(isSpeedTrainerRunningProvider),

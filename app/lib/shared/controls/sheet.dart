@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import 'app_icon.dart';
 import 'buttons.dart';
+import 'pressable.dart';
 
 /// A screen that opens over another one, with its name at the top.
 class Sheet extends StatelessWidget {
@@ -12,6 +13,8 @@ class Sheet extends StatelessWidget {
     required this.onClose,
     required this.child,
     this.onDone,
+    this.doneLabel = 'Done',
+    this.canBeDone = true,
     super.key,
   });
 
@@ -23,6 +26,12 @@ class Sheet extends StatelessWidget {
 
   /// Without it, there is no Done button.
   final VoidCallback? onDone;
+
+  /// The word on the Done button.
+  final String doneLabel;
+
+  /// Otherwise the Done button is there, but cannot be pressed.
+  final bool canBeDone;
 
   /// Fills the rest. [SheetContent] keeps the usual distance from the edges.
   final Widget child;
@@ -64,7 +73,11 @@ class Sheet extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (onDone != null) _DoneButton(onPressed: onDone),
+                    if (onDone != null)
+                      _DoneButton(
+                        label: doneLabel,
+                        onPressed: canBeDone ? onDone : null,
+                      ),
                   ],
                 ),
               ),
@@ -91,22 +104,26 @@ class SheetContent extends StatelessWidget {
 }
 
 class _DoneButton extends StatelessWidget {
-  const _DoneButton({required this.onPressed});
+  const _DoneButton({required this.label, required this.onPressed});
 
-  final VoidCallback onPressed;
+  final String label;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
-      child: SizedBox(
-        height: 36,
-        child: TextButton(
-          label: 'Done',
-          color: AppColors.light,
-          textColor: AppColors.background,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          onPressed: onPressed,
+    return Disabled(
+      isDisabled: onPressed == null,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: SizedBox(
+          height: 36,
+          child: TextButton(
+            label: label,
+            color: AppColors.light,
+            textColor: AppColors.background,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            onPressed: onPressed,
+          ),
         ),
       ),
     );

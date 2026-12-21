@@ -52,17 +52,19 @@ class PatternCell extends StatelessWidget {
   }
 }
 
-/// Will open the pattern editor, which comes next in phase 5.
+/// Opens the pattern editor.
 class NewPatternCell extends StatelessWidget {
-  const NewPatternCell({super.key});
+  const NewPatternCell({required this.onPressed, super.key});
 
   static const _name = 'New pattern';
 
+  final VoidCallback onPressed;
+
   @override
-  Widget build(BuildContext context) => const Pressable(
+  Widget build(BuildContext context) => Pressable(
     label: _name,
-    onPressed: null,
-    child: _NameBelow(name: _name, gap: 4, child: AppIcon(AppIcons.plus)),
+    onPressed: onPressed,
+    child: const _NameBelow(name: _name, gap: 4, child: AppIcon(AppIcons.plus)),
   );
 }
 

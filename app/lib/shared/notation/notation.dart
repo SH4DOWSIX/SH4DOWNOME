@@ -22,15 +22,41 @@ class Notation extends StatelessWidget {
     return CustomPaint(
       size: Size(engraving.width * height / Engraving.height, height),
       painter: _NotationPainter(
-        engraving,
-        style.merge(AppText.strong).copyWith(color: color, fontSize: 10),
+        EngravingInk(
+          engraving,
+          numberStyle: style
+              .merge(AppText.strong)
+              .copyWith(color: color, fontSize: numberSize),
+        ),
       ),
     );
   }
 }
 
 class _NotationPainter extends CustomPainter {
-  _NotationPainter(this.engraving, this.numberStyle)
+  _NotationPainter(this.ink);
+
+  final EngravingInk ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.height / Engraving.height);
+    ink.paint(canvas);
+  }
+
+  @override
+  bool shouldRepaint(_NotationPainter old) =>
+      old.ink.engraving.notes != ink.engraving.notes ||
+      old.ink.numberStyle != ink.numberStyle;
+}
+
+/// The size of a tuplet number, in the units of an [Engraving].
+const numberSize = 10.0;
+
+/// Draws an [Engraving] in its own units.
+class EngravingInk {
+  /// Notes are in the colour of [numberStyle], unless [colorOf] gives one for a note.
+  EngravingInk(this.engraving, {required this.numberStyle, this.colorOf})
     : _ink = Paint()..color = numberStyle.color!;
 
   static const _dotRadius = 0.22 * Engraving.space;
@@ -49,14 +75,15 @@ class _NotationPainter extends CustomPainter {
   final TextStyle numberStyle;
   final Paint _ink;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.height / Engraving.height);
+  final Color? Function(int note)? colorOf;
+
+  void paint(Canvas canvas) {
     for (final (index, note) in engraving.notes.indexed) {
+      final ink = _inkOf(index);
       if (note.stroke == Stroke.rest) {
-        _rest(canvas, note, engraving.headX(index));
+        _rest(canvas, note, engraving.heads[index], ink);
       } else {
-        _note(canvas, note, index);
+        _note(canvas, note, index, ink);
       }
     }
     for (final beam in engraving.beams) {
@@ -67,18 +94,18 @@ class _NotationPainter extends CustomPainter {
     }
   }
 
-  void _note(Canvas canvas, Note note, int index) {
-    final x = engraving.headX(index);
+  void _note(Canvas canvas, Note note, int index, Paint ink) {
+    final x = engraving.heads[index];
     final width = headWidth(note.value);
     final head = headOf(note.value);
     final left = x - width / 2 - head.path.getBounds().left * glyphScale;
-    _glyph(canvas, head, Offset(left, Engraving.headY), glyphScale);
+    _glyph(canvas, head, Offset(left, Engraving.headY), ink);
     if (note.isDotted) {
       final dot = Offset(
         x + width / 2 + _headToDot,
         Engraving.headY - 0.35 * Engraving.space,
       );
-      canvas.drawCircle(dot, _dotRadius, _ink);
+      canvas.drawCircle(dot, _dotRadius, ink);
     }
     if (note.value == NoteValue.whole) return;
     final stem = engraving.stemX(index);
@@ -90,15 +117,15 @@ class _NotationPainter extends CustomPainter {
         stem + Engraving.stemWidth,
         Engraving.stemBottom,
       ),
-      _ink,
+      ink,
     );
     final flag = _flagOf(note.value);
     if (flag != null && !engraving.isBeamed(index)) {
-      _glyph(canvas, flag, Offset(stem + Engraving.stemWidth, top), glyphScale);
+      _glyph(canvas, flag, Offset(stem + Engraving.stemWidth, top), ink);
     }
   }
 
-  void _rest(Canvas canvas, Note note, double x) {
+  void _rest(Canvas canvas, Note note, double x, Paint ink) {
     final left = x - _restHalfWidth;
     final glyph = switch (note.value) {
       NoteValue.whole || NoteValue.half => null,
@@ -109,25 +136,25 @@ class _NotationPainter extends CustomPainter {
       NoteValue.sixtyFourth => Glyph.sixtyFourthRest,
     };
     if (glyph != null) {
-      _glyph(canvas, glyph, Offset(left + 1, _restMiddle), glyphScale);
+      _glyph(canvas, glyph, Offset(left + 1, _restMiddle), ink);
     } else {
       // A whole rest hangs from a line, and a half rest lies on one.
       final top = note.value == NoteValue.whole ? _restMiddle : _restMiddle - 3;
       canvas
-        ..drawRect(Rect.fromLTWH(left + 1, top, 8, 3), _ink)
-        ..drawRect(Rect.fromLTWH(left - 2, _restMiddle - .4, 14, .8), _ink);
+        ..drawRect(Rect.fromLTWH(left + 1, top, 8, 3), ink)
+        ..drawRect(Rect.fromLTWH(left - 2, _restMiddle - .4, 14, .8), ink);
     }
     if (note.isDotted) {
-      canvas.drawCircle(Offset(x + 6, _restMiddle - 2), _dotRadius, _ink);
+      canvas.drawCircle(Offset(x + 6, _restMiddle - 2), _dotRadius, ink);
     }
   }
 
-  void _glyph(Canvas canvas, Glyph glyph, Offset at, double scale) {
+  void _glyph(Canvas canvas, Glyph glyph, Offset at, Paint ink) {
     canvas
       ..save()
       ..translate(at.dx, at.dy)
-      ..scale(scale, -scale)
-      ..drawPath(glyph.path, _ink)
+      ..scale(glyphScale, -glyphScale)
+      ..drawPath(glyph.path, ink)
       ..restore();
   }
 
@@ -167,7 +194,8 @@ class _NotationPainter extends CustomPainter {
     NoteValue.sixtyFourth => Glyph.sixtyFourthFlag,
   };
 
-  @override
-  bool shouldRepaint(_NotationPainter old) =>
-      old.engraving.notes != engraving.notes || old.numberStyle != numberStyle;
+  Paint _inkOf(int note) => switch (colorOf?.call(note)) {
+    final color? => Paint()..color = color,
+    null => _ink,
+  };
 }

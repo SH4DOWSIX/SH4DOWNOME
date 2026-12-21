@@ -15,6 +15,9 @@ abstract final class AppColors {
   static const selected = Color(0xFF1E2124);
   static const outline = Color(0xFF4B5057);
 
+  /// Barlines, and the outline of buttons beside a light one.
+  static const strongOutline = Color(0xFF767C84);
+
   /// Between the choices of a grid.
   static const grid = Color(0xFF3A3F45);
 

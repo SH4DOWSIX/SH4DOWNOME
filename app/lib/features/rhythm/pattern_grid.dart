@@ -15,7 +15,10 @@ import 'pattern_cell.dart';
 
 /// The built-in subdivisions that fit the time signature in three groups, and the custom patterns.
 class PatternGrid extends ConsumerStatefulWidget {
-  const PatternGrid({super.key});
+  const PatternGrid({required this.onOpenPatternEditor, super.key});
+
+  /// With the place of the saved pattern to change, or null for a new one.
+  final ValueChanged<int?> onOpenPatternEditor;
 
   @override
   ConsumerState<PatternGrid> createState() => _PatternGridState();
@@ -67,6 +70,13 @@ class _PatternGridState extends ConsumerState<PatternGrid> {
   @override
   Widget build(BuildContext context) {
     final section = ref.watch(pieceProvider.select((piece) => piece.section));
+    // A pattern that was just saved is in the Custom group.
+    ref.listen(libraryProvider.select((library) => library.patterns.length), (
+      before,
+      after,
+    ) {
+      if (after > (before ?? after)) setState(() => _group = null);
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -132,8 +142,10 @@ class _PatternGridState extends ConsumerState<PatternGrid> {
           columns: 2,
           rowHeight: 44,
           children: [
-            // The pattern editor comes next in phase 5.
-            const TextButton(label: 'Edit', onPressed: null),
+            TextButton(
+              label: 'Edit',
+              onPressed: () => widget.onOpenPatternEditor(inUse),
+            ),
             TextButton(
               label: 'Delete',
               onPressed: () => unawaited(_delete(inUse)),
@@ -149,7 +161,10 @@ class _PatternGridState extends ConsumerState<PatternGrid> {
     child: ChoiceGrid(
       columns: 3,
       rowHeight: PatternCell.height,
-      children: [...cells, const NewPatternCell()],
+      children: [
+        ...cells,
+        NewPatternCell(onPressed: () => widget.onOpenPatternEditor(null)),
+      ],
     ),
   );
 }

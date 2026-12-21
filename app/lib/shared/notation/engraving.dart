@@ -3,23 +3,45 @@ import 'dart:ui';
 import '../../engine/engine.dart';
 import 'glyph.dart';
 
-/// Where everything goes when the notes of one beat are written as music: heads, stems, beams and
-/// tuplet numbers.
+/// Where everything goes when notes are written as music: heads, stems, beams and tuplet numbers.
 ///
 /// Measured in the units of the designs, where the writing is [height] high.
 class Engraving {
-  Engraving(this.notes) {
+  /// The notes of one beat, side by side.
+  factory Engraving(List<Note> notes) {
+    final heads = <double>[];
     var x = _firstHead;
     for (final note in notes) {
-      _heads.add(x);
+      heads.add(x);
       x += note.isDotted ? _step + _roomForDot : _step;
     }
-    width = x - _step + _roomAfterLast;
-    for (final group in _groupsOf(notes, _canBeBeamed)) {
-      if (group.length > 1) _beam(group);
-    }
-    for (final group in _groupsOf(notes, (note) => note.tuplet != null)) {
-      _number(group);
+    return Engraving.placed(
+      notes,
+      heads: heads,
+      groups: [List.generate(notes.length, (index) => index)],
+      width: x - _step + _roomAfterLast,
+    );
+  }
+
+  /// With each head where [heads] says. Beams and tuplet numbers never reach from one of the
+  /// [groups] into the next, which are runs of notes next to each other.
+  Engraving.placed(
+    this.notes, {
+    required this.heads,
+    required List<List<int>> groups,
+    required this.width,
+  }) {
+    for (final group in groups) {
+      final beamed = _groupsOf(group, (note) => _canBeBeamed(notes[note]));
+      for (final run in beamed) {
+        if (run.length > 1) _beam(run);
+      }
+      for (final run in _groupsOf(
+        group,
+        (note) => notes[note].tuplet != null,
+      )) {
+        _number(run);
+      }
     }
   }
 
@@ -46,24 +68,25 @@ class Engraving {
   static const _shortBeam = 8.0;
 
   final List<Note> notes;
-  late final double width;
-  final _heads = <double>[];
+  final double width;
+
+  /// The middle of each note's head.
+  final List<double> heads;
   final _beamed = <int>{};
 
   final beams = <Rect>[];
   final numbers = <TupletNumber>[];
 
-  /// The middle of a note's head.
-  double headX(int note) => _heads[note];
-
   /// The left side of a note's stem, which ends at the right edge of its head.
   double stemX(int note) =>
-      _heads[note] + headWidth(notes[note].value) / 2 - stemWidth;
+      heads[note] + headWidth(notes[note].value) / 2 - stemWidth;
 
   /// The top of a note's stem. Without a beam, the flags of 32nds and 64ths need a longer one to
   /// clear the head.
+  ///
+  /// Under a beam, it ends inside the beam, so that no edge of it shows above.
   double stemTopOf(int note) => isBeamed(note)
-      ? stemTop
+      ? stemTop + beamHeight / 2
       : switch (notes[note].value) {
           NoteValue.thirtySecond => headY - 4.25 * space,
           NoteValue.sixtyFourth => headY - 5 * space,
@@ -168,14 +191,14 @@ bool _canBeBeamed(Note note) =>
     flagsOf(note.value) > 0 && note.stroke != Stroke.rest;
 
 /// Runs of notes next to each other that all belong.
-List<List<int>> _groupsOf(List<Note> notes, bool Function(Note) belongs) {
+List<List<int>> _groupsOf(List<int> notes, bool Function(int) belongs) {
   final groups = <List<int>>[];
-  for (final (index, note) in notes.indexed) {
+  for (final note in notes) {
     if (!belongs(note)) continue;
-    if (groups.isNotEmpty && groups.last.last == index - 1) {
-      groups.last.add(index);
+    if (groups.isNotEmpty && groups.last.last == note - 1) {
+      groups.last.add(note);
     } else {
-      groups.add([index]);
+      groups.add([note]);
     }
   }
   return groups;

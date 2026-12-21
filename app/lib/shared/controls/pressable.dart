@@ -74,3 +74,17 @@ class _PressableState extends State<Pressable> {
     );
   }
 }
+
+/// Pale, for something that cannot be pressed now.
+class Disabled extends StatelessWidget {
+  const Disabled({required this.isDisabled, required this.child, super.key});
+
+  static const _opacity = 0.35;
+
+  final bool isDisabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Opacity(opacity: isDisabled ? _opacity : 1, child: child);
+}

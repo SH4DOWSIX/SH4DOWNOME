@@ -7,7 +7,7 @@ void main() {
   test('sixteenths are written as in the designs', () {
     final engraving = Engraving(equalNotes(4, NoteValue.sixteenth));
     expect(engraving.width, 70);
-    expect([for (var i = 0; i < 4; i++) engraving.headX(i)], [9, 25, 41, 57]);
+    expect([for (var i = 0; i < 4; i++) engraving.heads[i]], [9, 25, 41, 57]);
     expect(engraving.beams.map((beam) => beam.top), [13, 17.5]);
     for (final beam in engraving.beams) {
       expect(beam.left, closeTo(engraving.stemX(0), .01));
@@ -65,7 +65,7 @@ void main() {
     final engraving = Engraving(notes);
     for (final (index, note) in notes.indexed) {
       if (note.stroke == Stroke.rest) continue;
-      final rightOfHead = engraving.headX(index) + headWidth(note.value) / 2;
+      final rightOfHead = engraving.heads[index] + headWidth(note.value) / 2;
       final rightOfStem = engraving.stemX(index) + Engraving.stemWidth;
       expect(rightOfStem, closeTo(rightOfHead, .001), reason: '$index');
     }
