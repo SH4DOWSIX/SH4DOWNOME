@@ -13,13 +13,18 @@ import 'tempo_ruler.dart';
 
 /// The main screen: the piece with its sections, and the dial with everything to play it.
 class PlayerScreen extends StatelessWidget {
-  const PlayerScreen({this.onBeatWindowPressed, super.key});
+  const PlayerScreen({
+    required this.onSettingsPressed,
+    required this.onBeatWindowPressed,
+    super.key,
+  });
 
   /// With the line on its right.
   static const _sectionsWidth = 381.0;
   static const _dialWidth = 560.0;
 
-  final VoidCallback? onBeatWindowPressed;
+  final VoidCallback onSettingsPressed;
+  final VoidCallback onBeatWindowPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +56,7 @@ class PlayerScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PieceHeader(),
+        PieceHeader(onSettingsPressed: onSettingsPressed),
         SizedBox(
           height: (height - others).clamp(0, DialArea.narrowHeight),
           child: const DialArea(size: DialSize.main),
@@ -73,11 +78,11 @@ class PlayerScreen extends StatelessWidget {
           decoration: const BoxDecoration(
             border: Border(right: BorderSide(color: AppColors.lines)),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PieceHeader(isWide: true),
-              Expanded(child: SectionList()),
+              PieceHeader(isWide: true, onSettingsPressed: onSettingsPressed),
+              const Expanded(child: SectionList()),
             ],
           ),
         ),

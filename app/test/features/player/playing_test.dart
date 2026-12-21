@@ -94,7 +94,8 @@ void main() {
   ) async {
     final engine = FakeEngine();
     await openApp(tester, engine);
-    await press(tester, find.bySemanticsLabel('Count-in'));
+    await press(tester, find.bySemanticsLabel('Count-in: Off'));
+    expect(find.text('On'), findsOneWidget);
     await press(tester, find.text('Timer'));
     await press(tester, find.text('Speed'));
     await press(tester, find.text('Start'));

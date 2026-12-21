@@ -1,6 +1,6 @@
 # Approved designs
 
-The `.png` files show each screen. `source/` holds the page behind each image, with exact sizes, colours, spacing and behaviour. They are mock-ups: use them for the look, not as code to copy. They need the online canvas to run, so opening one directly shows raw placeholders.
+The `.png` files show each screen. `source/` holds the page behind each image, with exact sizes, colours, spacing and behaviour. They are mock-ups: use them for the look, not as code to copy. Where the owner decided otherwise later, "Decisions" in `docs/REBUILD_PLAN.md` counts. They need the online canvas to run, so opening one directly shows raw placeholders.
 
 | File | Screen |
 |---|---|

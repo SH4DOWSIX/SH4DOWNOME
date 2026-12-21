@@ -27,8 +27,8 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
-| 4. Main screens | Next, on Windows |
-| 5. Remaining features | Not started |
+| 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited. The rhythm screens come in phase 5. Pieces are not saved yet. How closely the picture follows the sound: not tested |
+| 5. Remaining features | Next, on Windows |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -195,6 +195,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - The Beat Window opens inside the app, from the button at the bottom right, on Windows and Android. On Windows, a switch in Settings also opens it in its own window. The two are independent, and can be open together.
 - In its own window, the Beat Window stays a separate program. It has no Tap, Start and close row, so that it is clean for OBS.
 - The unused pendulum view is left out.
+- Count-in shows Off or On, like Polyrhythm. The box in the designs was not clear.
 - Problems, such as having no sound device, appear in a thin line above Tap and Start. The line is only there while there is a problem.
 
 **Still needed**
@@ -203,4 +204,5 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
 | Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
+| How the screens that open over the main one look in a wide window. The designs only show them narrow. Settings fills the window for now | Phase 5 |
 | What happens when the count-in, speed trainer or timer is changed during playback. For now the engine uses the settings from when playback started. The Qt app stops playback when speed trainer values change or it is switched off | Phase 5 |

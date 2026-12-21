@@ -70,6 +70,7 @@ class TextButton extends StatelessWidget {
     this.color,
     this.textColor,
     this.fontSize = 16,
+    this.fontWeight = FontWeight.w600,
     this.isOn,
     this.padding = const EdgeInsets.symmetric(horizontal: 12),
     super.key,
@@ -80,6 +81,7 @@ class TextButton extends StatelessWidget {
   final Color? color;
   final Color? textColor;
   final double fontSize;
+  final FontWeight fontWeight;
 
   /// For a button that switches something on and off. It is light while on.
   final bool? isOn;
@@ -102,8 +104,9 @@ class TextButton extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: AppText.strong.copyWith(
+                style: TextStyle(
                   fontSize: fontSize,
+                  fontWeight: fontWeight,
                   color: isLit ? AppColors.background : textColor,
                 ),
               ),

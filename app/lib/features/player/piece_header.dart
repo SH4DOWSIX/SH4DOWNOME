@@ -7,14 +7,19 @@ import '../../shared/controls/buttons.dart';
 import '../../shared/controls/pressable.dart';
 import '../../shared/theme.dart';
 
-/// The name of the piece, a new piece and the settings. Those screens come in phase 5.
+/// The name of the piece, a new piece and the settings. The list of pieces comes in phase 5.
 class PieceHeader extends ConsumerWidget {
-  const PieceHeader({this.isWide = false, super.key});
+  const PieceHeader({
+    required this.onSettingsPressed,
+    this.isWide = false,
+    super.key,
+  });
 
   static const narrowHeight = 48.0;
   static const _wideHeight = 57.0;
   static const _buttonHeight = 44.0;
 
+  final VoidCallback onSettingsPressed;
   final bool isWide;
 
   @override
@@ -60,10 +65,10 @@ class PieceHeader extends ConsumerWidget {
             label: 'New piece',
             onPressed: null,
           ),
-          const IconButton(
+          IconButton(
             icon: AppIcons.settings,
             label: 'Settings',
-            onPressed: null,
+            onPressed: onSettingsPressed,
           ),
         ],
       ),

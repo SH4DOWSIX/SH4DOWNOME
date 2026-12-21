@@ -34,9 +34,9 @@ std::unique_ptr<Win32Window> OpenBeatWindow(flutter::DartProject& project) {
   project.set_dart_entrypoint("beatWindowMain");
   Win32Window::SetClassName(kBeatWindowClass);
   auto window = std::make_unique<BeatWindow>(project);
-  // Just right of where the main window opens.
-  bool is_open = window->Create(kBeatWindowTitle, Win32Window::Point(500, 10),
-                                Win32Window::Size(480, 480));
+  // Just right of where the main window opens, in the shape of the design.
+  bool is_open = window->Create(kBeatWindowTitle, Win32Window::Point(1200, 10),
+                                Win32Window::Size(420, 680));
   return is_open ? std::move(window) : nullptr;
 }
 

@@ -62,6 +62,7 @@ class _Corners extends ConsumerWidget {
     );
     final isLocked = ref.watch(isSpeedTrainerRunningProvider);
     final time = '${section.timeTop}/${section.timeBottom}';
+    final countIn = hasCountIn ? 'On' : 'Off';
     final polyrhythm = section.polyrhythm;
     final ratio = polyrhythm == null
         ? 'Off'
@@ -94,12 +95,13 @@ class _Corners extends ConsumerWidget {
             ),
             _Corner(
               name: 'Count-in',
+              value: countIn,
               isRight: true,
               isOn: hasCountIn,
               onPressed: ref
                   .read(practiceSettingsProvider.notifier)
                   .switchCountIn,
-              child: _Lamp(isOn: hasCountIn),
+              child: Text(countIn),
             ),
           ],
         ),
@@ -163,25 +165,6 @@ class _Corner extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Filled while something is on.
-class _Lamp extends StatelessWidget {
-  const _Lamp({required this.isOn});
-
-  final bool isOn;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 10,
-      decoration: BoxDecoration(
-        color: isOn ? AppColors.light : null,
-        border: Border.all(color: AppColors.quietText),
       ),
     );
   }
