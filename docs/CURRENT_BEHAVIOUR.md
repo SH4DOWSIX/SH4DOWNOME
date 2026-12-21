@@ -118,6 +118,7 @@ Faults in the Qt app that the new one must not copy:
 | The timer stops one second late | Stops on time |
 | 3/8 is simple time when playing, but compound time in the pattern editor | Simple everywhere |
 | For custom patterns, the speed trainer counts several plays of the pattern as one bar, as many as there are beats in the bar | Counts real bars by length, and steps up when the pattern next starts |
+| Changing the tempo while the speed trainer runs changes the number shown, but not the sound | Playback follows, and the speed trainer carries on from there. Stopping still returns to the section's own tempo |
 
 ## Code that is not used
 

@@ -1,7 +1,9 @@
 use std::num::NonZeroU32;
 
 use crate::bar::{BarPlan, PlannedNote};
+use crate::bar_queue::{BarQueue, Waiting};
 use crate::beats::Beats;
+use crate::meter::Accents;
 use crate::pattern::Stroke;
 use crate::practice::{BarCounter, Practice};
 use crate::timeline::{SamplePosition, SampleRate, Tempo, Timeline};
@@ -9,6 +11,9 @@ use crate::timeline::{SamplePosition, SampleRate, Tempo, Timeline};
 /// Plays bars one after another, and hands out each note with the sample where it starts.
 ///
 /// Runs on the audio thread. Nothing here allocates or frees memory once it is built.
+///
+/// Changes made while playing never move a note that has already been handed out. While stopped,
+/// they apply at once.
 ///
 /// ```
 /// use sh4downome_core::{
@@ -37,7 +42,7 @@ use crate::timeline::{SamplePosition, SampleRate, Tempo, Timeline};
 #[derive(Debug)]
 pub struct Transport {
     sample_rate: SampleRate,
-    bar: BarPlan,
+    bars: BarQueue,
     /// The section's own tempo. The speed trainer does not change it.
     tempo: Tempo,
     run: Option<Run>,
@@ -93,7 +98,9 @@ struct Run {
     /// Where the current bar or count-in began.
     began: Beats,
     /// The bars finished since the last speed trainer step.
-    bars: BarCounter,
+    bar_count: BarCounter,
+    /// Takes over at the next note or rest.
+    next_tempo: Option<Tempo>,
     next: Next,
 }
 
@@ -110,7 +117,7 @@ impl Transport {
     pub const fn new(sample_rate: SampleRate, bar: BarPlan, tempo: Tempo) -> Self {
         Self {
             sample_rate,
-            bar,
+            bars: BarQueue::new(bar),
             tempo,
             run: None,
         }
@@ -118,6 +125,7 @@ impl Transport {
 
     /// Starts from the first beat, at the section's own tempo. Samples count from 0 again.
     pub fn start(&mut self, practice: Practice) {
+        self.stop();
         self.run = Some(Run {
             practice,
             timeline: Timeline::new(self.sample_rate, self.tempo),
@@ -125,7 +133,8 @@ impl Transport {
                 .timer_seconds
                 .map(|seconds| samples_in(seconds, self.sample_rate)),
             began: Beats::ZERO,
-            bars: BarCounter::default(),
+            bar_count: BarCounter::default(),
+            next_tempo: None,
             next: Next::Start,
         });
     }
@@ -133,6 +142,7 @@ impl Transport {
     /// Stops playback. Nothing more is handed out.
     pub fn stop(&mut self) {
         self.run = None;
+        self.bars.advance();
     }
 
     /// Whether playback has started and not stopped.
@@ -140,12 +150,66 @@ impl Transport {
         self.run.is_some()
     }
 
+    /// Changes the tempo from the next note or rest.
+    ///
+    /// The speed trainer carries on from the new tempo, and the section keeps its own. If another
+    /// section is waiting to start, the new tempo is for that section.
+    pub fn change_tempo(&mut self, tempo: Tempo) {
+        let for_waiting_section = self.bars.change_waiting_tempo(tempo);
+        let mut speed_trainer_is_on = false;
+        if let Some(run) = &mut self.run {
+            speed_trainer_is_on = run.practice.speed_trainer.is_some();
+            if !for_waiting_section {
+                run.next_tempo = Some(tempo);
+            }
+        }
+        if for_waiting_section || !speed_trainer_is_on {
+            self.tempo = tempo;
+        }
+    }
+
+    /// Changes which beats are accented, from the next note.
+    ///
+    /// If another section or time signature is waiting to start, the accents are for that one.
+    pub fn change_accents(&mut self, accents: Accents) {
+        self.bars.change_accents(accents);
+    }
+
+    /// Changes the time signature or rhythm from the start of the next bar. For a custom pattern,
+    /// that is the next time it starts.
+    ///
+    /// Gives back a bar that is no longer needed. Free it on another thread.
+    #[must_use = "dropping a bar frees memory, which the audio thread must not do"]
+    pub fn change_bar(&mut self, bar: BarPlan) -> Option<BarPlan> {
+        let unneeded = self.bars.change_bar(bar);
+        self.apply_if_stopped();
+        unneeded
+    }
+
+    /// Carries on with another section from the start of the next bar.
+    ///
+    /// Gives back a bar that is no longer needed. Free it on another thread.
+    #[must_use = "dropping a bar frees memory, which the audio thread must not do"]
+    pub fn change_section(&mut self, bar: BarPlan, tempo: Tempo) -> Option<BarPlan> {
+        let unneeded = self.bars.change_section(bar, tempo);
+        self.tempo = tempo;
+        self.apply_if_stopped();
+        unneeded
+    }
+
+    fn apply_if_stopped(&mut self) {
+        if self.run.is_none() {
+            self.bars.advance();
+        }
+    }
+
     /// The next event before this sample, or `None` if there are no more.
     ///
     /// Call it until it returns `None`, with the end of the audio block being filled.
     pub fn next_event(&mut self, before: SamplePosition) -> Option<TransportEvent> {
         let run = self.run.as_mut()?;
-        let sample = run.next_sample(&self.bar);
+        let position = run.next_position(self.bars.playing());
+        let sample = run.timeline.sample_at(position);
         if let Some(end) = run.ends_at.filter(|&end| end <= sample) {
             if end >= before {
                 return None;
@@ -156,32 +220,92 @@ impl Transport {
         if sample >= before {
             return None;
         }
-        run.take_note(&self.bar)
-            .map(|(place, stroke)| PlayedNote {
-                sample,
-                stroke,
-                tempo: run.timeline.tempo(),
-                place,
-            })
-            .map(TransportEvent::Note)
+        if run.is_bar_over(self.bars.playing()) {
+            run.enter_next_bar(position, &mut self.bars);
+        } else {
+            run.apply_next_tempo(position);
+        }
+        let (place, stroke) = run.take_note(self.bars.playing())?;
+        Some(TransportEvent::Note(PlayedNote {
+            sample,
+            stroke,
+            tempo: run.timeline.tempo(),
+            place,
+        }))
     }
 }
 
 impl Run {
-    /// When the next note starts.
-    fn next_sample(&self, bar: &BarPlan) -> SamplePosition {
-        let offset = match self.next {
-            Next::Start => Beats::ZERO,
-            // One past the last beat is the end of the count-in.
-            Next::CountIn { beat } => Beats::whole(u32::from(beat)),
-            Next::Bar { note } => bar.note(note).map_or(bar.length(), |note| note.position),
-        };
-        self.timeline.sample_at(self.began + offset)
+    /// Where the next note starts.
+    fn next_position(&self, bar: &BarPlan) -> Beats {
+        self.began
+            + match self.next {
+                Next::Start => Beats::ZERO,
+                // One past the last beat is the end of the count-in.
+                Next::CountIn { beat } => Beats::whole(u32::from(beat)),
+                Next::Bar { note } => bar.note(note).map_or(bar.length(), |note| note.position),
+            }
     }
 
-    /// Moves past the next note, going into a new bar if that is where it is.
+    fn is_bar_over(&self, bar: &BarPlan) -> bool {
+        match self.next {
+            Next::Start => true,
+            Next::CountIn { beat } => beat >= bar.beats_per_bar(),
+            Next::Bar { note } => bar.note(note).is_none(),
+        }
+    }
+
+    fn enter_next_bar(&mut self, position: Beats, bars: &mut BarQueue) {
+        if let Next::Bar { .. } = self.next {
+            let bar = bars.playing();
+            self.bar_count = self.bar_count.after(bar.length(), bar.beats_per_bar());
+        }
+        match bars.advance() {
+            Waiting::Nothing => {}
+            Waiting::Bar => self.bar_count.drop_part(),
+            Waiting::Section(tempo) => {
+                self.bar_count.drop_part();
+                self.next_tempo = Some(tempo);
+            }
+        }
+        self.apply_next_tempo(position);
+
+        let count_in_is_due = match self.next {
+            Next::Start => true,
+            Next::CountIn { .. } => false,
+            Next::Bar { .. } => self.step_up_if_due(position),
+        };
+        self.began = position;
+        self.next = if self.practice.count_in && count_in_is_due {
+            Next::CountIn { beat: 0 }
+        } else {
+            Next::Bar { note: 0 }
+        };
+    }
+
+    fn apply_next_tempo(&mut self, position: Beats) {
+        if let Some(tempo) = self.next_tempo.take() {
+            self.timeline.change_tempo(position, tempo);
+        }
+    }
+
+    /// Raises the tempo from here on if enough bars have been played.
+    fn step_up_if_due(&mut self, position: Beats) -> bool {
+        let next_tempo = self
+            .practice
+            .speed_trainer
+            .filter(|trainer| self.bar_count.whole_bars() >= u64::from(trainer.bars_per_step.get()))
+            .and_then(|trainer| trainer.next_tempo(self.timeline.tempo()));
+        let Some(tempo) = next_tempo else {
+            return false;
+        };
+        self.timeline.change_tempo(position, tempo);
+        self.bar_count = BarCounter::default();
+        true
+    }
+
+    /// Moves past the next note.
     fn take_note(&mut self, bar: &BarPlan) -> Option<(Place, Stroke)> {
-        self.enter_next_bar_if_due(bar);
         match self.next {
             Next::Start => None,
             Next::CountIn { beat } => {
@@ -196,50 +320,11 @@ impl Run {
             Next::Bar { note } => {
                 self.next = Next::Bar { note: note + 1 };
                 let PlannedNote { position, stroke } = bar.note(note)?;
-                let bars = self.bars.after(position, bar.beats_per_bar());
-                let bar = bars.whole_bars();
+                let count = self.bar_count.after(position, bar.beats_per_bar());
+                let bar = count.whole_bars();
                 Some((Place::Bar { bar, note }, stroke))
             }
         }
-    }
-
-    fn enter_next_bar_if_due(&mut self, bar: &BarPlan) {
-        let first_note = Next::Bar { note: 0 };
-        let count_in = Next::CountIn { beat: 0 };
-        match self.next {
-            Next::Start if self.practice.count_in => self.next = count_in,
-            Next::Start => self.next = first_note,
-            Next::CountIn { beat } if beat >= bar.beats_per_bar() => {
-                self.began = self.began + Beats::whole(u32::from(beat));
-                self.next = first_note;
-            }
-            Next::Bar { note } if bar.note(note).is_none() => {
-                self.began = self.began + bar.length();
-                self.bars = self.bars.after(bar.length(), bar.beats_per_bar());
-                let stepped_up = self.step_up_if_due();
-                self.next = if stepped_up && self.practice.count_in {
-                    count_in
-                } else {
-                    first_note
-                };
-            }
-            Next::CountIn { .. } | Next::Bar { .. } => {}
-        }
-    }
-
-    /// Raises the tempo from here on if enough bars have been played.
-    fn step_up_if_due(&mut self) -> bool {
-        let next_tempo = self
-            .practice
-            .speed_trainer
-            .filter(|trainer| self.bars.whole_bars() >= u64::from(trainer.bars_per_step.get()))
-            .and_then(|trainer| trainer.next_tempo(self.timeline.tempo()));
-        let Some(tempo) = next_tempo else {
-            return false;
-        };
-        self.timeline.change_tempo(self.began, tempo);
-        self.bars = BarCounter::default();
-        true
     }
 }
 

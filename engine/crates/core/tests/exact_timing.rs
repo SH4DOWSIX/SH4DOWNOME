@@ -6,10 +6,13 @@
 
 mod common;
 
-use common::{Fraction, assert_nearest, sample_rate, tempo};
+use common::random::Random;
+use common::{
+    Fraction, UNITS_PER_BEAT, assert_nearest, count_units, plain_bar, sample_rate, tempo,
+};
 use sh4downome_core::{
-    Accents, BarPlan, Beats, Note, NoteLength, NoteValue, Pattern, Polyrhythm, PolyrhythmSpan,
-    Rhythm, Stroke, TimeSignature, Timeline,
+    Accents, BarPlan, Beats, Note, NoteLength, NoteValue, Pattern, Practice, Rhythm,
+    SamplePosition, Stroke, TimeSignature, Timeline, Transport, TransportEvent,
 };
 
 const SAMPLE_RATES: [u32; 4] = [44_100, 48_000, 96_000, 192_000];
@@ -20,28 +23,43 @@ fn timeline(hz: u32, bpm: u16) -> Timeline {
     Timeline::new(sample_rate(hz), tempo(bpm))
 }
 
-/// Checks a run of equal notes, `per_beat` to a beat.
-fn check_steady(sample_rate: u32, bpm: u16, per_beat: u32, minutes: u32) {
-    let timeline = timeline(sample_rate, bpm);
-    let gap = Beats::ONE.divided_by(per_beat).unwrap();
-    let notes = u32::from(bpm) * minutes * per_beat;
-    for note in 0..=notes {
+/// Plays a bar of equal notes over and over, `per_beat` to a beat, and checks each one.
+fn check_steady(hz: u32, bpm: u16, (bar, per_beat): (BarPlan, u32), minutes: u32) {
+    let end = SamplePosition(u64::from(minutes) * 60 * u64::from(hz));
+    let mut transport = Transport::new(sample_rate(hz), bar, tempo(bpm));
+    transport.start(Practice::default());
+    let mut played = 0;
+    while let Some(event) = transport.next_event(end) {
+        let TransportEvent::Note(note) = event else {
+            panic!("no timer was set");
+        };
         assert_nearest(
-            timeline.sample_at(gap * note),
+            note.sample,
             Fraction::new(
-                u128::from(note) * 60 * u128::from(sample_rate),
+                u128::from(played) * 60 * u128::from(hz),
                 u128::from(per_beat) * u128::from(bpm),
             ),
-            format_args!("note {note} at {bpm} BPM, {sample_rate} Hz"),
+            format_args!("note {played} at {bpm} BPM, {hz} Hz"),
         );
+        played += 1;
     }
+    assert_eq!(played, u32::from(bpm) * minutes * per_beat, "at {bpm} BPM");
+}
+
+fn septuplets() -> BarPlan {
+    let septuplet = Note {
+        length: NoteLength::tuplet(NoteValue::Sixteenth, 7).unwrap(),
+        stroke: Stroke::Normal,
+    };
+    let rhythm = Rhythm::Subdivision(Pattern::new(vec![septuplet; 7]).unwrap());
+    BarPlan::new(TimeSignature::new(5, 4).unwrap(), &rhythm, Accents::NONE).unwrap()
 }
 
 #[test]
 fn every_tempo_is_exact_at_every_sample_rate() {
     for sample_rate in SAMPLE_RATES {
         for bpm in 1..=300 {
-            check_steady(sample_rate, bpm, 1, 3);
+            check_steady(sample_rate, bpm, (plain_bar(4, 4), 1), 3);
         }
     }
 }
@@ -50,10 +68,15 @@ fn every_tempo_is_exact_at_every_sample_rate() {
 fn eight_hours_do_not_drift() {
     for sample_rate in SAMPLE_RATES {
         for bpm in AWKWARD_TEMPOS {
-            check_steady(sample_rate, bpm, 1, EIGHT_HOURS_IN_MINUTES);
+            check_steady(
+                sample_rate,
+                bpm,
+                (plain_bar(4, 4), 1),
+                EIGHT_HOURS_IN_MINUTES,
+            );
         }
     }
-    check_steady(44_100, 130, 7, EIGHT_HOURS_IN_MINUTES);
+    check_steady(44_100, 130, (septuplets(), 7), EIGHT_HOURS_IN_MINUTES);
 }
 
 #[test]
@@ -83,70 +106,6 @@ fn a_tempo_change_on_any_click_gives_exactly_the_new_gap() {
             }
         }
     }
-}
-
-/// Repeatable random numbers (SplitMix64), so a failure can be run again.
-struct Random(u64);
-
-impl Random {
-    fn below(&mut self, limit: usize) -> usize {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut bits = self.0;
-        bits = (bits ^ (bits >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        bits = (bits ^ (bits >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        bits ^= bits >> 31;
-        (bits % limit as u64) as usize
-    }
-
-    fn pick<T: Copy>(&mut self, options: &[T]) -> T {
-        options[self.below(options.len())]
-    }
-
-    fn note(&mut self) -> Note {
-        let value = self.pick(&NoteValue::ALL);
-        let length = match self.below(3) {
-            0 => NoteLength::plain(value),
-            1 => NoteLength::dotted(value).unwrap_or(NoteLength::plain(value)),
-            _ => {
-                let number = 2 + self.below(8) as u8;
-                NoteLength::tuplet(value, number).unwrap_or(NoteLength::plain(value))
-            }
-        };
-        let stroke = self.pick(&[Stroke::Normal, Stroke::Accent, Stroke::Rest]);
-        Note { length, stroke }
-    }
-
-    fn bar(&mut self) -> BarPlan {
-        let bottom = self.pick(&[2, 4, 8, 16]);
-        let signature = TimeSignature::new(1 + self.below(32) as u8, bottom).unwrap();
-        let rhythm = if self.below(2) == 0 {
-            let notes = (0..=self.below(12)).map(|_| self.note()).collect();
-            Rhythm::Custom(Pattern::new(notes).unwrap())
-        } else {
-            let main = 1 + self.below(16) as u8;
-            let secondary = 1 + self.below(16) as u8;
-            let span = self.pick(&[PolyrhythmSpan::Beat, PolyrhythmSpan::Bar]);
-            Rhythm::Polyrhythm(Polyrhythm::new(main, secondary, span).unwrap())
-        };
-        BarPlan::new(signature, &rhythm, Accents::NONE).unwrap()
-    }
-}
-
-const UNITS_PER_BEAT: u32 = 720_720;
-
-/// This length as a whole number of 1/720,720ths of a beat.
-fn count_units(length: Beats) -> u128 {
-    let unit = Beats::ONE.divided_by(UNITS_PER_BEAT).unwrap();
-    let (mut left, mut count) = (length, 0);
-    for power in (0..32).rev() {
-        let step = unit * (1 << power);
-        while left >= step {
-            left = left - step;
-            count += 1 << power;
-        }
-    }
-    assert_eq!(left, Beats::ZERO);
-    count
 }
 
 /// Time is the sum of (beats played at a tempo) / tempo. Over this common denominator every term

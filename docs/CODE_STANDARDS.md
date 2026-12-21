@@ -17,9 +17,10 @@ engine/                     Rust workspace
       polyrhythm.rs
       subdivision.rs        The built-in subdivisions
       bar.rs                One bar as a list of clicks
+      bar_queue.rs          The playing bar, and the one waiting to replace it
       timeline.rs           Exact click positions across tempo changes
       practice.rs           Speed trainer steps and bar counting
-      transport.rs          Start, stop, count-in, speed trainer, timer
+      transport.rs          Start, stop, practice tools, changes while playing
     core/tests/             Exact timing, practice tools, and comparison with the Qt app
     audio/src/
       sounds.rs             Loading, trimming, resampling

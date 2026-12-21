@@ -51,6 +51,11 @@ impl BarCounter {
         self.whole_bars
     }
 
+    /// Forgets an unfinished bar, because a different one starts here.
+    pub(crate) fn drop_part(&mut self) {
+        self.part = Beats::ZERO;
+    }
+
     /// The count after playing for this much longer.
     #[must_use]
     pub(crate) fn after(self, played: Beats, beats_per_bar: u8) -> Self {

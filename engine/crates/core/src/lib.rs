@@ -5,6 +5,7 @@
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
 mod bar;
+mod bar_queue;
 mod beats;
 mod error;
 mod meter;

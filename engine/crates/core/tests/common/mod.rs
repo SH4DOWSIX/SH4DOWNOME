@@ -1,11 +1,13 @@
 //! Shared by the timing tests. Each test file uses only some of it.
 #![allow(dead_code)]
 
+pub mod random;
+
 use std::fmt::Arguments;
 
 use sh4downome_core::{
-    Accents, BarPlan, Note, NoteLength, NoteValue, Pattern, Rhythm, SamplePosition, SampleRate,
-    Stroke, Tempo, TimeSignature, Transport, TransportEvent, built_in_subdivisions,
+    Accents, BarPlan, Beats, Note, NoteLength, NoteValue, Pattern, Rhythm, SamplePosition,
+    SampleRate, Stroke, Tempo, TimeSignature, Transport, TransportEvent, built_in_subdivisions,
 };
 
 /// An exact position in samples. Kept as a fraction, so adding to it never rounds.
@@ -27,6 +29,10 @@ impl Fraction {
         let total = self.bottom * bottom;
         let shared = greatest_common_divisor(sum, total);
         Self::new(sum / shared, total / shared)
+    }
+
+    pub fn times(self, top: u128, bottom: u128) -> Self {
+        Self::new(self.top * top, self.bottom * bottom)
     }
 }
 
@@ -91,4 +97,21 @@ pub fn play(transport: &mut Transport, until: SamplePosition, block: u64) -> Vec
         }
     }
     events
+}
+
+pub const UNITS_PER_BEAT: u32 = 720_720;
+
+/// This length as a whole number of 1/720,720ths of a beat.
+pub fn count_units(length: Beats) -> u128 {
+    let unit = Beats::ONE.divided_by(UNITS_PER_BEAT).unwrap();
+    let (mut left, mut count) = (length, 0);
+    for power in (0..32).rev() {
+        let step = unit * (1 << power);
+        while left >= step {
+            left = left - step;
+            count += 1 << power;
+        }
+    }
+    assert_eq!(left, Beats::ZERO);
+    count
 }

@@ -98,3 +98,42 @@ fn playing_with_every_practice_tool_leaves_memory_alone() {
     assert_eq!(calls, 0);
     assert!(events > 500, "only {events} events");
 }
+
+#[test]
+fn changes_while_playing_leave_memory_alone() {
+    const CHANGES: usize = 200;
+    // Bars are built, and freed, away from the audio thread.
+    let mut waiting: Vec<BarPlan> = (0..CHANGES)
+        .map(|index| polyrhythm_bar(1 + (index % 16) as u8, 3))
+        .collect();
+    let mut finished = Vec::with_capacity(CHANGES);
+    let mut transport = new_transport();
+
+    let calls = memory_calls(|| {
+        transport.start(all_tools());
+        for index in 0_u16.. {
+            let Some(bar) = waiting.pop() else {
+                break;
+            };
+            let bpm = Tempo::new(1 + index % 300).unwrap_or(Tempo::MAX);
+            finished.extend(if index % 2 == 0 {
+                transport.change_bar(bar)
+            } else {
+                transport.change_section(bar, bpm)
+            });
+            transport.change_tempo(bpm);
+            transport.change_accents(Accents::NONE.with(1, true));
+            // Some bars get to play, and some are replaced first.
+            for _ in 0..index % 50 {
+                transport.next_event(SamplePosition(u64::MAX));
+            }
+            if index % 40 == 39 {
+                transport.stop();
+                transport.start(all_tools());
+            }
+        }
+    });
+    assert_eq!(calls, 0);
+    // The transport still holds the bar it is playing and one more.
+    assert_eq!(finished.len(), CHANGES - 1);
+}

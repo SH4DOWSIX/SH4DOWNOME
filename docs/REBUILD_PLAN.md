@@ -60,7 +60,7 @@ Dart never triggers a click. It sends commands and draws what the engine reports
 - The audio thread never locks, allocates or frees memory, reads files or logs. Commands and events use fixed-size lock-free queues.
 - Click positions are calculated as exact fractions from the last tempo change, never by adding up rounded beat lengths. Rounding can then never build up.
 - Every click sound is trimmed so its attack starts at the click position. The current sound files start with different amounts of silence.
-- Tempo, accent, volume and sound changes apply without stopping. Tempo and accents apply at the next click. Time signature, subdivision and polyrhythm changes apply at the next bar.
+- Tempo, accent, volume and sound changes apply without stopping. Tempo and accents apply at the next note or rest. Time signature, subdivision, polyrhythm and section changes apply at the next bar, or the next time a custom pattern starts. Tempo and accent changes made after choosing another section belong to that section.
 - The speed trainer, count-in and practice timer run inside the engine, so they stay exact with the screen off.
 - Stop and device changes use a short fade, so there is no pop.
 - Overlapping clicks go through a limiter, so they cannot distort.
@@ -191,4 +191,5 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
 | Which Android phone to test on | Phase 3 |
+| What happens when the count-in, speed trainer or timer is changed during playback. For now the engine uses the settings from when playback started. The Qt app stops playback when speed trainer values change or it is switched off | Phase 5 |
 | Whether the unused pendulum view should become a Beat Window style. It is left out unless wanted | Phase 4 |
