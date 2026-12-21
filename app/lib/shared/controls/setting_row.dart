@@ -9,20 +9,22 @@ class SettingRow extends StatelessWidget {
     required this.label,
     required this.child,
     this.explanation,
+    this.height = 56,
     super.key,
   });
-
-  static const _height = 56.0;
 
   final String label;
   final String? explanation;
   final Widget child;
 
+  /// At least, above the line below it.
+  final double height;
+
   @override
   Widget build(BuildContext context) {
     final explanation = this.explanation;
     return Container(
-      constraints: const BoxConstraints(minHeight: _height),
+      constraints: BoxConstraints(minHeight: height + 1),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.lines)),
       ),
@@ -70,6 +72,8 @@ class SwitchRow extends StatelessWidget {
       child: SettingRow(
         label: label,
         explanation: explanation,
+        // In the designs, a switch is a button that holds its line within 56 pixels.
+        height: 55,
         child: _Switch(isOn: isOn),
       ),
     );
