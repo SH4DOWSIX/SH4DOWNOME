@@ -29,6 +29,10 @@ class RustEngine implements Engine {
   void start(Practice practice) => api.start(practice: practice);
 
   @override
+  void changePractice(Practice practice) =>
+      api.changePractice(practice: practice);
+
+  @override
   void stop() => api.stop();
 
   @override

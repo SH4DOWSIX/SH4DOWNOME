@@ -114,6 +114,13 @@ fn every_command_reaches_the_mixer() {
         Command::ChangeSection(quarters(&[2]), tempo(77)),
         &mut |m| drop(m.change_section(quarters(&[2]), tempo(77))),
     );
+    let practice = Practice {
+        timer_seconds: NonZeroU32::new(3),
+        ..start
+    };
+    compare(Command::ChangePractice(practice), &mut |m| {
+        m.change_practice(practice);
+    });
     compare(Command::Stop, &mut |m| m.stop());
 }
 

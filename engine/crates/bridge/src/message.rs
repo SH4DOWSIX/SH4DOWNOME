@@ -65,7 +65,8 @@ fn status_words(status: &Status, now_us: i64) -> Vec<String> {
     let mut words = vec![
         "status".to_owned(),
         status.is_playing.to_string(),
-        or_none(status.started_at_us.map(|start| start - now_us)),
+        or_none(status.timer_from_us.map(|from| from - now_us)),
+        status.has_trainer_tempo.to_string(),
         status.bar_id.to_string(),
         status.practice.has_count_in.to_string(),
         or_none(status.practice.timer_seconds),
@@ -211,7 +212,8 @@ impl<'a, I: Iterator<Item = &'a str>> Words<'a, I> {
         let now_us = self.now_us;
         Some(Status {
             is_playing: self.value()?,
-            started_at_us: self.optional(|word| now_us.checked_add(word.parse().ok()?))?,
+            timer_from_us: self.optional(|word| now_us.checked_add(word.parse().ok()?))?,
+            has_trainer_tempo: self.value()?,
             bar_id: self.value()?,
             practice: Practice {
                 has_count_in: self.value()?,
@@ -344,7 +346,8 @@ mod tests {
     fn a_full_status() -> Status {
         Status {
             is_playing: true,
-            started_at_us: Some(400),
+            timer_from_us: Some(400),
+            has_trainer_tempo: true,
             section: Some(Section {
                 label: "50% slower,  then\nfast - ♪".to_owned(),
                 bpm: 43,
@@ -400,12 +403,12 @@ mod tests {
     }
 
     #[test]
-    fn the_start_keeps_its_moment_on_another_clock() {
+    fn the_timer_keeps_its_moment_on_another_clock() {
         let line = Message::Status(a_full_status()).to_line(500);
         let Some(Message::Status(status)) = Message::from_line(&line, 2_000) else {
             panic!("not a status");
         };
-        assert_eq!(status.started_at_us, Some(1_900));
+        assert_eq!(status.timer_from_us, Some(1_900));
     }
 
     #[test]

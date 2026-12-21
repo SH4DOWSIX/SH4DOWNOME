@@ -302,6 +302,8 @@ struct Model {
     bpm: u16,
     next_bpm: Option<u16>,
     practice: Practice,
+    /// Takes over at the next bar.
+    next_speed_trainer: Option<Option<SpeedTrainer>>,
     /// The length and beats per bar of each bar since the last step.
     played: Vec<(Beats, u8)>,
     next: ModelNext,
@@ -362,6 +364,10 @@ impl Model {
     }
 
     fn step_up_or_begin(&mut self) {
+        if let Some(speed_trainer) = self.next_speed_trainer.take() {
+            self.practice.speed_trainer = speed_trainer;
+            self.played.clear();
+        }
         let counts_in = match self.next {
             ModelNext::Start => true,
             ModelNext::CountIn(_) => false,
@@ -423,7 +429,7 @@ fn change_something(
     model: &mut Model,
 ) {
     let bpm = random.pick(tempos);
-    match random.below(4) {
+    match random.below(5) {
         0 => {
             engine.change_tempo(tempo(bpm));
             match &mut model.waiting {
@@ -442,10 +448,26 @@ fn change_something(
             let section_bpm = model.waiting.take().and_then(|(_, bpm)| bpm);
             model.waiting = Some((bar, section_bpm));
         }
-        _ => {
+        3 => {
             let bar = random.bar();
             let _ = engine.change_section(bar.clone(), tempo(bpm));
             model.waiting = Some((bar, Some(bpm)));
+        }
+        _ => {
+            // Only with tempos in tens, which the trainer keeps.
+            let mut practice = random_practice(random);
+            if !tempos.contains(&10) {
+                practice.speed_trainer = None;
+            }
+            // Any sample will do: without a timer, it is not used.
+            engine.change_practice(practice, SamplePosition(0));
+            let chosen = model
+                .next_speed_trainer
+                .unwrap_or(model.practice.speed_trainer);
+            if practice.speed_trainer != chosen {
+                model.next_speed_trainer = Some(practice.speed_trainer);
+            }
+            model.practice.count_in = practice.count_in;
         }
     }
 }
@@ -483,6 +505,7 @@ fn thousands_of_random_sessions_play_every_note_once_in_order() {
             bpm,
             next_bpm: None,
             practice,
+            next_speed_trainer: None,
             played: Vec::new(),
             next: ModelNext::Start,
             now: Fraction::ZERO,

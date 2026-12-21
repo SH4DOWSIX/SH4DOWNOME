@@ -12,7 +12,7 @@ void main() {
   FakeEngine engineAtSecondBar() => FakeEngine(
     status: statusWith(
       isPlaying: true,
-      startedAtUs: 0,
+      timerFromUs: 0,
       section: designPiece.section,
       practice: const Practice(
         hasCountIn: false,

@@ -41,7 +41,7 @@ void main() {
     engine.show(
       statusWith(
         isPlaying: true,
-        startedAtUs: second,
+        timerFromUs: second,
         practice: const Practice(hasCountIn: false, timerSeconds: 60),
       ),
     );

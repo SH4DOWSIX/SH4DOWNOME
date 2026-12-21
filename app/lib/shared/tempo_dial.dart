@@ -26,10 +26,8 @@ class TempoDial extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hasSpeedTrainer = ref.watch(
-      statusProvider.select(
-        (status) => status.value?.practice.speedTrainer != null,
-      ),
+    final hasTrainerTempo = ref.watch(
+      statusProvider.select((status) => status.value?.hasTrainerTempo ?? false),
     );
     final stoppedBar = ref.read(engineProvider).barOf(section);
     return PlayheadBuilder(
@@ -48,7 +46,7 @@ class TempoDial extends ConsumerWidget {
             top: size.numberTop,
             child: _Tempo(
               // The speed trainer has a tempo of its own.
-              bpm: hasSpeedTrainer
+              bpm: hasTrainerTempo
                   ? playhead?.beat.bpm ?? section.bpm
                   : section.bpm,
               size: size,

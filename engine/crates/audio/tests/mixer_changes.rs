@@ -123,6 +123,54 @@ fn stopping_cancels_a_start_that_is_waiting() {
 }
 
 #[test]
+fn a_timer_set_while_playing_fades_out_from_the_exact_sample() {
+    for block in [1, 480, 4_096] {
+        let mut mixer = mixer(HZ, SoundSet::Metal, 90, quarters(&[0]), 120);
+        mixer.start(Practice::default());
+        render(&mut mixer, 10_007);
+        mixer.change_practice(Practice {
+            timer_seconds: NonZeroU32::new(1),
+            ..Practice::default()
+        });
+        let (_, events) = render_in_blocks(&mut mixer, 60_000, std::iter::repeat(block));
+        let set = events.first().unwrap();
+        assert!(matches!(set.event, TransportEvent::TimerSet(_)));
+        assert_eq!(set.heard_at.0 as usize, 10_007 + delay(HZ));
+        let end = events.last().unwrap();
+        assert!(matches!(end.event, TransportEvent::TimerEnded(_)));
+        assert_eq!(
+            end.heard_at.0 - set.heard_at.0,
+            u64::from(HZ),
+            "blocks of {block}"
+        );
+        assert!(!mixer.is_playing());
+    }
+}
+
+#[test]
+fn practice_tools_changed_before_playback_begins_are_used_from_its_start() {
+    let mut mixer = mixer(HZ, SoundSet::Metal, 90, quarters(&[0]), 120);
+    mixer.start(Practice::default());
+    render(&mut mixer, 10_000);
+    // Playback begins with the next block, or after the fade if a click can still be heard.
+    mixer.start(Practice::default());
+    mixer.change_practice(Practice {
+        timer_seconds: NonZeroU32::new(1),
+        ..Practice::default()
+    });
+    let (_, events) = render_in_blocks(&mut mixer, 60_000, std::iter::repeat(512));
+    assert!(
+        !events
+            .iter()
+            .any(|e| matches!(e.event, TransportEvent::TimerSet(_)))
+    );
+    assert!(matches!(
+        events.last().unwrap().event,
+        TransportEvent::TimerEnded(_)
+    ));
+}
+
+#[test]
 fn the_timer_fades_out_from_the_exact_sample() {
     // The last click starts 20 ms before the timer ends.
     let mut mixer = mixer(

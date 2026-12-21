@@ -76,7 +76,7 @@ void main() {
     final engine = FakeEngine(
       status: statusWith(
         isPlaying: true,
-        startedAtUs: 0,
+        timerFromUs: 0,
         practice: const Practice(
           hasCountIn: true,
           timerSeconds: 300,

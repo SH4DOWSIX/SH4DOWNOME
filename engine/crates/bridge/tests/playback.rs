@@ -154,12 +154,63 @@ fn the_status_says_when_the_first_click_is_heard() {
     playback.start(practice).unwrap();
     let first = next(&beats);
     assert!(first.is_count_in);
-    let started = wait_for(&status, |status| status.started_at_us.is_some());
-    assert_eq!(started.started_at_us, Some(first.heard_at_us));
+    let started = wait_for(&status, |status| status.timer_from_us.is_some());
+    assert_eq!(started.timer_from_us, Some(first.heard_at_us));
     assert_eq!(started.practice, practice);
     playback.stop();
     let stopped = wait_for(&status, |status| !status.is_playing);
-    assert_eq!(stopped.started_at_us, None);
+    assert_eq!(stopped.timer_from_us, None);
+}
+
+#[test]
+fn a_timer_set_while_playing_counts_from_then() {
+    let (playback, news) = open(300, 2).unwrap();
+    let status = status_of(&news);
+    let beats = beats_of(&news);
+    playback.start(Practice::default()).unwrap();
+    let first = next(&beats);
+    wait_for(&status, |status| {
+        status.timer_from_us == Some(first.heard_at_us)
+    });
+    let practice = Practice {
+        timer_seconds: Some(600),
+        ..Practice::default()
+    };
+    playback.change_practice(practice).unwrap();
+    let set = wait_for(&status, |status| {
+        status
+            .timer_from_us
+            .is_some_and(|from| from > first.heard_at_us)
+    });
+    assert_eq!(set.practice, practice);
+    assert!(set.is_playing);
+}
+
+#[test]
+fn the_tempo_of_a_speed_trainer_switched_off_is_kept_until_it_is_changed() {
+    let (playback, news) = open(200, 1).unwrap();
+    let beats = beats_of(&news);
+    let status = status_of(&news);
+    let practice = Practice {
+        speed_trainer: Some(SpeedTrainer {
+            bars_per_step: 1,
+            step_bpm: 50,
+            highest_bpm: 250,
+        }),
+        ..Practice::default()
+    };
+    playback.start(practice).unwrap();
+    assert!((0..5).any(|_| next(&beats).bpm == 250));
+    playback.change_practice(Practice::default()).unwrap();
+    let off = wait_for(&status, |status| {
+        status.is_playing && status.practice.speed_trainer.is_none()
+    });
+    assert!(off.has_trainer_tempo);
+    assert!((0..5).all(|_| next(&beats).bpm == 250));
+
+    playback.change_tempo(220).unwrap();
+    let changed = wait_for(&status, |status| !status.has_trainer_tempo);
+    assert_eq!(bpm_of(&changed), Some(220));
 }
 
 #[test]
@@ -259,6 +310,15 @@ fn impossible_values_are_refused() {
     assert!(playback.change_section(section(301, 4)).is_err());
     assert!(playback.change_section(section(120, 33)).is_err());
     assert!(playback.change_rhythm(section(120, 33)).is_err());
+    let too_fast = Practice {
+        speed_trainer: Some(SpeedTrainer {
+            bars_per_step: 1,
+            step_bpm: 1,
+            highest_bpm: 301,
+        }),
+        ..Practice::default()
+    };
+    assert!(playback.change_practice(too_fast).is_err());
 }
 
 #[test]

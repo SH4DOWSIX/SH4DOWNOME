@@ -29,6 +29,21 @@ void main() {
       expect(beat.heardAtUs, greaterThan(beats[index - 1].heardAtUs));
     }
 
+    const timer = Practice(hasCountIn: false, timerSeconds: 600);
+    engine.changePractice(timer);
+    await expectLater(
+      engine.watchStatus(),
+      emitsThrough(
+        isA<Status>()
+            .having((status) => status.practice, 'practice', timer)
+            .having(
+              (status) => status.timerFromUs,
+              'timerFromUs',
+              greaterThan(beats.first.heardAtUs),
+            ),
+      ),
+    );
+
     engine
       ..changeTempo(90)
       ..stop();

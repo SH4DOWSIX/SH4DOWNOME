@@ -26,6 +26,10 @@ abstract interface class Engine {
   /// Starts from the first beat.
   void start(Practice practice);
 
+  /// Applies while playing: a new timer value counts from now, and the speed trainer starts or
+  /// stops at the next bar. While stopped, the next start brings them.
+  void changePractice(Practice practice);
+
   void stop();
 
   /// Applies from the next note.

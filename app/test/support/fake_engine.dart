@@ -36,19 +36,44 @@ class FakeEngine implements Engine {
   @override
   void start(Practice practice) {
     commands.add('start');
-    show(_status.copyWith(isPlaying: true, practice: practice));
+    show(
+      _status.copyWith(
+        isPlaying: true,
+        practice: practice,
+        hasTrainerTempo: practice.speedTrainer != null,
+      ),
+    );
+  }
+
+  @override
+  void changePractice(Practice practice) {
+    commands.add('practice ${describe(practice)}');
+    if (!_status.isPlaying) return;
+    show(
+      _status.copyWith(
+        practice: practice,
+        hasTrainerTempo:
+            _status.hasTrainerTempo || practice.speedTrainer != null,
+      ),
+    );
   }
 
   @override
   void stop() {
     commands.add('stop');
-    show(_status.copyWith(isPlaying: false));
+    show(_status.copyWith(isPlaying: false, hasTrainerTempo: false));
   }
 
   @override
   void changeTempo(int bpm) {
     commands.add('tempo $bpm');
-    show(_status.copyWith(section: _status.section?.copyWith(bpm: bpm)));
+    if (_status.isPlaying && _status.practice.speedTrainer != null) return;
+    show(
+      _status.copyWith(
+        section: _status.section?.copyWith(bpm: bpm),
+        hasTrainerTempo: false,
+      ),
+    );
   }
 
   @override
@@ -164,15 +189,29 @@ Section sectionWith({
   isCustom: false,
 );
 
+/// As short as the commands list can have it: `count-in, 5:00, +2/4 to 180`.
+String describe(Practice practice) {
+  final timer = practice.timerSeconds;
+  final trainer = practice.speedTrainer;
+  return [
+    if (practice.hasCountIn) 'count-in',
+    if (timer != null) '${timer ~/ 60}:${'${timer % 60}'.padLeft(2, '0')}',
+    if (trainer != null)
+      '+${trainer.stepBpm}/${trainer.barsPerStep} to ${trainer.highestBpm}',
+  ].join(', ');
+}
+
 Status statusWith({
   bool isPlaying = false,
   Section? section = firstSection,
   Practice practice = const Practice(hasCountIn: false),
-  int? startedAtUs,
+  int? timerFromUs,
+  bool hasTrainerTempo = false,
   String? message,
 }) => Status(
   isPlaying: isPlaying,
-  startedAtUs: startedAtUs,
+  timerFromUs: timerFromUs,
+  hasTrainerTempo: hasTrainerTempo,
   section: section,
   barId: 1,
   practice: practice,
@@ -187,11 +226,13 @@ extension on Status {
     Section? section,
     int? barId,
     Practice? practice,
+    bool? hasTrainerTempo,
     bool? isBeatWindowOpen,
     bool? isBeatWindowOnTop,
   }) => Status(
     isPlaying: isPlaying ?? this.isPlaying,
-    startedAtUs: startedAtUs,
+    timerFromUs: timerFromUs,
+    hasTrainerTempo: hasTrainerTempo ?? this.hasTrainerTempo,
     section: section ?? this.section,
     barId: barId ?? this.barId,
     practice: practice ?? this.practice,

@@ -69,7 +69,25 @@ impl Playback {
         let command = Command::Start(practice.try_into().map_err(in_words)?);
         self.send(command, move |status| {
             status.is_playing = true;
-            status.started_at_us = None;
+            status.timer_from_us = None;
+            status.has_trainer_tempo = practice.speed_trainer.is_some();
+            status.practice = practice;
+        });
+        Ok(())
+    }
+
+    /// Changes the practice tools while playing. While stopped, the next start brings them.
+    pub fn change_practice(&self, practice: Practice) -> Result<(), String> {
+        let command = Command::ChangePractice(practice.try_into().map_err(in_words)?);
+        self.send(command, move |status| {
+            if !status.is_playing {
+                return;
+            }
+            if practice.timer_seconds != status.practice.timer_seconds {
+                // The player tells when the new one counts from.
+                status.timer_from_us = None;
+            }
+            status.has_trainer_tempo |= practice.speed_trainer.is_some();
             status.practice = practice;
         });
         Ok(())
@@ -86,9 +104,11 @@ impl Playback {
         self.send(Command::ChangeTempo(tempo), move |status| {
             // While the speed trainer runs, the section keeps its own tempo.
             let has_speed_trainer = status.is_playing && status.practice.speed_trainer.is_some();
-            if let Some(section) = &mut status.section
-                && !has_speed_trainer
-            {
+            if has_speed_trainer {
+                return;
+            }
+            status.has_trainer_tempo = false;
+            if let Some(section) = &mut status.section {
                 section.bpm = bpm;
             }
         });
@@ -99,10 +119,12 @@ impl Playback {
     pub fn change_section(&self, section: Section) -> Result<(), String> {
         let tempo = section.tempo().map_err(in_words)?;
         let (plan, bar_id) = self.next_plan(&section)?;
-        self.send(
-            Command::ChangeSection(plan, tempo),
-            take_over(section, bar_id),
-        );
+        let take_over = take_over(section, bar_id);
+        self.send(Command::ChangeSection(plan, tempo), move |status| {
+            // The speed trainer carries on from the section's tempo, if it is on.
+            status.has_trainer_tempo = status.is_playing && status.practice.speed_trainer.is_some();
+            take_over(status);
+        });
         Ok(())
     }
 
@@ -186,7 +208,8 @@ fn take_over(section: Section, bar_id: u32) -> impl FnOnce(&mut Status) {
 
 fn announce_stop(status: &mut Status) {
     status.is_playing = false;
-    status.started_at_us = None;
+    status.timer_from_us = None;
+    status.has_trainer_tempo = false;
 }
 
 fn announce_event(event: PlayerEvent, news: &News) {
@@ -199,6 +222,9 @@ fn announce_event(event: PlayerEvent, news: &News) {
                 }
                 news.report(&beat);
             }
+            TransportEvent::TimerSet(_) => news.change_status(|status| {
+                status.timer_from_us = Some(us_on_clock(heard_at));
+            }),
             TransportEvent::TimerEnded(_) => news.change_status(announce_stop),
         },
         PlayerEvent::StoppedBySleep => news.change_status(|status| {
@@ -214,8 +240,8 @@ fn announce_event(event: PlayerEvent, news: &News) {
 
 fn announce_first(beat: &Beat, status: &mut Status) {
     // The count-in comes before the first bar. Later speed trainer steps count from 0 again.
-    if status.is_playing && status.started_at_us.is_none() {
-        status.started_at_us = Some(beat.heard_at_us);
+    if status.is_playing && status.timer_from_us.is_none() {
+        status.timer_from_us = Some(beat.heard_at_us);
     }
 }
 

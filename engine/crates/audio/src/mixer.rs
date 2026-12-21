@@ -95,6 +95,17 @@ impl Mixer {
         OutputPosition(self.mixed)
     }
 
+    /// See [`Transport::change_practice`]. Playback that waits to start gets these practice tools.
+    pub fn change_practice(&mut self, practice: Practice) {
+        match &mut self.waiting {
+            Some(waiting) => *waiting = practice,
+            None => {
+                let now = SamplePosition(self.mixed - self.began);
+                self.transport.change_practice(practice, now);
+            }
+        }
+    }
+
     /// Changes the volume, also of clicks that can already be heard.
     pub fn change_volume(&mut self, volume: Volume) {
         self.volume.change(volume);
@@ -216,6 +227,7 @@ impl Mixer {
                 Stroke::Normal => self.voices.start(self.sound_set, false),
                 Stroke::Rest => {}
             },
+            TransportEvent::TimerSet(_) => {}
             TransportEvent::TimerEnded(_) => self.fade_out(),
         }
     }
@@ -251,6 +263,6 @@ impl Mixer {
 const fn sample_of(event: TransportEvent) -> SamplePosition {
     match event {
         TransportEvent::Note(note) => note.sample,
-        TransportEvent::TimerEnded(sample) => sample,
+        TransportEvent::TimerSet(sample) | TransportEvent::TimerEnded(sample) => sample,
     }
 }

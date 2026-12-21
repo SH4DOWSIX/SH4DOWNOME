@@ -51,7 +51,7 @@ impl Reports {
         });
         match event {
             TransportEvent::TimerEnded(_) => self.send_end(heard),
-            TransportEvent::Note(_) => {
+            TransportEvent::Note(_) | TransportEvent::TimerSet(_) => {
                 // Lost if nobody has been listening for a long time.
                 let _ = self.events.push(heard);
             }

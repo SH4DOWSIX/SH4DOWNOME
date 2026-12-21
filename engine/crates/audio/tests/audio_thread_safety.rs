@@ -212,6 +212,11 @@ fn the_callback_leaves_memory_alone_whatever_it_is_told() {
             SoundSet::ALL[usize::from(index) % SoundSet::ALL.len()],
         ));
         match index % 40 {
+            10 => controls.send(Command::ChangePractice(Practice {
+                timer_seconds: NonZeroU32::new(u32::from(index)),
+                ..all_tools()
+            })),
+            30 => controls.send(Command::ChangePractice(Practice::default())),
             20 | 0 => controls.send(Command::Start(all_tools())),
             39 => controls.send(Command::Stop),
             _ => {}

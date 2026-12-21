@@ -48,7 +48,7 @@ fn notes(events: &[TransportEvent]) -> Vec<PlayedNote> {
         .iter()
         .filter_map(|event| match event {
             TransportEvent::Note(note) => Some(*note),
-            TransportEvent::TimerEnded(_) => None,
+            TransportEvent::TimerSet(_) | TransportEvent::TimerEnded(_) => None,
         })
         .collect()
 }
@@ -277,4 +277,160 @@ fn all_practice_tools_work_together_whatever_the_block_size() {
     for block in [2, 64, 441, 8_192, LONG_ENOUGH.0] {
         assert_eq!(events_with(block), expected, "blocks of {block}");
     }
+}
+
+/// Plays up to `now`, changes the practice tools there, and plays on.
+fn changed_at(
+    transport: &mut Transport,
+    now: SamplePosition,
+    practice: Practice,
+) -> (Vec<TransportEvent>, Vec<TransportEvent>) {
+    let before = play(transport, now, 512);
+    transport.change_practice(practice, now);
+    let after = play_from(transport, now, LONG_ENOUGH);
+    (before, after)
+}
+
+/// As [`play`], from a sample other than 0.
+fn play_from(
+    transport: &mut Transport,
+    from: SamplePosition,
+    until: SamplePosition,
+) -> Vec<TransportEvent> {
+    let mut events = Vec::new();
+    let mut block_end = from.0;
+    while block_end < until.0 {
+        block_end = (block_end + 512).min(until.0);
+        while let Some(event) = transport.next_event(SamplePosition(block_end)) {
+            events.push(event);
+        }
+    }
+    events
+}
+
+#[test]
+fn a_new_timer_counts_from_the_moment_it_is_set() {
+    for (from, to) in [(None, 2), (Some(60), 2), (Some(1), 3)] {
+        let mut transport = transport(plain_bar(4, 4), 120);
+        transport.start(Practice {
+            timer_seconds: from.and_then(NonZeroU32::new),
+            ..Practice::default()
+        });
+        let now = SamplePosition(u64::from(RATE) / 3);
+        let (_, after) = changed_at(&mut transport, now, timer(to));
+        let end = SamplePosition(now.0 + u64::from(to) * u64::from(RATE));
+        assert_eq!(
+            after.first(),
+            Some(&TransportEvent::TimerSet(now)),
+            "{from:?}"
+        );
+        assert_eq!(
+            after.last(),
+            Some(&TransportEvent::TimerEnded(end)),
+            "{from:?}"
+        );
+        assert!(!transport.is_playing());
+    }
+}
+
+#[test]
+fn a_timer_switched_off_while_playing_never_stops_playback() {
+    let mut transport = transport(plain_bar(4, 4), 120);
+    transport.start(timer(1));
+    let (_, after) = changed_at(&mut transport, SamplePosition(100), Practice::default());
+    assert_eq!(notes(&after).len(), 239);
+    assert!(transport.is_playing());
+}
+
+#[test]
+fn an_unchanged_timer_goes_on_counting_from_the_start() {
+    let mut transport = transport(plain_bar(4, 4), 120);
+    transport.start(timer(2));
+    let practice = Practice {
+        count_in: true,
+        ..timer(2)
+    };
+    let (_, after) = changed_at(&mut transport, SamplePosition(100), practice);
+    let end = SamplePosition(2 * u64::from(RATE));
+    assert_eq!(after.last(), Some(&TransportEvent::TimerEnded(end)));
+    assert!(!after.contains(&TransportEvent::TimerSet(SamplePosition(100))));
+}
+
+#[test]
+fn practice_tools_changed_while_stopped_wait_for_the_start() {
+    let mut transport = transport(plain_bar(4, 4), 120);
+    transport.change_practice(timer(1), SamplePosition(0));
+    transport.start(Practice::default());
+    assert!(notes(&play(&mut transport, LONG_ENOUGH, 512)).len() > 2);
+    assert!(transport.is_playing());
+}
+
+#[test]
+fn a_speed_trainer_switched_on_counts_from_the_next_bar() {
+    let mut transport = transport(plain_bar(4, 4), 120);
+    transport.start(Practice::default());
+    // In the middle of the second bar.
+    let now = SamplePosition(u64::from(RATE) * 5 / 2 + 1);
+    let (before, after) = changed_at(&mut transport, now, trainer(1, 10, 300));
+    let mut all = notes(&before);
+    all.extend(notes(&after));
+    assert_stretches(&all, &[(12, 1, 120), (4, 1, 130), (4, 1, 140)]);
+    assert_eq!(all[8].place, Place::Bar { bar: 0, note: 0 });
+}
+
+#[test]
+fn a_speed_trainer_switched_off_keeps_the_tempo_until_playback_stops() {
+    let mut transport = transport(plain_bar(2, 4), 100);
+    transport.start(trainer(1, 10, 300));
+    // In the middle of the third bar, at 120. It stops before stepping up again.
+    let now = SamplePosition(u64::from(RATE) * 3);
+    let (before, after) = changed_at(&mut transport, now, Practice::default());
+    let mut all = notes(&before);
+    all.extend(notes(&after).into_iter().take(10));
+    assert_stretches(&all, &[(2, 1, 100), (2, 1, 110), (12, 1, 120)]);
+
+    transport.start(Practice::default());
+    assert_eq!(
+        notes(&play(&mut transport, SamplePosition(1), 512))[0]
+            .tempo
+            .bpm(),
+        100
+    );
+}
+
+#[test]
+fn a_tempo_changed_after_switching_the_speed_trainer_off_belongs_to_the_section() {
+    let mut transport = transport(plain_bar(2, 4), 100);
+    transport.start(trainer(1, 10, 300));
+    let _ = play(&mut transport, SamplePosition(100), 512);
+    transport.change_practice(Practice::default(), SamplePosition(100));
+    transport.change_tempo(tempo(150));
+    transport.start(Practice::default());
+    assert_eq!(
+        notes(&play(&mut transport, SamplePosition(1), 512))[0]
+            .tempo
+            .bpm(),
+        150
+    );
+}
+
+#[test]
+fn a_count_in_switched_on_plays_before_the_next_step() {
+    let mut transport = transport(plain_bar(2, 4), 100);
+    transport.start(trainer(2, 10, 300));
+    let practice = Practice {
+        count_in: true,
+        ..trainer(2, 10, 300)
+    };
+    let (before, after) = changed_at(&mut transport, SamplePosition(100), practice);
+    let mut all = notes(&before);
+    all.extend(notes(&after).into_iter().take(9));
+    let count_in: Vec<usize> = all
+        .iter()
+        .enumerate()
+        .filter(|(_, note)| matches!(note.place, Place::CountIn { .. }))
+        .map(|(index, _)| index)
+        .collect();
+    assert_eq!(count_in, [4, 5]);
+    assert_stretches(&all, &[(4, 1, 100), (6, 1, 110)]);
 }

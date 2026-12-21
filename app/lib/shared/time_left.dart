@@ -43,7 +43,7 @@ class _TimeLeftBuilderState extends ConsumerState<TimeLeftBuilder>
 
   static _Run? _runOf(Status? status) {
     final seconds = status?.practice.timerSeconds;
-    final start = status?.startedAtUs;
+    final start = status?.timerFromUs;
     if (seconds == null || start == null) return null;
     return (startUs: start, seconds: seconds);
   }

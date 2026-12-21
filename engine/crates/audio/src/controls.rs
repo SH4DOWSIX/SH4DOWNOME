@@ -17,6 +17,7 @@ use crate::sounds::SoundSet;
 pub enum Command {
     Start(Practice),
     Stop,
+    ChangePractice(Practice),
     ChangeVolume(Volume),
     ChangeSound(SoundSet),
     ChangeTempo(Tempo),

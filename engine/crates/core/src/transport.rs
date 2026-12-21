@@ -5,7 +5,7 @@ use crate::bar_queue::{BarQueue, Waiting};
 use crate::beats::Beats;
 use crate::meter::Accents;
 use crate::pattern::Stroke;
-use crate::practice::{BarCounter, Practice};
+use crate::practice::{BarCounter, Practice, SpeedTrainer};
 use crate::timeline::{SamplePosition, SampleRate, Tempo, Timeline};
 
 /// Plays bars one after another, and hands out each note with the sample where it starts.
@@ -53,6 +53,8 @@ pub struct Transport {
 pub enum TransportEvent {
     /// A note or rest starts.
     Note(PlayedNote),
+    /// The practice timer was set while playing, and counts from here.
+    TimerSet(SamplePosition),
     /// The practice timer reached zero, and playback stopped.
     TimerEnded(SamplePosition),
 }
@@ -97,6 +99,10 @@ struct Run {
     timeline: Timeline,
     /// When the timer reaches zero.
     ends_at: Option<SamplePosition>,
+    /// Where a timer set while playing counts from, until that is handed out.
+    timer_set_at: Option<SamplePosition>,
+    /// Takes over at the next bar. `Some(None)` switches the speed trainer off.
+    next_speed_trainer: Option<Option<SpeedTrainer>>,
     /// Where the current bar or count-in began.
     began: Beats,
     /// The bars finished since the last speed trainer step.
@@ -134,6 +140,8 @@ impl Transport {
             ends_at: practice
                 .timer_seconds
                 .map(|seconds| samples_in(seconds, self.sample_rate)),
+            timer_set_at: None,
+            next_speed_trainer: None,
             began: Beats::ZERO,
             bar_count: BarCounter::default(),
             next_tempo: None,
@@ -160,7 +168,7 @@ impl Transport {
         let for_waiting_section = self.bars.change_waiting_tempo(tempo);
         let mut speed_trainer_is_on = false;
         if let Some(run) = &mut self.run {
-            speed_trainer_is_on = run.practice.speed_trainer.is_some();
+            speed_trainer_is_on = run.chosen_speed_trainer().is_some();
             if !for_waiting_section {
                 run.next_tempo = Some(tempo);
             }
@@ -168,6 +176,33 @@ impl Transport {
         if for_waiting_section || !speed_trainer_is_on {
             self.tempo = tempo;
         }
+    }
+
+    /// Changes the practice tools while playing. While stopped, it does nothing, because each start
+    /// brings its own.
+    ///
+    /// `now` is the first sample that has not been played. A new timer value counts from there, and
+    /// a [`TransportEvent::TimerSet`] says so. The speed trainer starts, stops or changes at the next
+    /// bar, and counts bars from there. Once it stops, the tempo stays where it is. The count-in is
+    /// used at the next speed trainer step.
+    pub fn change_practice(&mut self, practice: Practice, now: SamplePosition) {
+        let Some(run) = &mut self.run else {
+            return;
+        };
+        if practice.timer_seconds != run.practice.timer_seconds {
+            run.practice.timer_seconds = practice.timer_seconds;
+            run.ends_at = practice.timer_seconds.map(|seconds| {
+                SamplePosition(
+                    now.0
+                        .saturating_add(samples_in(seconds, self.sample_rate).0),
+                )
+            });
+            run.timer_set_at = practice.timer_seconds.map(|_| now);
+        }
+        if practice.speed_trainer != run.chosen_speed_trainer() {
+            run.next_speed_trainer = Some(practice.speed_trainer);
+        }
+        run.practice.count_in = practice.count_in;
     }
 
     /// Changes which beats are accented, from the next note.
@@ -208,6 +243,9 @@ impl Transport {
             run.ends_at = run
                 .ends_at
                 .map(|end| end.at_other_rate(self.sample_rate, sample_rate));
+            run.timer_set_at = run
+                .timer_set_at
+                .map(|set| set.at_other_rate(self.sample_rate, sample_rate));
         }
         self.sample_rate = sample_rate;
     }
@@ -223,6 +261,13 @@ impl Transport {
     /// Call it until it returns `None`, with the end of the audio block being filled.
     pub fn next_event(&mut self, before: SamplePosition) -> Option<TransportEvent> {
         let run = self.run.as_mut()?;
+        if let Some(set) = run.timer_set_at {
+            if set >= before {
+                return None;
+            }
+            run.timer_set_at = None;
+            return Some(TransportEvent::TimerSet(set));
+        }
         let position = run.next_position(self.bars.playing());
         let sample = run.timeline.sample_at(position);
         if let Some(end) = run.ends_at.filter(|&end| end <= sample) {
@@ -252,6 +297,12 @@ impl Transport {
 }
 
 impl Run {
+    /// The speed trainer as it was chosen last, also when that waits for the next bar.
+    fn chosen_speed_trainer(&self) -> Option<SpeedTrainer> {
+        self.next_speed_trainer
+            .unwrap_or(self.practice.speed_trainer)
+    }
+
     /// Where the next note starts.
     fn next_position(&self, bar: &BarPlan) -> Beats {
         self.began
@@ -285,6 +336,10 @@ impl Run {
             }
         }
         self.apply_next_tempo(position);
+        if let Some(speed_trainer) = self.next_speed_trainer.take() {
+            self.practice.speed_trainer = speed_trainer;
+            self.bar_count = BarCounter::default();
+        }
 
         let count_in_is_due = match self.next {
             Next::Start => true,

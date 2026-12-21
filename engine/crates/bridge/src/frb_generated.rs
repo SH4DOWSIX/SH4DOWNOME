@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1396828540;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1777602319;
 
 // Section: executor
 
@@ -165,6 +165,36 @@ fn wire__crate__api__change_accents_impl(
                 let output_ok = Ok::<_, ()>({
                     crate::api::change_accents(api_accents);
                 })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__change_practice_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "change_practice",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_practice = <crate::section::Practice>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::api::change_practice(api_practice)?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -1132,7 +1162,8 @@ impl SseDecode for crate::api::Status {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_isPlaying = <bool>::sse_decode(deserializer);
-        let mut var_startedAtUs = <Option<i64>>::sse_decode(deserializer);
+        let mut var_timerFromUs = <Option<i64>>::sse_decode(deserializer);
+        let mut var_hasTrainerTempo = <bool>::sse_decode(deserializer);
         let mut var_section = <Option<crate::section::Section>>::sse_decode(deserializer);
         let mut var_barId = <u32>::sse_decode(deserializer);
         let mut var_practice = <crate::section::Practice>::sse_decode(deserializer);
@@ -1141,7 +1172,8 @@ impl SseDecode for crate::api::Status {
         let mut var_isBeatWindowOnTop = <bool>::sse_decode(deserializer);
         return crate::api::Status {
             is_playing: var_isPlaying,
-            started_at_us: var_startedAtUs,
+            timer_from_us: var_timerFromUs,
+            has_trainer_tempo: var_hasTrainerTempo,
             section: var_section,
             bar_id: var_barId,
             practice: var_practice,
@@ -1227,9 +1259,9 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        10 => wire__crate__api__close_player_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__section__practice_default_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__status_default_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__close_player_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__section__practice_default_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__status_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1246,22 +1278,23 @@ fn pde_ffi_dispatcher_sync_impl(
         2 => wire__crate__section__beats_in_bar_impl(ptr, rust_vec_len, data_len),
         3 => wire__crate__section__can_be_written_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__change_accents_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__change_rhythm_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__change_section_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__change_tempo_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__change_volume_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__close_beat_window_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__follow_main_window_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__section__is_compound_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__keep_beat_window_on_top_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__now_us_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__open_beat_window_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__open_player_impl(ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__start_impl(ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__stop_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__section__subdivisions_in_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__watch_beats_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__watch_status_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__change_practice_impl(ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__change_rhythm_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__change_section_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__change_tempo_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__change_volume_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__close_beat_window_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__follow_main_window_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__section__is_compound_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__keep_beat_window_on_top_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__now_us_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__open_beat_window_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__open_player_impl(ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__start_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__stop_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__section__subdivisions_in_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__watch_beats_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__watch_status_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1442,7 +1475,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::Status {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.is_playing.into_into_dart().into_dart(),
-            self.started_at_us.into_into_dart().into_dart(),
+            self.timer_from_us.into_into_dart().into_dart(),
+            self.has_trainer_tempo.into_into_dart().into_dart(),
             self.section.into_into_dart().into_dart(),
             self.bar_id.into_into_dart().into_dart(),
             self.practice.into_into_dart().into_dart(),
@@ -1811,7 +1845,8 @@ impl SseEncode for crate::api::Status {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_playing, serializer);
-        <Option<i64>>::sse_encode(self.started_at_us, serializer);
+        <Option<i64>>::sse_encode(self.timer_from_us, serializer);
+        <bool>::sse_encode(self.has_trainer_tempo, serializer);
         <Option<crate::section::Section>>::sse_encode(self.section, serializer);
         <u32>::sse_encode(self.bar_id, serializer);
         <crate::section::Practice>::sse_encode(self.practice, serializer);

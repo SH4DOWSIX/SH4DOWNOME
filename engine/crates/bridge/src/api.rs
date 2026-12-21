@@ -47,9 +47,12 @@ pub struct Beat {
 pub struct Status {
     /// Whether playback is going on, also when there is no device to hear it on.
     pub is_playing: bool,
-    /// When the first click of this playback is heard, on the clock of [`now_us`]. The timer
-    /// counts from there. Not known until shortly before.
-    pub started_at_us: Option<i64>,
+    /// When the timer counts from, on the clock of [`now_us`]: the first click of this playback,
+    /// or the moment the timer was last set while playing. Not known until shortly before.
+    pub timer_from_us: Option<i64>,
+    /// Whether the tempo heard is the speed trainer's rather than the section's. It stays so when
+    /// the speed trainer is switched off, until playback stops or the tempo is changed.
+    pub has_trainer_tempo: bool,
     /// The section that was chosen last. While playing, it takes over at the next bar.
     pub section: Option<Section>,
     /// Tells the beats of this section from those of the sections before it.
@@ -91,6 +94,16 @@ pub fn close_player() {
 pub fn start(practice: Practice) -> Result<(), String> {
     match &*lock(&PLAYBACK) {
         Some(playback) => playback.start(practice),
+        None => Ok(()),
+    }
+}
+
+/// Changes the practice tools while playing. A new timer value counts from now, and the speed
+/// trainer starts or stops at the next bar. Fails as [`start`] does.
+#[frb(sync)]
+pub fn change_practice(practice: Practice) -> Result<(), String> {
+    match &*lock(&PLAYBACK) {
+        Some(playback) => playback.change_practice(practice),
         None => Ok(()),
     }
 }

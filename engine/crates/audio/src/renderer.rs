@@ -233,6 +233,7 @@ impl Renderer {
                 self.reports.forget_late_end();
                 self.mixer.stop();
             }
+            Command::ChangePractice(practice) => self.mixer.change_practice(practice),
             Command::ChangeVolume(volume) => self.mixer.change_volume(volume),
             Command::ChangeSound(sound_set) => self.mixer.change_sound(sound_set),
             Command::ChangeTempo(tempo) => self.mixer.change_tempo(tempo),

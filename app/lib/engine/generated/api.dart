@@ -29,6 +29,11 @@ Future<void> closePlayer() => RustLib.instance.api.crateApiClosePlayer();
 void start({required Practice practice}) =>
     RustLib.instance.api.crateApiStart(practice: practice);
 
+/// Changes the practice tools while playing. A new timer value counts from now, and the speed
+/// trainer starts or stops at the next bar. Fails as [`start`] does.
+void changePractice({required Practice practice}) =>
+    RustLib.instance.api.crateApiChangePractice(practice: practice);
+
 /// Stops with a short fade.
 void stop() => RustLib.instance.api.crateApiStop();
 
@@ -138,9 +143,13 @@ class Status {
   /// Whether playback is going on, also when there is no device to hear it on.
   final bool isPlaying;
 
-  /// When the first click of this playback is heard, on the clock of [`now_us`]. The timer
-  /// counts from there. Not known until shortly before.
-  final PlatformInt64? startedAtUs;
+  /// When the timer counts from, on the clock of [`now_us`]: the first click of this playback,
+  /// or the moment the timer was last set while playing. Not known until shortly before.
+  final PlatformInt64? timerFromUs;
+
+  /// Whether the tempo heard is the speed trainer's rather than the section's. It stays so when
+  /// the speed trainer is switched off, until playback stops or the tempo is changed.
+  final bool hasTrainerTempo;
 
   /// The section that was chosen last. While playing, it takes over at the next bar.
   final Section? section;
@@ -162,7 +171,8 @@ class Status {
 
   const Status({
     required this.isPlaying,
-    this.startedAtUs,
+    this.timerFromUs,
+    required this.hasTrainerTempo,
     this.section,
     required this.barId,
     required this.practice,
@@ -177,7 +187,8 @@ class Status {
   @override
   int get hashCode =>
       isPlaying.hashCode ^
-      startedAtUs.hashCode ^
+      timerFromUs.hashCode ^
+      hasTrainerTempo.hashCode ^
       section.hashCode ^
       barId.hashCode ^
       practice.hashCode ^
@@ -191,7 +202,8 @@ class Status {
       other is Status &&
           runtimeType == other.runtimeType &&
           isPlaying == other.isPlaying &&
-          startedAtUs == other.startedAtUs &&
+          timerFromUs == other.timerFromUs &&
+          hasTrainerTempo == other.hasTrainerTempo &&
           section == other.section &&
           barId == other.barId &&
           practice == other.practice &&

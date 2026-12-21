@@ -18,7 +18,10 @@ class TempoRuler extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bpm = ref.watch(pieceProvider.select((piece) => piece.section.bpm));
     final onChanged = ref.read(pieceProvider.notifier).changeTempo;
-    if (!ref.watch(isSpeedTrainerRunningProvider)) {
+    final hasTrainerTempo = ref.watch(
+      statusProvider.select((status) => status.value?.hasTrainerTempo ?? false),
+    );
+    if (!hasTrainerTempo) {
       return _Ruler(bpm: bpm, onChanged: onChanged);
     }
     return PlayheadBuilder(
