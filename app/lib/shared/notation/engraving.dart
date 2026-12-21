@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import '../../engine/engine.dart';
+import 'glyph.dart';
 
 /// Where everything goes when the notes of one beat are written as music: heads, stems, beams and
 /// tuplet numbers.
@@ -23,16 +24,23 @@ class Engraving {
   }
 
   static const height = 40.0;
+
+  /// The distance between two lines of a staff. The proportions below are LilyPond's.
+  static const space = 6.0;
   static const headY = 34.0;
-  static const stemTop = 13.0;
-  static const stemWidth = 1.7;
-  static const beamHeight = 3.0;
+
+  /// The top of a stem that has a beam, or at most two flags.
+  static const stemTop = headY - 3.5 * space;
+  static const stemWidth = 0.13 * space;
+  static const beamHeight = 0.48 * space;
+
+  /// Where a stem meets its head: just above the middle, at its right edge.
+  static const stemBottom = headY - 0.15 * space;
   static const _firstHead = 9.0;
   static const _step = 16.0;
   static const _roomForDot = 5.0;
   static const _roomAfterLast = 13.0;
-  static const _headToStem = 3.2;
-  static const _betweenBeams = 5.0;
+  static const _betweenBeams = 0.75 * space;
 
   /// A beam that belongs to one note only, as for the 16th after a dotted eighth.
   static const _shortBeam = 8.0;
@@ -48,8 +56,19 @@ class Engraving {
   /// The middle of a note's head.
   double headX(int note) => _heads[note];
 
-  /// The left side of a note's stem.
-  double stemX(int note) => _heads[note] + _headToStem;
+  /// The left side of a note's stem, which ends at the right edge of its head.
+  double stemX(int note) =>
+      _heads[note] + headWidth(notes[note].value) / 2 - stemWidth;
+
+  /// The top of a note's stem. Without a beam, the flags of 32nds and 64ths need a longer one to
+  /// clear the head.
+  double stemTopOf(int note) => isBeamed(note)
+      ? stemTop
+      : switch (notes[note].value) {
+          NoteValue.thirtySecond => headY - 4.25 * space,
+          NoteValue.sixtyFourth => headY - 5 * space,
+          _ => stemTop,
+        };
 
   /// Whether a note is under a beam, and so has no flag.
   bool isBeamed(int note) => _beamed.contains(note);
@@ -121,6 +140,20 @@ class TupletNumber {
 }
 
 const _mostFlags = 4;
+
+/// The head of a note of this value.
+Glyph headOf(NoteValue value) => switch (value) {
+  NoteValue.whole => Glyph.wholeHead,
+  NoteValue.half => Glyph.halfHead,
+  _ => Glyph.filledHead,
+};
+
+/// How wide the head of a note of this value is.
+double headWidth(NoteValue value) =>
+    headOf(value).path.getBounds().width * glyphScale;
+
+/// The size of a glyph's units, written at [Engraving.space].
+const glyphScale = Engraving.space / Glyph.unitsPerSpace;
 
 /// How many flags or beams a note has.
 int flagsOf(NoteValue value) => switch (value) {

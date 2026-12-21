@@ -8,10 +8,14 @@ void main() {
     final engraving = Engraving(equalNotes(4, NoteValue.sixteenth));
     expect(engraving.width, 70);
     expect([for (var i = 0; i < 4; i++) engraving.headX(i)], [9, 25, 41, 57]);
-    expect(engraving.beams.map((beam) => beam.top), [13, 18]);
+    expect(engraving.beams.map((beam) => beam.top), [13, 17.5]);
     for (final beam in engraving.beams) {
-      expect(beam.left, closeTo(12.2, .01));
-      expect(beam.right, closeTo(61.9, .01));
+      expect(beam.left, closeTo(engraving.stemX(0), .01));
+      expect(
+        beam.right,
+        closeTo(engraving.stemX(3) + Engraving.stemWidth, .01),
+      );
+      expect(beam.height, closeTo(.48 * Engraving.space, .01));
     }
     expect(engraving.numbers, isEmpty);
   });
@@ -41,6 +45,36 @@ void main() {
     expect(engraving.beams, hasLength(2));
   });
 
+  test('notes have LilyPond proportions', () {
+    const space = Engraving.space;
+    expect(Engraving.headY - Engraving.stemTop, 3.5 * space);
+    expect(Engraving.stemWidth, closeTo(.13 * space, .01));
+
+    // Every head is drawn at the same scale: a filled head is about 1.3 spaces wide.
+    expect(headWidth(NoteValue.quarter) / space, closeTo(1.30, .01));
+    expect(headWidth(NoteValue.half) / space, closeTo(1.38, .01));
+    expect(headWidth(NoteValue.whole) / space, closeTo(1.96, .01));
+
+    final notes = [
+      written(NoteValue.half),
+      written(NoteValue.eighth, stroke: Stroke.rest),
+      written(NoteValue.thirtySecond),
+      written(NoteValue.sixtyFourth, stroke: Stroke.rest),
+      written(NoteValue.sixtyFourth),
+    ];
+    final engraving = Engraving(notes);
+    for (final (index, note) in notes.indexed) {
+      if (note.stroke == Stroke.rest) continue;
+      final rightOfHead = engraving.headX(index) + headWidth(note.value) / 2;
+      final rightOfStem = engraving.stemX(index) + Engraving.stemWidth;
+      expect(rightOfStem, closeTo(rightOfHead, .001), reason: '$index');
+    }
+    final stems = [for (var i = 0; i < 5; i++) engraving.stemTopOf(i)];
+    expect(stems[0], Engraving.stemTop);
+    expect(Engraving.headY - stems[2], 4.25 * space);
+    expect(Engraving.headY - stems[4], 5 * space);
+  });
+
   test('six 16th triplets are written as one group of six', () {
     final six = Engraving(equalNotes(6, NoteValue.sixteenth, tuplet: 3));
     expect(six.numbers.single.number, 6);
@@ -49,7 +83,10 @@ void main() {
   test('a tuplet has one number in its middle, also over rests', () {
     final beamed = Engraving(equalNotes(3, NoteValue.eighth, tuplet: 3));
     expect(beamed.numbers.single.number, 3);
-    expect(beamed.numbers.single.middle, closeTo(29.05, .01));
+    expect(
+      beamed.numbers.single.middle,
+      closeTo(beamed.stemX(1) + Engraving.stemWidth / 2, .01),
+    );
     expect(beamed.numbers.single.needsBracket, isFalse);
 
     final withRest = Engraving([

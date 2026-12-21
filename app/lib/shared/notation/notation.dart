@@ -33,14 +33,14 @@ class _NotationPainter extends CustomPainter {
   _NotationPainter(this.engraving, this.numberStyle)
     : _ink = Paint()..color = numberStyle.color!;
 
-  static const _headSize = Size(10, 7.4);
-  static const _headTurn = -20 * 3.14159265 / 180;
-  static const _stemBottom = 33.0;
-  static const _dotRadius = 1.4;
-  static const _headScale = 0.029;
-  static const _flagScale = 0.024;
-  static const _restScale = 0.024;
+  static const _dotRadius = 0.22 * Engraving.space;
+
+  /// From the right edge of a head to the middle of its dot.
+  static const _headToDot = 0.55 * Engraving.space;
   static const _restMiddle = 25.5;
+
+  /// From the middle of a rest to its left side.
+  static const _restHalfWidth = 5.0;
   static const _numberBaseline = 9.0;
   static const _bracketTop = 5.5;
   static const _bracketHook = 3.0;
@@ -69,56 +69,37 @@ class _NotationPainter extends CustomPainter {
 
   void _note(Canvas canvas, Note note, int index) {
     final x = engraving.headX(index);
-    _head(canvas, note.value, x);
+    final width = headWidth(note.value);
+    final head = headOf(note.value);
+    final left = x - width / 2 - head.path.getBounds().left * glyphScale;
+    _glyph(canvas, head, Offset(left, Engraving.headY), glyphScale);
     if (note.isDotted) {
-      canvas.drawCircle(Offset(x + 9, Engraving.headY - 1.5), _dotRadius, _ink);
+      final dot = Offset(
+        x + width / 2 + _headToDot,
+        Engraving.headY - 0.35 * Engraving.space,
+      );
+      canvas.drawCircle(dot, _dotRadius, _ink);
     }
     if (note.value == NoteValue.whole) return;
     final stem = engraving.stemX(index);
+    final top = engraving.stemTopOf(index);
     canvas.drawRect(
       Rect.fromLTRB(
         stem,
-        Engraving.stemTop,
+        top,
         stem + Engraving.stemWidth,
-        _stemBottom,
+        Engraving.stemBottom,
       ),
       _ink,
     );
     final flag = _flagOf(note.value);
     if (flag != null && !engraving.isBeamed(index)) {
-      final top = Offset(stem + Engraving.stemWidth, Engraving.stemTop);
-      _glyph(canvas, flag, top, _flagScale);
+      _glyph(canvas, flag, Offset(stem + Engraving.stemWidth, top), glyphScale);
     }
-  }
-
-  void _head(Canvas canvas, NoteValue value, double x) {
-    final glyph = switch (value) {
-      NoteValue.whole => Glyph.wholeHead,
-      NoteValue.half => Glyph.halfHead,
-      _ => null,
-    };
-    if (glyph != null) {
-      final left = Offset(x - _headSize.width / 2, Engraving.headY);
-      _glyph(canvas, glyph, left, _headScale);
-      return;
-    }
-    canvas
-      ..save()
-      ..translate(x, Engraving.headY)
-      ..rotate(_headTurn)
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset.zero,
-          width: _headSize.width,
-          height: _headSize.height,
-        ),
-        _ink,
-      )
-      ..restore();
   }
 
   void _rest(Canvas canvas, Note note, double x) {
-    final left = x - _headSize.width / 2;
+    final left = x - _restHalfWidth;
     final glyph = switch (note.value) {
       NoteValue.whole || NoteValue.half => null,
       NoteValue.quarter => Glyph.quarterRest,
@@ -128,7 +109,7 @@ class _NotationPainter extends CustomPainter {
       NoteValue.sixtyFourth => Glyph.sixtyFourthRest,
     };
     if (glyph != null) {
-      _glyph(canvas, glyph, Offset(left + 1, _restMiddle), _restScale);
+      _glyph(canvas, glyph, Offset(left + 1, _restMiddle), glyphScale);
     } else {
       // A whole rest hangs from a line, and a half rest lies on one.
       final top = note.value == NoteValue.whole ? _restMiddle : _restMiddle - 3;

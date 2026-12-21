@@ -15,7 +15,7 @@ The `.png` files show each screen. `source/` holds the page behind each image, w
 | `DialPractice` | Timer and speed trainer |
 | `DialSettings` | Settings |
 
-`source/note-glyphs.json` holds the outlines for note heads, flags and rests, taken from the Qt app's own artwork.
+`source/note-glyphs.json` holds the outlines for note heads, flags and rests, drawn by the owner from LilyPond's, with 250 units to a staff space.
 
 `drafts/` holds the approved drawings of what those screens leave out: names, questions, the import list, the other pattern lists, and choices in Settings. They have no source.
 

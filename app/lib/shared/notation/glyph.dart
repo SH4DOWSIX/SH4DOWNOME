@@ -7,6 +7,11 @@ import '../svg_path.dart';
 /// They are drawn as in a font: upwards from the baseline, with 250 units between two staff lines.
 /// Flags start at the top of the stem and hang down.
 enum Glyph {
+  filledHead(
+    'm 218 136 c 55 0 108 -28 108 -89 0 -71 -55 -121 -102 -149 -35 -21 -75 '
+    '-34 -116 -34 -55 0 -108 28 -108 89 0 71 55 121 102 149 35 21 75 34 116 '
+    '34 z',
+  ),
   halfHead(
     'm 314 65 c 0 24 -21 41 -42 41 -4 0 -8 0 -12 -1 C 229 96 182 65 145 '
     '41 108 17 61 -12 41 -37 34 -45 31 -55 31 -65 c 0 -24 21 -41 42 -41 4 '
@@ -96,6 +101,9 @@ enum Glyph {
   );
 
   const Glyph(this._svg);
+
+  /// The units of a glyph in one staff space.
+  static const unitsPerSpace = 250.0;
 
   static final _paths = <Glyph, Path>{};
 
