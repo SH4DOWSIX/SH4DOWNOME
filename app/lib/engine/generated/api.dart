@@ -40,6 +40,11 @@ void changeTempo({required int bpm}) =>
 void changeSection({required Section section}) =>
     RustLib.instance.api.crateApiChangeSection(section: section);
 
+/// Plays the rhythm of this section from the next bar on, at the tempo that is heard. Fails if it
+/// cannot be played.
+void changeRhythm({required Section section}) =>
+    RustLib.instance.api.crateApiChangeRhythm(section: section);
+
 /// From 0, which is silent, to 100.
 void changeVolume({required int percent}) =>
     RustLib.instance.api.crateApiChangeVolume(percent: percent);

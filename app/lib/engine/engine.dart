@@ -13,6 +13,11 @@ abstract interface class Engine {
   static const slowestTempo = 1;
   static const fastestTempo = 300;
 
+  static const mostBeats = 32;
+
+  /// The bottom numbers that a time signature can have.
+  static const noteValues = [2, 4, 8, 16];
+
   /// Starts from the first beat.
   void start(Practice practice);
 
@@ -23,6 +28,9 @@ abstract interface class Engine {
 
   /// Applies from the next bar.
   void changeSection(Section section);
+
+  /// Changes how this section plays from the next bar. The tempo goes on as it is heard.
+  void changeRhythm(Section section);
 
   /// From 0, which is silent, to 100.
   void changeVolume(int percent);

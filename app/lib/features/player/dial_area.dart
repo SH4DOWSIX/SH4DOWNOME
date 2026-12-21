@@ -11,7 +11,12 @@ import '../../shared/theme.dart';
 
 /// The dial, with the rhythm and the count-in in the corners around it.
 class DialArea extends ConsumerWidget {
-  const DialArea({required this.size, super.key});
+  const DialArea({
+    required this.size,
+    required this.onTimePressed,
+    required this.onSubdivisionPressed,
+    super.key,
+  });
 
   static const narrowHeight = 352.0;
   static const _narrowRoom = EdgeInsets.only(top: 8);
@@ -20,6 +25,8 @@ class DialArea extends ConsumerWidget {
   static const _wideEdges = EdgeInsets.fromLTRB(28, 24, 28, 20);
 
   final DialSize size;
+  final VoidCallback onTimePressed;
+  final VoidCallback onSubdivisionPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +49,10 @@ class DialArea extends ConsumerWidget {
         ),
         Padding(
           padding: isWide ? _wideEdges : _narrowEdges,
-          child: const _Corners(),
+          child: _Corners(
+            onTimePressed: onTimePressed,
+            onSubdivisionPressed: onSubdivisionPressed,
+          ),
         ),
       ],
     );
@@ -50,9 +60,15 @@ class DialArea extends ConsumerWidget {
 }
 
 class _Corners extends ConsumerWidget {
-  const _Corners();
+  const _Corners({
+    required this.onTimePressed,
+    required this.onSubdivisionPressed,
+  });
 
   static const _notationHeight = 26.0;
+
+  final VoidCallback onTimePressed;
+  final VoidCallback onSubdivisionPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,10 +89,16 @@ class _Corners extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _Corner(name: 'Time', value: time, child: Text(time)),
+            _Corner(
+              name: 'Time',
+              value: time,
+              onPressed: onTimePressed,
+              child: Text(time),
+            ),
             _Corner(
               name: 'Subdivision',
               isRight: true,
+              onPressed: onSubdivisionPressed,
               child: Notation(section.notes, height: _notationHeight),
             ),
           ],
@@ -110,7 +132,7 @@ class _Corners extends ConsumerWidget {
   }
 }
 
-/// A name with its value below it. Time and Subdivision open their screens from phase 5 on.
+/// A name with its value below it.
 class _Corner extends StatelessWidget {
   const _Corner({
     required this.name,

@@ -15,7 +15,18 @@ class Stepper extends StatelessWidget {
     required this.onChanged,
     this.unit,
     super.key,
-  });
+  }) : choices = null;
+
+  /// Only has these numbers, from low to high.
+  Stepper.among(
+    List<int> this.choices, {
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  }) : min = choices.first,
+       max = choices.last,
+       unit = null;
 
   static const _buttonSize = Size(48, 44);
   static const _numberWidth = 76.0;
@@ -24,8 +35,23 @@ class Stepper extends StatelessWidget {
   final int value;
   final int min;
   final int max;
+  final List<int>? choices;
   final ValueChanged<int> onChanged;
   final String? unit;
+
+  int get _lower =>
+      choices?.lastWhere((choice) => choice < value, orElse: () => min - 1) ??
+      value - 1;
+
+  int get _higher =>
+      choices?.firstWhere((choice) => choice > value, orElse: () => max + 1) ??
+      value + 1;
+
+  int _nearest(int typed) =>
+      choices?.reduce(
+        (a, b) => (b - typed).abs() < (a - typed).abs() ? b : a,
+      ) ??
+      typed;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +63,7 @@ class Stepper extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _button(AppIcons.minus, 'Less: $label', value - 1),
+            _button(AppIcons.minus, 'Less: $label', _lower),
             Container(
               width: _numberWidth,
               height: _buttonSize.height,
@@ -52,11 +78,11 @@ class Stepper extends StatelessWidget {
                 max: max,
                 label: label,
                 unit: unit,
-                onChanged: onChanged,
+                onChanged: (typed) => onChanged(_nearest(typed)),
                 style: AppText.strong.copyWith(fontSize: 20),
               ),
             ),
-            _button(AppIcons.plus, 'More: $label', value + 1),
+            _button(AppIcons.plus, 'More: $label', _higher),
           ],
         ),
       ),

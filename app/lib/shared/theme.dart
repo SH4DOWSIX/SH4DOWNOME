@@ -15,6 +15,9 @@ abstract final class AppColors {
   static const selected = Color(0xFF1E2124);
   static const outline = Color(0xFF4B5057);
 
+  /// Between the choices of a grid.
+  static const grid = Color(0xFF3A3F45);
+
   /// Over the screen that a dialog opens above.
   static const behindDialog = Color(0xB3000000);
 }

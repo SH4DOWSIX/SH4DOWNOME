@@ -58,14 +58,27 @@ class Piece {
 }
 
 extension SectionEdits on Section {
-  Section copyWith({String? label, int? bpm}) =>
-      _with(label ?? this.label, bpm ?? this.bpm, polyrhythm);
+  Section copyWith({
+    String? label,
+    int? bpm,
+    int? timeTop,
+    int? timeBottom,
+    List<bool>? accents,
+    List<Note>? notes,
+    bool? isCustom,
+  }) => Section(
+    label: label ?? this.label,
+    bpm: bpm ?? this.bpm,
+    timeTop: timeTop ?? this.timeTop,
+    timeBottom: timeBottom ?? this.timeBottom,
+    accents: accents ?? this.accents,
+    notes: notes ?? this.notes,
+    isCustom: isCustom ?? this.isCustom,
+    polyrhythm: polyrhythm,
+  );
 
   /// Without a ratio, the notes play again.
-  Section withPolyrhythm(Polyrhythm? polyrhythm) =>
-      _with(label, bpm, polyrhythm);
-
-  Section _with(String label, int bpm, Polyrhythm? polyrhythm) => Section(
+  Section withPolyrhythm(Polyrhythm? polyrhythm) => Section(
     label: label,
     bpm: bpm,
     timeTop: timeTop,

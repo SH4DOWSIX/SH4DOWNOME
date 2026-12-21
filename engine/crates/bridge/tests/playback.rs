@@ -196,6 +196,30 @@ fn the_section_keeps_its_tempo_while_the_speed_trainer_runs() {
 }
 
 #[test]
+fn another_rhythm_leaves_the_tempo_of_the_speed_trainer_alone() {
+    let (playback, news) = open(200, 1).unwrap();
+    let beats = beats_of(&news);
+    let practice = Practice {
+        speed_trainer: Some(SpeedTrainer {
+            bars_per_step: 1,
+            step_bpm: 50,
+            highest_bpm: 250,
+        }),
+        ..Practice::default()
+    };
+    playback.start(practice).unwrap();
+    assert!((0..5).any(|_| next(&beats).bpm == 250));
+
+    playback.change_rhythm(section(200, 3)).unwrap();
+    let mut new = (0..20)
+        .map(|_| next(&beats))
+        .skip_while(|beat| beat.note != 1);
+    assert_eq!(new.next().unwrap().bpm, 250);
+    let status = wait_for(&status_of(&news), |_| true);
+    assert_eq!(status.section, Some(section(200, 3)));
+}
+
+#[test]
 fn a_tempo_change_reaches_the_next_beats() {
     let (playback, news) = open(300, 4).unwrap();
     let beats = beats_of(&news);
@@ -216,6 +240,7 @@ fn impossible_values_are_refused() {
     assert!(playback.change_tempo(301).is_err());
     assert!(playback.change_section(section(301, 4)).is_err());
     assert!(playback.change_section(section(120, 33)).is_err());
+    assert!(playback.change_rhythm(section(120, 33)).is_err());
 }
 
 #[test]

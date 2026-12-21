@@ -4,7 +4,7 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use sh4downome_audio::{Command, HeardEvent, OutputError, Player, PlayerEvent, SoundSet, Volume};
-use sh4downome_core::{Place, PlayedNote, RhythmError, Tempo, TransportEvent};
+use sh4downome_core::{BarPlan, Place, PlayedNote, RhythmError, Tempo, TransportEvent};
 
 use crate::api::{Beat, Status, us_on_clock};
 use crate::news::News;
@@ -98,19 +98,32 @@ impl Playback {
     /// Carries on with this section from the next bar.
     pub fn change_section(&self, section: Section) -> Result<(), String> {
         let tempo = section.tempo().map_err(in_words)?;
-        let plan = section.plan().map_err(in_words)?;
-        let bar_id = self.bar_id.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
-        let command = Command::ChangeSection(plan.with_id(bar_id), tempo);
-        self.send(command, move |status| {
-            status.section = Some(section);
-            status.bar_id = bar_id;
-        });
+        let (plan, bar_id) = self.next_plan(&section)?;
+        self.send(
+            Command::ChangeSection(plan, tempo),
+            take_over(section, bar_id),
+        );
+        Ok(())
+    }
+
+    /// Plays the rhythm of this section from the next bar. The tempo goes on as it is, also when the
+    /// speed trainer has raised it.
+    pub fn change_rhythm(&self, section: Section) -> Result<(), String> {
+        let (plan, bar_id) = self.next_plan(&section)?;
+        self.send(Command::ChangeBar(plan), take_over(section, bar_id));
         Ok(())
     }
 
     /// Changes the volume at once, from 0 to 100.
     pub fn change_volume(&self, percent: u8) {
         self.send(Command::ChangeVolume(Volume::from_percent(percent)), |_| {});
+    }
+
+    /// The bar of this section, with a number of its own.
+    fn next_plan(&self, section: &Section) -> Result<(BarPlan, u32), String> {
+        let plan = section.plan().map_err(in_words)?;
+        let bar_id = self.bar_id.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+        Ok((plan.with_id(bar_id), bar_id))
     }
 
     fn send(&self, command: Command, announce: impl FnOnce(&mut Status) + Send + 'static) {
@@ -152,6 +165,13 @@ fn run(mut player: Player, received: &mpsc::Receiver<Order>, news: &News) {
     }
     drop(player);
     news.change_status(announce_stop);
+}
+
+fn take_over(section: Section, bar_id: u32) -> impl FnOnce(&mut Status) {
+    move |status| {
+        status.section = Some(section);
+        status.bar_id = bar_id;
+    }
 }
 
 fn announce_stop(status: &mut Status) {

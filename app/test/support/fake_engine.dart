@@ -7,7 +7,10 @@ import 'package:sh4downome/engine/engine.dart';
 
 /// Follows commands at once, and reports only the beats a test gives it.
 class FakeEngine implements Engine {
-  FakeEngine({Status? status}) : _status = status ?? statusWith();
+  FakeEngine({Status? status, this.music}) : _status = status ?? statusWith();
+
+  /// The real engine, if a test needs its knowledge of music. It plays nothing.
+  final Engine? music;
 
   final commands = <String>[];
 
@@ -55,6 +58,12 @@ class FakeEngine implements Engine {
   }
 
   @override
+  void changeRhythm(Section section) {
+    commands.add('rhythm ${section.timeTop}/${section.timeBottom}');
+    show(_status.copyWith(section: section, barId: _status.barId + 1));
+  }
+
+  @override
   void changeVolume(int percent) => commands.add('volume $percent');
 
   @override
@@ -64,9 +73,10 @@ class FakeEngine implements Engine {
   bool isCompound(int timeTop, int timeBottom) =>
       timeBottom == 8 && timeTop > 3 && timeTop % 3 == 0;
 
-  /// Good enough for equal notes. The real one is tested in Rust.
+  /// Without [music], good enough for equal notes in simple time.
   @override
   Bar barOf(Section section) {
+    if (music case final music?) return music.barOf(section);
     final perBeat = section.notes.length;
     return Bar(
       length: section.timeTop.toDouble(),

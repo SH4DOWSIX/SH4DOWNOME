@@ -11,6 +11,7 @@ import 'features/beat_window/follow_main_window.dart';
 import 'features/pieces/new_piece.dart';
 import 'features/pieces/pieces_screen.dart';
 import 'features/player/player_screen.dart';
+import 'features/rhythm/rhythm_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'shared/theme.dart';
 import 'shared/window_frame.dart';
@@ -83,6 +84,9 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
 
   void _close() => setState(() => _sheet = null);
 
+  void _openRhythm(RhythmTab tab) =>
+      _open(RhythmScreen(tab: tab, onClose: _close));
+
   void _openBeatWindow() {
     final navigator = Navigator.of(context);
     unawaited(
@@ -103,6 +107,8 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
       onPiecesPressed: () => _open(PiecesScreen(onClose: _close)),
       onNewPiecePressed: () => unawaited(makeNewPiece(context, ref)),
       onSettingsPressed: () => _open(SettingsScreen(onClose: _close)),
+      onTimePressed: () => _openRhythm(RhythmTab.time),
+      onSubdivisionPressed: () => _openRhythm(RhythmTab.subdivision),
       onBeatWindowPressed: _openBeatWindow,
     );
   }

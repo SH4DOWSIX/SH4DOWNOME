@@ -121,6 +121,16 @@ pub fn change_section(section: Section) -> Result<(), String> {
     }
 }
 
+/// Plays the rhythm of this section from the next bar on, at the tempo that is heard. Fails if it
+/// cannot be played.
+#[frb(sync)]
+pub fn change_rhythm(section: Section) -> Result<(), String> {
+    match &*lock(&PLAYBACK) {
+        Some(playback) => playback.change_rhythm(section),
+        None => Ok(()),
+    }
+}
+
 /// From 0, which is silent, to 100.
 #[frb(sync)]
 pub fn change_volume(percent: u8) {

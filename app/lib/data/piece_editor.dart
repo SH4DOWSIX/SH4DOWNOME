@@ -64,7 +64,13 @@ class PieceEditor extends Notifier<Piece> {
   void switchPolyrhythm() {
     final section = _piece.section;
     final next = section.polyrhythm == null ? _firstPolyrhythm : null;
-    _play(_piece.replaceSection(section.withPolyrhythm(next)));
+    changeRhythm(section.withPolyrhythm(next));
+  }
+
+  /// Puts this in place of the chosen section. Only its rhythm may be different.
+  void changeRhythm(Section section) {
+    _keep(_piece.replaceSection(section));
+    _engine.changeRhythm(section);
   }
 
   void _play(Piece piece) {

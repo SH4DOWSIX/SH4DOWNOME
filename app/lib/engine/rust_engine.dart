@@ -38,6 +38,9 @@ class RustEngine implements Engine {
   void changeSection(Section section) => api.changeSection(section: section);
 
   @override
+  void changeRhythm(Section section) => api.changeRhythm(section: section);
+
+  @override
   void changeVolume(int percent) => api.changeVolume(percent: percent);
 
   @override
