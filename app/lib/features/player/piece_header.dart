@@ -7,9 +7,11 @@ import '../../shared/controls/buttons.dart';
 import '../../shared/controls/pressable.dart';
 import '../../shared/theme.dart';
 
-/// The name of the piece, a new piece and the settings. The list of pieces comes in phase 5.
+/// The name of the piece, which opens the list of pieces, a new piece and the settings.
 class PieceHeader extends ConsumerWidget {
   const PieceHeader({
+    required this.onPiecesPressed,
+    required this.onNewPiecePressed,
     required this.onSettingsPressed,
     this.isWide = false,
     super.key,
@@ -19,12 +21,15 @@ class PieceHeader extends ConsumerWidget {
   static const _wideHeight = 57.0;
   static const _buttonHeight = 44.0;
 
+  final VoidCallback onPiecesPressed;
+  final VoidCallback onNewPiecePressed;
   final VoidCallback onSettingsPressed;
   final bool isWide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(pieceProvider.select((piece) => piece.name));
+    final isLocked = ref.watch(isSpeedTrainerRunningProvider);
     return Container(
       height: isWide ? _wideHeight : narrowHeight,
       padding: const EdgeInsets.only(left: 16, right: 6),
@@ -38,7 +43,7 @@ class PieceHeader extends ConsumerWidget {
           Expanded(
             child: Pressable(
               label: 'Piece: $name',
-              onPressed: null,
+              onPressed: onPiecesPressed,
               child: SizedBox(
                 height: _buttonHeight,
                 child: Row(
@@ -60,10 +65,10 @@ class PieceHeader extends ConsumerWidget {
               ),
             ),
           ),
-          const IconButton(
+          IconButton(
             icon: AppIcons.plus,
             label: 'New piece',
-            onPressed: null,
+            onPressed: isLocked ? null : onNewPiecePressed,
           ),
           IconButton(
             icon: AppIcons.settings,

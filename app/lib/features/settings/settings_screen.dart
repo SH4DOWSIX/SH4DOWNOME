@@ -21,7 +21,7 @@ class SettingsScreen extends StatelessWidget {
       onDone: onClose,
       // Android has no windows.
       child: defaultTargetPlatform == TargetPlatform.windows
-          ? const _BeatWindowSettings()
+          ? const SheetContent(child: _BeatWindowSettings())
           : const SizedBox.shrink(),
     );
   }

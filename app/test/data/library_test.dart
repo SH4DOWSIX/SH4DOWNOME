@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sh4downome/data/library.dart';
+import 'package:sh4downome/data/names.dart';
+import 'package:sh4downome/data/piece.dart';
+
+import '../support/fake_engine.dart';
+
+void main() {
+  Library libraryWith(List<String> names, {int open = 0}) => Library(
+    pieces: [
+      for (final name in names) Piece(name: name, sections: [sectionWith()]),
+    ],
+    openIndex: open,
+  );
+  List<String> found(Library library, String text) => [
+    for (final index in library.search(text)) library.pieces[index].name,
+  ];
+
+  test('pieces are found by any part of their name, in alphabetical order', () {
+    final library = libraryWith(['ancora 6/8', 'Étude', 'Zebra', 'Ancora 4/4']);
+    expect(found(library, ''), ['Ancora 4/4', 'ancora 6/8', 'Zebra', 'Étude']);
+    expect(found(library, ' CORA '), ['Ancora 4/4', 'ancora 6/8']);
+    expect(found(library, 'waltz'), isEmpty);
+  });
+
+  test('a new piece is opened, and keeps the others', () {
+    final library = libraryWith(['A', 'B'])
+        .addPiece(Piece(name: 'C', sections: [sectionWith()]));
+    expect(library.piece.name, 'C');
+    expect(library.names, {'A', 'B', 'C'});
+  });
+
+  test('a renamed piece keeps its sections and stays open', () {
+    final before = libraryWith(['A', 'B'], open: 1);
+    final library = before.renamePiece(1, 'C');
+    expect(library.piece.name, 'C');
+    expect(library.piece.sections, before.piece.sections);
+    expect(library.names, {'A', 'C'});
+  });
+
+  test('deleting another piece keeps the open one open', () {
+    final library = libraryWith(['A', 'B', 'C'], open: 1);
+    expect(library.removePiece(0).piece.name, 'B');
+    expect(library.removePiece(2).piece.name, 'B');
+  });
+
+  test('deleting the open piece opens the first in the alphabet', () {
+    final library = libraryWith(['C', 'B', 'A'], open: 1).removePiece(1);
+    expect(library.piece.name, 'A');
+    expect(library.names, {'A', 'C'});
+  });
+
+  test('after the last piece comes a new one', () {
+    final library = libraryWith(['A']).removePiece(0);
+    expect(library.pieces, hasLength(1));
+    expect(library.piece.name, Library.empty.piece.name);
+  });
+
+  test('a free name counts on from the one that is taken', () {
+    expect(freeName('Andantino', {'Andantino'}), 'Andantino 2');
+    expect(freeName('A', {'A', 'A 2', 'A 3'}), 'A 4');
+    expect(freeName('A 2', {'A', 'A 2'}), 'A 3');
+    expect(freeName('4', {'4'}), '4 2');
+    const long = 'A 99999999999999999999';
+    expect(freeName(long, {long}), '$long 2');
+  });
+}

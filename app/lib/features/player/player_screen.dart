@@ -14,8 +14,11 @@ import 'tempo_ruler.dart';
 /// The main screen: the piece with its sections, and the dial with everything to play it.
 class PlayerScreen extends StatelessWidget {
   const PlayerScreen({
+    required this.onPiecesPressed,
+    required this.onNewPiecePressed,
     required this.onSettingsPressed,
     required this.onBeatWindowPressed,
+    this.sheet,
     super.key,
   });
 
@@ -23,15 +26,20 @@ class PlayerScreen extends StatelessWidget {
   static const _sectionsWidth = 381.0;
   static const _dialWidth = 560.0;
 
+  final VoidCallback onPiecesPressed;
+  final VoidCallback onNewPiecePressed;
   final VoidCallback onSettingsPressed;
   final VoidCallback onBeatWindowPressed;
+
+  /// Open over the main screen. In a wide window, it only takes the place of the sections.
+  final Widget? sheet;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, room) => room.maxWidth >= _sectionsWidth + _dialWidth
           ? _wide(room.maxWidth)
-          : _narrow(),
+          : sheet ?? _narrow(),
     );
   }
 
@@ -56,7 +64,7 @@ class PlayerScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PieceHeader(onSettingsPressed: onSettingsPressed),
+        _header(isWide: false),
         SizedBox(
           height: (height - others).clamp(0, DialArea.narrowHeight),
           child: const DialArea(size: DialSize.main),
@@ -78,13 +86,15 @@ class PlayerScreen extends StatelessWidget {
           decoration: const BoxDecoration(
             border: Border(right: BorderSide(color: AppColors.lines)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PieceHeader(isWide: true, onSettingsPressed: onSettingsPressed),
-              const Expanded(child: SectionList()),
-            ],
-          ),
+          child:
+              sheet ??
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _header(isWide: true),
+                  const Expanded(child: SectionList()),
+                ],
+              ),
         ),
         Expanded(
           child: Column(
@@ -99,6 +109,13 @@ class PlayerScreen extends StatelessWidget {
       ],
     );
   }
+
+  Widget _header({required bool isWide}) => PieceHeader(
+    isWide: isWide,
+    onPiecesPressed: onPiecesPressed,
+    onNewPiecePressed: onNewPiecePressed,
+    onSettingsPressed: onSettingsPressed,
+  );
 
   List<Widget> _bottom(AppIcons beatWindowIcon) => [
     const PracticeBar(),

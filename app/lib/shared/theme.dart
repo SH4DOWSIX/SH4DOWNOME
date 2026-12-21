@@ -14,6 +14,9 @@ abstract final class AppColors {
   static const quietText = Color(0xFFA2A7AE);
   static const selected = Color(0xFF1E2124);
   static const outline = Color(0xFF4B5057);
+
+  /// Over the screen that a dialog opens above.
+  static const behindDialog = Color(0xB3000000);
 }
 
 abstract final class AppText {

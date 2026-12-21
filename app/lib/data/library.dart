@@ -28,12 +28,44 @@ class Library {
 
   Piece get piece => pieces[openIndex];
 
+  Set<String> get names => {for (final piece in pieces) piece.name};
+
+  /// The places in [pieces] of those with this text in their name, in the order of the alphabet.
+  List<int> search(String text) {
+    final wanted = text.trim().toLowerCase();
+    final names = [for (final piece in pieces) piece.name.toLowerCase()];
+    return [
+      for (final (index, name) in names.indexed)
+        if (name.contains(wanted)) index,
+    ]..sort((a, b) => names[a].compareTo(names[b]));
+  }
+
+  Library openPiece(int index) => _with(pieces, index);
+
+  /// Adds this piece, and opens it.
+  Library addPiece(Piece piece) => _with([...pieces, piece], pieces.length);
+
+  Library renamePiece(int index, String name) =>
+      _with([...pieces]..[index] = pieces[index].rename(name), openIndex);
+
+  /// Removes a piece. If it was open, the first in the alphabet opens, as in the Qt app. There is
+  /// always a piece: after the last one comes a new one.
+  Library removePiece(int index) {
+    final left = [...pieces]..removeAt(index);
+    if (left.isEmpty) return _with(empty.pieces, 0);
+    if (index == openIndex) {
+      final library = _with(left, 0);
+      return library.openPiece(library.search('').first);
+    }
+    return _with(left, index < openIndex ? openIndex - 1 : openIndex);
+  }
+
   /// Puts this in place of the open piece.
-  Library replacePiece(Piece piece) => Library(
-    pieces: [...pieces]..[openIndex] = piece,
-    openIndex: openIndex,
-    patterns: patterns,
-  );
+  Library replacePiece(Piece piece) =>
+      _with([...pieces]..[openIndex] = piece, openIndex);
+
+  Library _with(List<Piece> pieces, int openIndex) =>
+      Library(pieces: pieces, openIndex: openIndex, patterns: patterns);
 }
 
 /// A custom pattern with its name.

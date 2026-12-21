@@ -17,6 +17,9 @@ class Piece {
   bool get isFirstSelected => selected == 0;
   bool get isLastSelected => selected == sections.length - 1;
 
+  Piece rename(String name) =>
+      Piece(name: name, sections: sections, selected: selected);
+
   Piece select(int index) => _with(sections, index);
 
   /// Puts this in place of the chosen section.

@@ -47,6 +47,13 @@ class PieceEditor extends Notifier<Piece> {
     if (index != _piece.selected) _play(_piece.select(index));
   }
 
+  /// The engine hears of it too, because the Beat Window shows the name.
+  void renameSection(String label) {
+    final section = _piece.section;
+    if (label == section.label) return;
+    _play(_piece.replaceSection(section.copyWith(label: label)));
+  }
+
   void addSection() => _play(_piece.addSection());
 
   void removeSection() => _play(_piece.removeSection());

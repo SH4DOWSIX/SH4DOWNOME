@@ -15,13 +15,16 @@ class Sheet extends StatelessWidget {
     super.key,
   });
 
-  static const _headerHeight = 52.0;
+  /// With the line below it.
+  static const _headerHeight = 53.0;
 
   final String title;
   final VoidCallback onClose;
 
   /// Without it, there is no Done button.
   final VoidCallback? onDone;
+
+  /// Fills the rest. [SheetContent] keeps the usual distance from the edges.
   final Widget child;
 
   @override
@@ -65,18 +68,26 @@ class Sheet extends StatelessWidget {
                   ],
                 ),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  child: child,
-                ),
-              ),
+              Expanded(child: child),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// What is in a sheet. It scrolls when there is too much.
+class SheetContent extends StatelessWidget {
+  const SheetContent({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    child: child,
+  );
 }
 
 class _DoneButton extends StatelessWidget {

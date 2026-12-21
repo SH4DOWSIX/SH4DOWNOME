@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/piece_editor.dart';
 import '../../shared/controls/app_icon.dart';
 import '../../shared/controls/buttons.dart';
+import '../../shared/name_dialog.dart';
+import '../../shared/reveal.dart';
 import '../../shared/theme.dart';
 import 'section_row.dart';
 
@@ -24,13 +28,14 @@ class _SectionListState extends ConsumerState<SectionList> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(pieceProvider.select((piece) => piece.selected), (
-      _,
-      selected,
-    ) {
+    ref.listenManual(
+      pieceProvider.select((piece) => (piece.name, piece.selected)),
       // A new section only has its place after the next frame.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(selected));
-    });
+      (_, chosen) => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => revealRow(_scroll, chosen.$2, SectionRow.height),
+      ),
+      fireImmediately: true,
+    );
   }
 
   @override
@@ -39,14 +44,16 @@ class _SectionListState extends ConsumerState<SectionList> {
     super.dispose();
   }
 
-  /// Scrolls no further than it takes to see the whole row.
-  void _reveal(int index) {
-    if (!_scroll.hasClients) return;
-    final top = index * SectionRow.height;
-    final position = _scroll.position;
-    final bottom = top + SectionRow.height - position.viewportDimension;
-    if (bottom > top) return;
-    _scroll.jumpTo(position.pixels.clamp(bottom, top));
+  Future<void> _rename() async {
+    final label = await askForName(
+      context,
+      title: 'Rename section',
+      action: 'Rename',
+      thing: 'section',
+      name: ref.read(pieceProvider).section.label,
+    );
+    if (label == null || !mounted) return;
+    ref.read(pieceProvider.notifier).renameSection(label);
   }
 
   @override
@@ -66,12 +73,19 @@ class _SectionListState extends ConsumerState<SectionList> {
               controller: _scroll,
               itemExtent: SectionRow.height,
               itemCount: piece.sections.length,
-              itemBuilder: (_, index) => SectionRow(
-                number: index + 1,
-                section: piece.sections[index],
-                isSelected: index == piece.selected,
-                onPressed: isLocked ? null : () => editor.select(index),
-              ),
+              itemBuilder: (_, index) {
+                final isSelected = index == piece.selected;
+                return SectionRow(
+                  number: index + 1,
+                  section: piece.sections[index],
+                  isSelected: isSelected,
+                  onPressed: isLocked
+                      ? null
+                      : isSelected
+                      ? () => unawaited(_rename())
+                      : () => editor.select(index),
+                );
+              },
             ),
           ),
         ),

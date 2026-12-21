@@ -8,6 +8,8 @@ import 'data/library_editor.dart';
 import 'engine/engine.dart';
 import 'features/beat_window/beat_window_screen.dart';
 import 'features/beat_window/follow_main_window.dart';
+import 'features/pieces/new_piece.dart';
+import 'features/pieces/pieces_screen.dart';
 import 'features/player/player_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'shared/theme.dart';
@@ -63,24 +65,45 @@ class _MainWindowState extends ConsumerState<MainWindow> {
 }
 
 /// The main screen, and the screens that open over it.
-class _MainScreens extends StatelessWidget {
+class _MainScreens extends ConsumerStatefulWidget {
   const _MainScreens();
 
   @override
-  Widget build(BuildContext context) {
+  ConsumerState<_MainScreens> createState() => _MainScreensState();
+}
+
+class _MainScreensState extends ConsumerState<_MainScreens> {
+  Widget? _sheet;
+
+  /// Keeps a sheet as it is when the window becomes wide or narrow, where it has another place.
+  final _sheetKey = GlobalKey();
+
+  void _open(Widget sheet) =>
+      setState(() => _sheet = KeyedSubtree(key: _sheetKey, child: sheet));
+
+  void _close() => setState(() => _sheet = null);
+
+  void _openBeatWindow() {
     final navigator = Navigator.of(context);
-    void open(Widget screen) => unawaited(
+    unawaited(
       navigator.push(
         PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => screen,
+          pageBuilder: (_, _, _) => BeatWindowScreen(onClose: navigator.pop),
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return PlayerScreen(
-      onSettingsPressed: () => open(SettingsScreen(onClose: navigator.pop)),
-      onBeatWindowPressed: () => open(BeatWindowScreen(onClose: navigator.pop)),
+      sheet: _sheet,
+      onPiecesPressed: () => _open(PiecesScreen(onClose: _close)),
+      onNewPiecePressed: () => unawaited(makeNewPiece(context, ref)),
+      onSettingsPressed: () => _open(SettingsScreen(onClose: _close)),
+      onBeatWindowPressed: _openBeatWindow,
     );
   }
 }

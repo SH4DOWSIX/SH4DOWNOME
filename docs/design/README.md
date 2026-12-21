@@ -17,4 +17,6 @@ The `.png` files show each screen. `source/` holds the page behind each image, w
 
 `source/note-glyphs.json` holds the outlines for note heads, flags and rests, taken from the Qt app's own artwork.
 
+`drafts/` holds the approved drawings of what those screens leave out: names, questions, the import list, the other pattern lists, and choices in Settings. They have no source.
+
 Main style values: background `#101214`, light `#E9E7E1`, accent `#D0252B`, Start button `#C11E24`, lines `#2B2F34`, quiet text `#A2A7AE`. Typeface Barlow Semi Condensed. Square corners.

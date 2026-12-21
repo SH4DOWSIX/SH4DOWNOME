@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:sh4downome/shared/controls/buttons.dart';
 import 'package:sh4downome/shared/controls/setting_row.dart';
 import 'package:sh4downome/shared/controls/sheet.dart';
 import 'package:sh4downome/shared/controls/stepper.dart';
+import 'package:sh4downome/shared/controls/text_entry.dart';
 import 'package:sh4downome/shared/controls/value_slider.dart';
 import 'package:sh4downome/shared/window_frame.dart';
 
@@ -134,6 +136,25 @@ void main() {
     expect(find.text('New piece'), findsOneWidget);
     await mouse.removePointer();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('text is typed where the mouse is pressed', (tester) async {
+    final text = TextEditingController(text: 'Etude in E');
+    addTearDown(text.dispose);
+    await show(
+      tester,
+      SizedBox(
+        width: 200,
+        child: TextEntry(controller: text, label: 'Name'),
+      ),
+    );
+    await tester.tapAt(
+      tester.getTopLeft(find.byType(TextEntry)) + const Offset(1, 10),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(text.selection, const TextSelection.collapsed(offset: 0));
   });
 
   testWidgets('a sheet closes with its cross and with Escape', (tester) async {

@@ -5,7 +5,7 @@ import '../../shared/controls/pressable.dart';
 import '../../shared/notation/notation.dart';
 import '../../shared/theme.dart';
 
-/// One section in the list. Press it to choose it.
+/// One section in the list. Press it to choose it, and again to rename it.
 class SectionRow extends StatelessWidget {
   const SectionRow({
     required this.number,
@@ -34,7 +34,9 @@ class SectionRow extends StatelessWidget {
     final time = '${section.timeTop}/${section.timeBottom}';
     final weight = isSelected ? AppText.strong : null;
     return Pressable(
-      label: '$number, ${section.label}, $time, ${section.bpm} BPM',
+      label:
+          '$number, ${section.label}, $time, ${section.bpm} BPM'
+          '${isSelected ? ', rename' : ''}',
       isSelected: isSelected,
       onPressed: onPressed,
       child: DefaultTextStyle.merge(

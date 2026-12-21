@@ -17,6 +17,8 @@ enum AppIcons {
   addSection('M4 6h16M4 11h9M4 16h6M17 13v7M13.5 16.5h7'),
   addSectionRange('M4 6h16M4 11h16M4 16h6M15 14v6M12 17h6M20 14v6'),
   removeSection('M4 6h16M4 11h16M4 16h7M14.5 17h6'),
+  search('M5 11a6 6 0 1 1 12 0a6 6 0 1 1 -12 0M16 16l4 4'),
+  more('M5 12h.1M12 12h.1M19 12h.1', lineWidth: 3),
   volume('M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6'),
 
   /// The Beat Window in the narrow layout.
@@ -28,11 +30,12 @@ enum AppIcons {
     'a2 2 0 0 1 2 -2zM3 9h18',
   );
 
-  const AppIcons(this._svg);
+  const AppIcons(this._svg, {this.lineWidth = 1.8});
 
   static final _paths = <AppIcons, Path>{};
 
   final String _svg;
+  final double lineWidth;
 
   Path get path => _paths[this] ??= parseSvgPath(_svg);
 }
@@ -62,7 +65,6 @@ class _IconPainter extends CustomPainter {
   const _IconPainter(this.icon, this.color);
 
   static const _drawnSize = 24.0;
-  static const _lineWidth = 1.8;
 
   final AppIcons icon;
   final Color color;
@@ -76,7 +78,7 @@ class _IconPainter extends CustomPainter {
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = _lineWidth
+          ..strokeWidth = icon.lineWidth
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );

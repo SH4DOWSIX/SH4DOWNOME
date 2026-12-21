@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../engine/engine.dart';
+import 'first_section.dart';
 import 'library.dart';
 import 'library_store.dart';
 import 'piece.dart';
@@ -27,6 +29,34 @@ class LibraryEditor extends Notifier<Library> {
 
   /// Puts this in place of the open piece.
   void replacePiece(Piece piece) => state = state.replacePiece(piece);
+
+  /// Playback goes on with this piece from the next bar.
+  void openPiece(int index) {
+    if (index != state.openIndex) _play(state.openPiece(index));
+  }
+
+  /// Opens a new piece with this name, which has to be free.
+  void addPiece(String name) =>
+      _play(state.addPiece(Piece(name: name, sections: const [firstSection])));
+
+  /// The new name has to be free.
+  void renamePiece(int index, String name) =>
+      state = state.renamePiece(index, name);
+
+  void deletePiece(int index) {
+    final wasOpen = index == state.openIndex;
+    final left = state.removePiece(index);
+    if (wasOpen) {
+      _play(left);
+    } else {
+      state = left;
+    }
+  }
+
+  void _play(Library library) {
+    state = library;
+    ref.read(engineProvider).changeSection(library.piece.section);
+  }
 }
 
 /// What is wrong with loading or saving, if anything.

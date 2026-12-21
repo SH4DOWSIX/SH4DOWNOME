@@ -53,7 +53,9 @@ class GalleryScreen extends StatelessWidget {
                 title: 'Settings',
                 onClose: () {},
                 onDone: () {},
-                child: const SettingRow(label: 'Style', child: Text('Dial')),
+                child: const SheetContent(
+                  child: SettingRow(label: 'Style', child: Text('Dial')),
+                ),
               ),
             ),
           ]),

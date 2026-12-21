@@ -40,6 +40,38 @@ final designPiece = Piece(
   ],
 );
 
+/// The pieces in the approved designs. The last one has its last section chosen.
+final designLibrary = Library(
+  pieces: [
+    designPiece,
+    for (final (name, sections) in const [
+      ('4th 4/4', 1),
+      ('8th 4/4', 1),
+      ('A Time of Wonder', 5),
+      ('Ancora 4/4', 1),
+      ('Ancora 6/8', 1),
+      ('Andantino', 11),
+      ('Arpeggios Practice Eighths', 1),
+    ])
+      Piece(
+        name: name,
+        sections: [
+          for (var number = 1; number <= sections; number++)
+            sectionWith(label: '$name $number'),
+        ],
+      ),
+    Piece(
+      name: 'Arpeggios Practice Quarter Notes',
+      sections: [
+        for (var number = 1; number <= 30; number++)
+          sectionWith(label: 'Section $number'),
+        sectionWith(label: 'Last one'),
+      ],
+      selected: 30,
+    ),
+  ],
+);
+
 /// Remembers what was saved.
 class FakeStore implements LibraryStore {
   final saved = <Library>[];

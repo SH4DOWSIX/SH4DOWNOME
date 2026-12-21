@@ -27,8 +27,8 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
-| 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited. The rhythm screens come in phase 5. Pieces are not saved yet. How closely the picture follows the sound: not tested |
-| 5. Remaining features | In progress on Windows. Done: saving pieces, and importing those of the Qt app. Next: Pieces, then the rhythm tabs, pattern editor, add section range, timer and speed, settings, export and import, Beat Window styles and keyboard shortcuts |
+| 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited. The rhythm screens come in phase 5. How closely the picture follows the sound: not tested |
+| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, and naming sections. Next: the rhythm tabs, pattern editor, add section range, timer and speed, settings, export and import, Beat Window styles and keyboard shortcuts |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -155,7 +155,7 @@ One feature at a time, each finished with its tests before the next.
 
 **Pattern editor:** the pattern is written as sheet music, with proper beams, rests, dots, tuplet numbers, barlines and beat counts. Choose a note value, set rest, dotted, accent or tuplet, then tap Add, and the notation redraws. Tap a note in the pattern to change it, remove it or insert another after it; changes show straight away. Common rhythms can be added in one tap.
 
-The screens that the designs leave out are drawn in `design/drafts/`: name entry, duplicate name and delete confirmations, import list, the other pattern lists, sound list, custom colour, and the wording for pieces. They wait for the owner's approval.
+The screens that the designs leave out are drawn in `design/drafts/`: name entry, duplicate name and delete confirmations, import list, the other pattern lists, sound list, custom colour, and the wording for pieces. The owner has approved them.
 
 Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custom accent colours, Piece/Song/Preset wording, keyboard shortcuts, duplicate name handling, and choosing which pieces to export or import.
 
@@ -201,6 +201,9 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Count-in shows Off or On, like Polyrhythm. The box in the designs was not clear.
 - Problems, such as having no sound device, appear in a thin line above Tap and Start. The line is only there while there is a problem.
 - In a wide window, the screens that open over the main one take the place of the left column. The dial, tempo and Start stay visible and usable.
+- Pressing the chosen section again renames it. Sections may have the same name, pieces may not.
+- When the open piece is deleted, the first in the alphabet opens. After the last piece comes a new one.
+- While the speed trainer runs, no other piece can be opened, for the same reason as sections.
 - Where a screen has both an X and Done, changes are heard and seen straight away. Done keeps them, X puts everything back as it was when the screen opened.
 - The practice tools can be changed during playback without stopping it. A new timer value counts from the moment it is changed. The speed trainer starts or stops at the next bar, and its bar count begins again. When it is switched off, the tempo stays where it is until playback stops. The count-in is used at the next speed trainer step, or the next start.
 
@@ -209,5 +212,4 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 | Question | Needed by |
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
-| Whether the screens in `design/drafts/` are right | The next phase 5 step |
 | Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
