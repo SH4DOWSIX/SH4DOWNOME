@@ -3,11 +3,12 @@ use std::fmt;
 use std::time::Instant;
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{OutputCallbackInfo, Stream, StreamConfig};
+use cpal::{ErrorKind, OutputCallbackInfo, Stream, StreamConfig};
 use sh4downome_core::SampleRate;
 
-use crate::renderer::{Renderer, later};
+use crate::renderer::later;
 use crate::sounds::SoundError;
+use crate::supervisor::{Alarm, LentRenderer, Output, OutputDevice};
 
 /// Why there is no sound.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,6 +17,8 @@ pub enum OutputError {
     NoDevice,
     /// The sound card refused, in its own words.
     Refused(String),
+    /// The system would not give the engine a thread to run on.
+    NoThread,
     /// The click sounds do not work with this sound card.
     Sounds(SoundError),
 }
@@ -25,6 +28,7 @@ impl fmt::Display for OutputError {
         match self {
             Self::NoDevice => write!(f, "no speakers or headphones were found"),
             Self::Refused(reason) => write!(f, "the sound card could not be used: {reason}"),
+            Self::NoThread => write!(f, "the system is out of resources"),
             Self::Sounds(error) => write!(f, "the clicks could not be prepared: {error}"),
         }
     }
@@ -34,7 +38,10 @@ impl Error for OutputError {}
 
 impl From<cpal::Error> for OutputError {
     fn from(error: cpal::Error) -> Self {
-        Self::Refused(error.to_string())
+        match error.kind() {
+            ErrorKind::DeviceNotAvailable => Self::NoDevice,
+            _ => Self::Refused(error.to_string()),
+        }
     }
 }
 
@@ -44,49 +51,71 @@ impl From<SoundError> for OutputError {
     }
 }
 
-/// The device the system plays sound on by default.
-pub struct OutputDevice {
+/// Plays on whichever device the system uses by default.
+pub struct SystemOutput;
+
+pub struct SystemDevice {
     device: cpal::Device,
     config: StreamConfig,
     sample_rate: SampleRate,
 }
 
-impl OutputDevice {
-    pub fn system_default() -> Result<Self, OutputError> {
+impl Output for SystemOutput {
+    type Device = SystemDevice;
+
+    fn find_device(&mut self) -> Result<SystemDevice, OutputError> {
         let device = cpal::default_host()
             .default_output_device()
             .ok_or(OutputError::NoDevice)?;
         // The device's own sample rate, so the system does not convert the sound again.
         let config = device.default_output_config()?.config();
         let hz = config.sample_rate;
-        let sample_rate = SampleRate::new(hz)
-            .map_err(|_| OutputError::Sounds(SoundError::UnsupportedSampleRate { hz }))?;
-        Ok(Self {
+        let sample_rate =
+            SampleRate::new(hz).map_err(|_| SoundError::UnsupportedSampleRate { hz })?;
+        Ok(SystemDevice {
             device,
             config,
             sample_rate,
         })
     }
+}
 
-    pub const fn sample_rate(&self) -> SampleRate {
+impl OutputDevice for SystemDevice {
+    type Stream = Stream;
+
+    fn name(&self) -> String {
+        self.device.to_string()
+    }
+
+    fn sample_rate(&self) -> SampleRate {
         self.sample_rate
     }
 
-    /// Plays until the stream is dropped.
-    pub fn play(&self, mut renderer: Renderer) -> Result<Stream, OutputError> {
+    fn play(&self, mut renderer: LentRenderer, alarm: Alarm) -> Result<Stream, OutputError> {
         let channels = usize::from(self.config.channels);
         let stream = self.device.build_output_stream(
             self.config,
             move |buffer: &mut [f32], info: &OutputCallbackInfo| {
                 renderer.fill(buffer, channels, first_heard_at(info));
             },
-            // A lost device goes silent. Recovering from that is the next step in the plan.
-            |_| {},
+            move |error| {
+                if needs_new_stream(error.kind()) {
+                    alarm.raise();
+                }
+            },
             None,
         )?;
         stream.play()?;
         Ok(stream)
     }
+}
+
+/// Everything else, such as a new default device or one that was unplugged, ends the stream.
+const fn needs_new_stream(error: ErrorKind) -> bool {
+    !matches!(
+        error,
+        ErrorKind::DeviceChanged | ErrorKind::RealtimeDenied | ErrorKind::Xrun
+    )
 }
 
 /// The sound card reports times on its own clock, so only the delay is taken from it.

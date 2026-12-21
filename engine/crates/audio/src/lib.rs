@@ -11,12 +11,14 @@ mod output;
 mod player;
 mod queue;
 mod renderer;
+mod reports;
 mod resample;
 mod sounds;
+mod supervisor;
 mod voices;
 mod wav;
 
-pub use controls::{Command, Controls, HeardEvent};
+pub use controls::{Command, Controls, HeardEvent, PlayerEvent};
 pub use fade::Volume;
 pub use mixer::{Mixer, MixerEvent, OutputPosition};
 pub use output::OutputError;

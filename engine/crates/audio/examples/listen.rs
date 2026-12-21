@@ -1,10 +1,13 @@
 //! Plays clicks through the speakers, to judge them by ear. Run `cargo listen` for instructions.
 
 use std::error::Error;
-use std::io::{self, Write};
+use std::io;
 use std::process::ExitCode;
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::thread;
+use std::time::Duration;
 
-use sh4downome_audio::{Command, Player, SoundSet, Volume};
+use sh4downome_audio::{Command, Player, PlayerEvent, SoundSet, Volume};
 use sh4downome_core::{
     Accents, BarPlan, BeatUnit, Polyrhythm, PolyrhythmSpan, Practice, Rhythm, Tempo, TimeSignature,
     built_in_subdivisions,
@@ -29,6 +32,8 @@ const RHYTHMS: [(&str, &str); 4] = [
     ("triplets", "Eighth Triplets"),
     ("sixteenths", "Sixteenth Notes"),
 ];
+
+const REFRESH_EVERY: Duration = Duration::from_millis(20);
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -60,20 +65,39 @@ fn listen(sound: &str, tempo: &str, rhythm: &str) -> Result<(), Box<dyn Error>> 
         Accents::NONE.with(0, true),
     )?;
     let mut player = Player::open(sets[0], Volume::FULL, bar, Tempo::new(bpm)?)?;
-    println!(
-        "{bpm} BPM, {rhythm}, sound device at {} Hz\n",
-        player.sample_rate().hz()
-    );
+    let enter = enter_presses();
+    println!("{bpm} BPM, {rhythm}");
     for (index, &set) in sets.iter().enumerate() {
         player.send(Command::ChangeSound(set));
         player.send(Command::Start(Practice::default()));
         let is_last = index + 1 == sets.len();
         let next = if is_last { "finish" } else { "hear the next" };
-        print!("{:<10} press Enter to {next} ", set.name());
-        io::stdout().flush()?;
-        io::stdin().read_line(&mut String::new())?;
+        println!("{:<10} press Enter to {next}", set.name());
+        while enter.recv_timeout(REFRESH_EVERY) == Err(RecvTimeoutError::Timeout) {
+            print_news(&mut player);
+        }
     }
     Ok(())
+}
+
+fn print_news(player: &mut Player) {
+    while let Some(event) = player.next_event() {
+        match event {
+            PlayerEvent::PlayingOn { device } => println!("  (playing on {device})"),
+            PlayerEvent::NoSound(problem) => println!("  (no sound: {problem})"),
+            PlayerEvent::StoppedBySleep => println!("  (stopped, the computer was asleep)"),
+            PlayerEvent::Heard(_) => {}
+        }
+    }
+}
+
+/// Waits for Enter on another thread, so that news can be shown in the meantime.
+fn enter_presses() -> Receiver<()> {
+    let (pressed, presses) = mpsc::channel();
+    thread::spawn(move || {
+        while io::stdin().read_line(&mut String::new()).is_ok() && pressed.send(()).is_ok() {}
+    });
+    presses
 }
 
 fn sound_sets(name: &str) -> Result<Vec<SoundSet>, String> {

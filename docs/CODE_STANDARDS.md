@@ -32,11 +32,13 @@ engine/                     Rust workspace
       limiter.rs            Keeps overlapping clicks from distorting
       renderer.rs           The audio callback: follows commands, fills the buffer
       controls.rs           The other side: sends commands, receives events
+      reports.rs            Tells the interface what is played, and when it is heard
       queue.rs              Carries both between threads without waiting
-      output.rs             Sound card
+      output.rs             The system's default sound device
+      supervisor.rs         Moves to another device when one is lost or changed
       player.rs             All of it together, playing through the speakers
     audio/examples/         `cargo listen`, to judge the sounds by ear
-    audio/tests/            Rendered audio, changes while playing, audio thread safety and speed
+    audio/tests/            Rendered audio, changes while playing, changing device, audio thread safety and speed
     bridge/                 Flutter interface to the engine
     timing-check/           Plays, records and measures
     xtask/                  The command that runs every check

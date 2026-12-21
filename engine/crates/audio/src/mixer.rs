@@ -160,6 +160,46 @@ impl Mixer {
         }
     }
 
+    /// Carries on this much later without making any sound, and reports the events on the way.
+    ///
+    /// Clicks that would have started by then are not heard. The next one is on time.
+    pub fn skip(&mut self, samples: u64, mut report: impl FnMut(MixerEvent)) {
+        self.silence();
+        self.start_if_waiting();
+        let end = self.mixed.saturating_add(samples);
+        let before = SamplePosition(end - self.began);
+        while let Some(event) = self.transport.next_event(before) {
+            let sample = self.began + sample_of(event).0;
+            report(MixerEvent {
+                event,
+                heard_at: OutputPosition(sample + self.limiter.delay() as u64),
+            });
+        }
+        self.mixed = end;
+    }
+
+    /// Carries on at the same moment, on a sound card with another sample rate.
+    ///
+    /// Allocates and frees memory, so it is not for the audio thread.
+    pub fn move_to(&mut self, sounds: ClickSounds) {
+        let (from, to) = (self.sample_rate(), sounds.sample_rate());
+        let played = SamplePosition(self.mixed - self.began);
+        self.transport.change_sample_rate(to);
+        self.began = 0;
+        self.mixed = played.at_other_rate(from, to).0;
+        self.volume.change_sample_rate(to);
+        self.limiter = Limiter::new(to);
+        self.sounds = sounds;
+        self.silence();
+    }
+
+    fn silence(&mut self) {
+        self.voices.silence();
+        self.stop_fade = None;
+        self.limiter.reset();
+        self.volume.arrive();
+    }
+
     fn start_if_waiting(&mut self) {
         if self.stop_fade.is_none()
             && let Some(practice) = self.waiting.take()

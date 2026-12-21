@@ -5,6 +5,7 @@ use sh4downome_core::{Accents, BarPlan, Practice, Tempo, TransportEvent};
 
 use crate::fade::Volume;
 use crate::mixer::Mixer;
+use crate::output::OutputError;
 use crate::queue::{Receiver, Sender, queue};
 use crate::renderer::Renderer;
 use crate::sounds::SoundSet;
@@ -33,6 +34,22 @@ pub struct HeardEvent {
     pub heard_at: Instant,
 }
 
+/// Something the interface should know about.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PlayerEvent {
+    /// Playback reached a note or rest, or the end of the timer.
+    Heard(HeardEvent),
+    /// Playback stopped, because the computer was asleep.
+    StoppedBySleep,
+    /// Sound now comes from this device. Playback that was going on carries on in time.
+    PlayingOn {
+        /// Its name, as the system shows it.
+        device: String,
+    },
+    /// There is no sound. Playback carries on silently, and is heard again once a device works.
+    NoSound(OutputError),
+}
+
 /// How many commands the audio thread can be behind before more have to wait here.
 const COMMANDS: usize = 256;
 /// The audio thread holds one bar for each command it was sent, and one it is replacing. Bars are
@@ -47,7 +64,7 @@ pub struct Controls {
     commands: Sender<Command>,
     /// Commands that did not fit in the queue yet.
     waiting: VecDeque<Command>,
-    events: Receiver<HeardEvent>,
+    events: Receiver<PlayerEvent>,
     finished_bars: Receiver<BarPlan>,
 }
 
@@ -78,7 +95,7 @@ impl Controls {
     ///
     /// If it is not called for a long time, the events after the first few thousand are lost, but
     /// never the end of the timer.
-    pub fn next_event(&mut self) -> Option<HeardEvent> {
+    pub fn next_event(&mut self) -> Option<PlayerEvent> {
         self.send_waiting();
         self.events.pop()
     }

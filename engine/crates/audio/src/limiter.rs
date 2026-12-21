@@ -52,6 +52,15 @@ impl Limiter {
         self.delayed.len() - 1
     }
 
+    /// Forgets the sound that has not come out yet.
+    pub fn reset(&mut self) {
+        self.delayed.fill(0.0);
+        self.gains.fill(Self::UNCHANGED);
+        self.total = self.gains.len() as u64 * u64::from(Self::UNCHANGED);
+        self.gain = Self::UNCHANGED;
+        self.hold = 0;
+    }
+
     /// Takes the next sample in, and gives the delayed one out.
     pub fn process(&mut self, sample: f32) -> f32 {
         self.follow(gain_needed(sample));

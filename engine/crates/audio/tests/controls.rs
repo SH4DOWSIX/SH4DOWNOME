@@ -7,7 +7,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{delay, densest, find_attacks, mixer, quarters, render, sixty_fourths, sounds, tempo};
-use sh4downome_audio::{Command, Controls, HeardEvent, Renderer, SoundSet, Volume};
+use sh4downome_audio::{Command, Controls, HeardEvent, PlayerEvent, Renderer, SoundSet, Volume};
 use sh4downome_core::{Accents, Practice, TransportEvent};
 
 const HZ: u32 = 48_000;
@@ -26,7 +26,12 @@ fn fill_mono(renderer: &mut Renderer, length: usize, block: usize) -> Vec<f32> {
 }
 
 fn events(controls: &mut Controls) -> Vec<HeardEvent> {
-    std::iter::from_fn(|| controls.next_event()).collect()
+    std::iter::from_fn(|| controls.next_event())
+        .map(|event| match event {
+            PlayerEvent::Heard(heard) => heard,
+            other => panic!("unexpected {other:?}"),
+        })
+        .collect()
 }
 
 #[test]
@@ -128,7 +133,7 @@ fn commands_that_do_not_fit_wait_their_turn() {
     let mut started = false;
     for _ in 0..200 {
         fill_mono(&mut renderer, 512, 512);
-        if let Some(event) = controls.next_event() {
+        for event in events(&mut controls) {
             assert!(matches!(event.event, TransportEvent::Note(note) if note.tempo == tempo(240)));
             started = true;
         }

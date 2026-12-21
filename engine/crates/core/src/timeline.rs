@@ -44,6 +44,9 @@ pub struct SampleRate {
 }
 
 impl SampleRate {
+    /// 48,000 samples per second, which most sound cards use.
+    pub const COMMON: Self = Self { hz: 48_000 };
+
     /// Any rate above zero.
     pub const fn new(hz: u32) -> Result<Self, RhythmError> {
         if hz == 0 {
@@ -61,6 +64,16 @@ impl SampleRate {
 /// One audio sample, counted from the start of playback.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SamplePosition(pub u64);
+
+impl SamplePosition {
+    /// The sample at the same moment, on a sound card with another sample rate.
+    #[must_use]
+    pub fn at_other_rate(self, from: SampleRate, to: SampleRate) -> Self {
+        FractionalSample::from(self)
+            .at_other_rate(from, to)
+            .rounded()
+    }
+}
 
 /// Turns positions in beats into samples, through any number of tempo changes.
 ///
@@ -116,6 +129,14 @@ impl Timeline {
         self.tempo = tempo;
     }
 
+    /// Counts in samples of another length from here on. Every position keeps its moment in time.
+    pub fn change_sample_rate(&mut self, sample_rate: SampleRate) {
+        self.changed_at_sample = self
+            .changed_at_sample
+            .at_other_rate(self.sample_rate, sample_rate);
+        self.sample_rate = sample_rate;
+    }
+
     fn exact_sample_at(&self, position: Beats) -> FractionalSample {
         let ticks = u128::from((position - self.changed_at_beat).ticks());
         let samples_per_minute = u128::from(self.sample_rate.hz) * SECONDS_PER_MINUTE;
@@ -135,6 +156,14 @@ struct FractionalSample {
     steps: u128,
 }
 
+impl From<SamplePosition> for FractionalSample {
+    fn from(position: SamplePosition) -> Self {
+        Self {
+            steps: u128::from(position.0) << Self::FRACTION_BITS,
+        }
+    }
+}
+
 impl FractionalSample {
     const ZERO: Self = Self { steps: 0 };
     const FRACTION_BITS: u32 = 64;
@@ -147,6 +176,16 @@ impl FractionalSample {
         let fraction = ((top % bottom) << Self::FRACTION_BITS) / bottom;
         Self {
             steps: self.steps.saturating_add(whole).saturating_add(fraction),
+        }
+    }
+
+    fn at_other_rate(self, from: SampleRate, to: SampleRate) -> Self {
+        let (from, to) = (u128::from(from.hz), u128::from(to.hz));
+        let whole = self.steps >> Self::FRACTION_BITS;
+        let fraction = self.steps & u128::from(u64::MAX);
+        let moved = Self::ZERO.plus_fraction(whole * to, from);
+        Self {
+            steps: moved.steps.saturating_add(fraction * to / from),
         }
     }
 
@@ -201,11 +240,36 @@ mod tests {
     }
 
     #[test]
+    fn another_sample_rate_moves_nothing_in_time() {
+        let rates = [48_000, 192_000, 8_000, 96_000, 44_100].map(|hz| SampleRate::new(hz).unwrap());
+        let mut moved = timeline(130);
+        let third = Beats::ONE.divided_by(3).unwrap();
+        for note in 0..10_000 {
+            let rate = rates[note as usize % rates.len()];
+            moved.change_tempo(third * note, Tempo::new(130).unwrap());
+            moved.change_sample_rate(rate);
+            let fresh = Timeline::new(rate, moved.tempo());
+            for later in [note, note + 1, note + 1_000] {
+                let position = third * later;
+                let error = moved
+                    .sample_at(position)
+                    .0
+                    .abs_diff(fresh.sample_at(position).0);
+                // A position exactly between two samples may round either way.
+                assert!(error <= 1, "note {later}");
+            }
+        }
+    }
+
+    #[test]
     fn extreme_positions_do_not_panic() {
         let furthest = Beats::from_ticks(u64::MAX);
         let mut timeline = Timeline::new(SampleRate::new(u32::MAX).unwrap(), Tempo::MIN);
         assert_eq!(timeline.sample_at(furthest), SamplePosition(u64::MAX));
         timeline.change_tempo(furthest, Tempo::MAX);
         assert_eq!(timeline.sample_at(furthest), SamplePosition(u64::MAX));
+        timeline.change_sample_rate(SampleRate::new(1).unwrap());
+        timeline.change_sample_rate(SampleRate::new(u32::MAX).unwrap());
+        assert!(timeline.sample_at(furthest) > SamplePosition(u64::MAX / 2));
     }
 }

@@ -197,6 +197,19 @@ impl Transport {
         unneeded
     }
 
+    /// Carries on at the same moment, on a sound card with another sample rate.
+    ///
+    /// Samples since the start are counted at the new rate from here on.
+    pub fn change_sample_rate(&mut self, sample_rate: SampleRate) {
+        if let Some(run) = &mut self.run {
+            run.timeline.change_sample_rate(sample_rate);
+            run.ends_at = run
+                .ends_at
+                .map(|end| end.at_other_rate(self.sample_rate, sample_rate));
+        }
+        self.sample_rate = sample_rate;
+    }
+
     fn apply_if_stopped(&mut self) {
         if self.run.is_none() {
             self.bars.advance();

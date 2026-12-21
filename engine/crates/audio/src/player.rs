@@ -1,39 +1,70 @@
-use std::fmt;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc;
+use std::thread::{self, JoinHandle};
 
-use cpal::Stream;
 use sh4downome_core::{BarPlan, SampleRate, Tempo};
 
-use crate::controls::{Command, Controls, HeardEvent};
+use crate::controls::{Command, Controls, PlayerEvent};
 use crate::fade::Volume;
 use crate::mixer::Mixer;
-use crate::output::{OutputDevice, OutputError};
+use crate::output::{OutputError, SystemOutput};
 use crate::sounds::{ClickSounds, SoundSet};
+use crate::supervisor::{Output, OutputDevice, Supervisor};
 
 /// Plays through the speakers or headphones. Dropping it ends the sound.
+///
+/// Follows the system's default device. When that changes, playback carries on in time on the new
+/// one. Without any device it carries on silently.
+#[derive(Debug)]
 pub struct Player {
     controls: Controls,
-    sample_rate: SampleRate,
-    _stream: Stream,
+    /// About the sound device. Everything about playback comes through `controls`.
+    device_events: mpsc::Receiver<PlayerEvent>,
+    closing: Arc<AtomicBool>,
+    /// Only empty while closing.
+    supervisor: Option<JoinHandle<()>>,
 }
 
 impl Player {
-    /// Opens the default sound device. Silent until it is sent [`Command::Start`].
+    /// Silent until it is sent [`Command::Start`].
     ///
-    /// This loads every sound, which takes a moment.
+    /// This loads every sound, which takes a moment. A missing sound device is not an error here:
+    /// it is reported as an event, and used as soon as it is there.
     pub fn open(
         sound_set: SoundSet,
         volume: Volume,
         bar: BarPlan,
         tempo: Tempo,
     ) -> Result<Self, OutputError> {
-        let device = OutputDevice::system_default()?;
-        let sounds = ClickSounds::load(device.sample_rate())?;
-        let mixer = Mixer::new(sounds, sound_set, volume, bar, tempo);
+        // Without a device, any rate will do until there is one.
+        let sample_rate = SystemOutput
+            .find_device()
+            .map_or(SampleRate::COMMON, |device| device.sample_rate());
+        let sounds = ClickSounds::load(sample_rate)?;
+        Self::play_on(
+            SystemOutput,
+            Mixer::new(sounds, sound_set, volume, bar, tempo),
+        )
+    }
+
+    pub(crate) fn play_on(
+        output: impl Output + Send + 'static,
+        mixer: Mixer,
+    ) -> Result<Self, OutputError> {
         let (controls, renderer) = Controls::connect(mixer);
+        let (events, device_events) = mpsc::channel();
+        let closing = Arc::new(AtomicBool::new(false));
+        let supervisor = Supervisor::new(output, events, closing.clone());
+        let supervisor = thread::Builder::new()
+            .name("sound device".to_owned())
+            .spawn(move || supervisor.run(renderer))
+            .map_err(|_| OutputError::NoThread)?;
         Ok(Self {
             controls,
-            sample_rate: device.sample_rate(),
-            _stream: device.play(renderer)?,
+            device_events,
+            closing,
+            supervisor: Some(supervisor),
         })
     }
 
@@ -42,22 +73,22 @@ impl Player {
         self.controls.send(command);
     }
 
-    /// See [`Controls::next_event`].
-    pub fn next_event(&mut self) -> Option<HeardEvent> {
-        self.controls.next_event()
-    }
-
-    /// The sample rate of the sound device.
-    pub const fn sample_rate(&self) -> SampleRate {
-        self.sample_rate
+    /// The next event, if there is one. Call this regularly, as for [`Controls::next_event`].
+    pub fn next_event(&mut self) -> Option<PlayerEvent> {
+        self.device_events
+            .try_recv()
+            .ok()
+            .or_else(|| self.controls.next_event())
     }
 }
 
-impl fmt::Debug for Player {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Player")
-            .field("controls", &self.controls)
-            .field("sample_rate", &self.sample_rate)
-            .finish_non_exhaustive()
+impl Drop for Player {
+    fn drop(&mut self) {
+        self.closing.store(true, Ordering::Release);
+        if let Some(supervisor) = self.supervisor.take() {
+            supervisor.thread().unpark();
+            // Fails only if the thread panicked, and the sound has ended either way.
+            let _ = supervisor.join();
+        }
     }
 }

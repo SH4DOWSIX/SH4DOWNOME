@@ -44,8 +44,22 @@ impl VolumeGlide {
         Self {
             gain: volume.gain(),
             target: volume.gain(),
-            step: 1.0 / samples_in_ms(Self::FULL_RANGE_MS, sample_rate) as f32,
+            step: Self::step(sample_rate),
         }
+    }
+
+    /// Goes on at another sample rate. Only for when nothing can be heard.
+    pub fn change_sample_rate(&mut self, sample_rate: SampleRate) {
+        self.step = Self::step(sample_rate);
+    }
+
+    fn step(sample_rate: SampleRate) -> f32 {
+        1.0 / samples_in_ms(Self::FULL_RANGE_MS, sample_rate) as f32
+    }
+
+    /// Goes straight to the chosen volume. Only for when nothing can be heard.
+    pub fn arrive(&mut self) {
+        self.gain = self.target;
     }
 
     pub fn change(&mut self, volume: Volume) {

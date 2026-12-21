@@ -25,7 +25,7 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 |---|---|
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
-| 2. Real audio | Steps 1 to 3 done: sounds, mixer and playing through the sound card. All "Rendered audio" and "Audio thread safety" checks pass on this computer. The owner has not listened to it yet: run `cargo listen`. Next is step 4, recovering when the sound device changes |
+| 2. Real audio | Steps 1 to 4 done: sounds, mixer, playing through the sound card, and moving to another device. All "Rendered audio" and "Audio thread safety" checks pass on this computer. The owner has listened and thinks the sounds are fine. Changing devices is tested with simulated ones only: real headphones, and sleep and wake, are not tested. Next is step 5, `timing-check` |
 | 3. Prove the risky parts | Not started |
 | 4. Main screens | Not started |
 | 5. Remaining features | Not started |
@@ -62,7 +62,8 @@ Dart never triggers a click. It sends commands and draws what the engine reports
 - Every click sound is trimmed so its attack starts at the click position. The current sound files start with different amounts of silence.
 - Tempo, accent, volume and sound changes apply without stopping. Tempo and accents apply at the next note or rest. Time signature, subdivision, polyrhythm and section changes apply at the next bar, or the next time a custom pattern starts. Tempo and accent changes made after choosing another section belong to that section.
 - The speed trainer, count-in and practice timer run inside the engine, so they stay exact with the screen off.
-- Stop and device changes use a short fade, so there is no pop.
+- Stop and device changes use a short fade, so there is no pop. A device that is unplugged is gone at once, so there the sound just ends.
+- When the sound device changes, the beat carries on in time: clicks are silent for a moment, then return on the beat. Without any device it carries on silently. After a gap of more than 10 seconds, as when the computer sleeps, playback stops.
 - Overlapping clicks go through a limiter, so they cannot distort.
 - All click sounds are decoded and converted to the device's sample rate before playback starts.
 - Each beat event carries the time it should be heard. The interface uses that, plus the user's visual sync setting, to draw the beat.

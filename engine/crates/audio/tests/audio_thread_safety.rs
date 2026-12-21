@@ -216,6 +216,11 @@ fn the_callback_leaves_memory_alone_whatever_it_is_told() {
             39 => controls.send(Command::Stop),
             _ => {}
         }
+        if index % 100 == 50 {
+            // Opening another sound card happens on another thread too, but joining in does not.
+            let hz = if index % 200 == 50 { 44_100 } else { 48_000 };
+            renderer.move_to(SampleRate::new(hz).unwrap()).unwrap();
+        }
         calls += memory_calls(|| {
             for _ in 0..5 {
                 renderer.fill(&mut buffer, 2, Instant::now());
