@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/piece_editor.dart';
 import '../../data/rhythm_editor.dart';
 import '../../shared/controls/pressable.dart';
 import '../../shared/controls/sheet.dart';
 import '../../shared/theme.dart';
+import 'locked.dart';
+import 'polyrhythm_tab.dart';
 import 'subdivision_tab.dart';
 import 'time_tab.dart';
 
@@ -60,8 +63,11 @@ class _RhythmScreenState extends ConsumerState<RhythmScreen> {
               child: switch (_tab) {
                 RhythmTab.time => const TimeTab(),
                 RhythmTab.subdivision => const SubdivisionTab(),
-                // It comes next.
-                RhythmTab.polyrhythm => const SizedBox.shrink(),
+                // It cannot be changed while the speed trainer runs, as in the Qt app.
+                RhythmTab.polyrhythm => Locked(
+                  isLocked: ref.watch(isSpeedTrainerRunningProvider),
+                  child: const PolyrhythmTab(),
+                ),
               },
             ),
           ),

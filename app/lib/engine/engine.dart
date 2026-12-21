@@ -15,6 +15,10 @@ abstract interface class Engine {
 
   static const mostBeats = 32;
 
+  /// On each side of a polyrhythm's ratio. The engine can play 1, but that is no polyrhythm.
+  static const fewestPulses = 2;
+  static const mostPulses = 16;
+
   /// The bottom numbers that a time signature can have.
   static const noteValues = [2, 4, 8, 16];
 

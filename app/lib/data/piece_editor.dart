@@ -15,14 +15,20 @@ final isSpeedTrainerRunningProvider = Provider<bool>((ref) {
       status.practice.speedTrainer != null;
 });
 
-class PieceEditor extends Notifier<Piece> {
-  /// What a polyrhythm starts with.
-  static const _firstPolyrhythm = Polyrhythm(
-    main: 3,
-    secondary: 2,
-    isPerBeat: true,
-  );
+/// The ratio that a polyrhythm has when it is switched on: the one it had last.
+final lastPolyrhythmProvider = NotifierProvider<LastPolyrhythm, Polyrhythm>(
+  LastPolyrhythm.new,
+);
 
+class LastPolyrhythm extends Notifier<Polyrhythm> {
+  @override
+  Polyrhythm build() =>
+      const Polyrhythm(main: 3, secondary: 2, isPerBeat: true);
+
+  void remember(Polyrhythm ratio) => state = ratio;
+}
+
+class PieceEditor extends Notifier<Piece> {
   Engine get _engine => ref.read(engineProvider);
 
   @override
@@ -63,8 +69,11 @@ class PieceEditor extends Notifier<Piece> {
 
   void switchPolyrhythm() {
     final section = _piece.section;
-    final next = section.polyrhythm == null ? _firstPolyrhythm : null;
-    changeRhythm(section.withPolyrhythm(next));
+    final last = ref.read(lastPolyrhythmProvider.notifier);
+    if (section.polyrhythm case final ratio?) last.remember(ratio);
+    changeRhythm(
+      section.withPolyrhythm(section.polyrhythm == null ? last.state : null),
+    );
   }
 
   /// Puts this in place of the chosen section. Only its rhythm may be different.

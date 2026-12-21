@@ -8,6 +8,7 @@ import '../../shared/controls/buttons.dart';
 import '../../shared/controls/choice_grid.dart';
 import '../../shared/dial/dial_marks.dart';
 import '../../shared/notation/notation.dart';
+import 'locked.dart';
 import 'pattern_grid.dart';
 import 'rhythm_dial.dart';
 import 'titled.dart';
@@ -44,7 +45,13 @@ class SubdivisionTab extends ConsumerWidget {
             ),
           },
         ),
-        const PatternGrid(),
+        // A subdivision would take the place of the polyrhythm.
+        Locked(
+          isLocked:
+              section.polyrhythm != null &&
+              ref.watch(isSpeedTrainerRunningProvider),
+          child: const PatternGrid(),
+        ),
         if (isAdjustable) ...[
           Titled(
             title: 'Accent a beat',

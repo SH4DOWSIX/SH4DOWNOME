@@ -27,8 +27,8 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
 | 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
-| 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited. The rhythm screens come in phase 5. How closely the picture follows the sound: not tested |
-| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, and naming sections. Next: the rhythm tabs, pattern editor, add section range, timer and speed, settings, export and import, Beat Window styles and keyboard shortcuts |
+| 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited there. The rhythm screens were added in phase 5. How closely the picture follows the sound: not tested |
+| 5. Remaining features | In progress on Windows. Done: saving pieces, importing those of the Qt app, Pieces, naming sections, and the rhythm tabs. Next: pattern editor, add section range, timer and speed, settings, export and import, Beat Window styles and keyboard shortcuts |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -208,6 +208,8 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Changing the time signature takes the accents away, as in the Qt app. Notes that do not fit the new kind of beat are kept until Rhythm closes, so that going from 5/8 to 7/8 past 6/8 does not lose them.
 - Accents and silenced notes can be changed for the built-in subdivisions only. A custom pattern has its own, and a polyrhythm has none, so Rhythm does not show them there. Choosing a subdivision switches a polyrhythm off, because otherwise nothing would change.
 - Deleting a custom pattern takes it out of the list. Sections that use it keep their notes, and X does not bring it back.
+- A polyrhythm keeps its ratio while it is off, until the app closes, also when switched from the main screen. Changing the ratio in Rhythm switches it on. Each side goes from 2 to 16, as in the Qt app.
+- While the speed trainer runs, Rhythm can change the time signature, subdivision and accents, as the Qt app can, and the tempo goes on. The polyrhythm cannot be changed, as before.
 - The practice tools can be changed during playback without stopping it. A new timer value counts from the moment it is changed. The speed trainer starts or stops at the next bar, and its bar count begins again. When it is switched off, the tempo stays where it is until playback stops. The count-in is used at the next speed trainer step, or the next start.
 
 **Still needed**

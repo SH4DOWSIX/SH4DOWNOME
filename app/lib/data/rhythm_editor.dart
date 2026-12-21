@@ -53,6 +53,15 @@ class RhythmEditor {
     _section.copyWith(notes: notes, isCustom: isCustom).withPolyrhythm(null),
   );
 
+  void switchPolyrhythm() =>
+      _ref.read(pieceProvider.notifier).switchPolyrhythm();
+
+  /// Switches it on, if it was not.
+  void changePolyrhythm(Polyrhythm ratio) {
+    _ref.read(lastPolyrhythmProvider.notifier).remember(ratio);
+    _change(_section.withPolyrhythm(ratio));
+  }
+
   void switchAccent(int beat) {
     final accents = _section.accents;
     _ref.read(pieceProvider.notifier).changeAccents([

@@ -88,6 +88,13 @@ void main() {
     await expectLook('rhythm_compound');
   });
 
+  testWidgets('Polyrhythm looks as designed', (tester) async {
+    await open(tester, narrowWindow);
+    await press(tester, 'Polyrhythm');
+    await press(tester, 'Polyrhythm');
+    await expectLook('rhythm_polyrhythm');
+  });
+
   testWidgets('in a wide window, it is where the sections were', (
     tester,
   ) async {
@@ -105,6 +112,8 @@ void main() {
       await open(tester, const Size(360, 520));
       expect(tester.takeException(), isNull);
       await press(tester, 'Subdivision');
+      expect(tester.takeException(), isNull);
+      await press(tester, 'Polyrhythm');
       expect(tester.takeException(), isNull);
     });
   }
