@@ -33,6 +33,13 @@ pub enum RhythmError {
     },
     /// A subdivision must last exactly one beat.
     DoesNotFillOneBeat,
+    /// Tempo must be 1 to 300 BPM.
+    NoSuchTempo {
+        /// Beats per minute.
+        bpm: u16,
+    },
+    /// The sample rate must be above zero.
+    NoSampleRate,
 }
 
 impl fmt::Display for RhythmError {
@@ -50,6 +57,8 @@ impl fmt::Display for RhythmError {
                 write!(f, "{main}:{secondary} is not a supported polyrhythm")
             }
             Self::DoesNotFillOneBeat => write!(f, "a subdivision must fill exactly one beat"),
+            Self::NoSuchTempo { bpm } => write!(f, "{bpm} BPM is not between 1 and 300"),
+            Self::NoSampleRate => write!(f, "the sample rate must be above zero"),
         }
     }
 }

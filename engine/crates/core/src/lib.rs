@@ -12,6 +12,7 @@ mod note;
 mod pattern;
 mod polyrhythm;
 mod subdivision;
+mod timeline;
 
 pub use bar::{BarPlan, PlannedNote, Rhythm};
 pub use beats::{BeatUnit, Beats};
@@ -21,3 +22,4 @@ pub use note::{NoteLength, NoteValue};
 pub use pattern::{Note, Pattern, Stroke};
 pub use polyrhythm::{Polyrhythm, PolyrhythmSpan};
 pub use subdivision::{BuiltInSubdivision, SubdivisionGroup, built_in_subdivisions};
+pub use timeline::{SamplePosition, SampleRate, Tempo, Timeline};
