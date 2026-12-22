@@ -14,7 +14,13 @@ jobs:
       - uses: actions/checkout@v7
       # Reads the version and components from rust-toolchain.toml.
       - run: rustup toolchain install
-      # Builds the engine for Android. The SDK, NDK and Java come with GitHub's Windows machines.
+      # Gradle runs on Java 21, as on a developer's computer. Android lint crashes on the
+      # machine's own Java 17.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: '21'
+      # Builds the engine for Android. The SDK and NDK come with GitHub's Windows machines.
       - run: cargo install cargo-ndk@4.1.2 --locked
       # The version in app/pubspec.yaml.
       - run: git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter "$env:RUNNER_TEMP/flutter"
