@@ -88,7 +88,15 @@ class Sheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(child: child),
+                // Ends above the phone's keyboard, so that what is typed can be scrolled to.
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.viewInsetsOf(context).bottom,
+                    ),
+                    child: child,
+                  ),
+                ),
               ],
             ),
           ),

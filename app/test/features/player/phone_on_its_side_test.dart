@@ -43,6 +43,13 @@ void main() {
   final screens = <String, List<Pattern>>{
     'Pieces': [RegExp('^Piece: ')],
     'Settings': ['Settings'],
+    'Click sound': ['Settings', RegExp('^Click sound: ')],
+    'Accent colour': ['Settings', 'Accent: custom colour'],
+    'Call them': ['Settings', RegExp('^Call them: ')],
+    'Style': ['Settings', RegExp('^Style: ')],
+    'Style with a polyrhythm': ['Settings', RegExp('^With a polyrhythm: ')],
+    'Export': ['Settings', RegExp('^Export ')],
+    'a new piece': ['New piece'],
     'Time': [RegExp('^Time: ')],
     'Subdivision': [RegExp('^Time: '), 'Subdivision'],
     'Polyrhythm': [RegExp('^Time: '), 'Polyrhythm'],
