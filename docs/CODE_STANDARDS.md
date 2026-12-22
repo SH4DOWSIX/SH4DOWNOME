@@ -130,7 +130,7 @@ Three more commands: `cargo xtask app` builds and opens the app, `cargo xtask ga
 
 Saved images of screens are compared on Windows. After a wanted change, run `flutter test --update-goldens` in `app/`, and look at the new images before committing them.
 
-The Rust version is pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. `.cargo/config.toml` says where Flutter is installed: `D:\flutter`, unless `FLUTTER_ROOT` says otherwise.
+The Rust version and its Android targets are pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. Android builds also need `cargo install cargo-ndk --locked`, and the SDK and NDK in `D:\Android\Sdk`. `.cargo/config.toml` says where Flutter is installed: `D:\flutter`, unless `FLUTTER_ROOT` says otherwise.
 
 ## Working method
 

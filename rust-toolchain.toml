@@ -1,4 +1,6 @@
 # Pinned so that a new Clippy release cannot fail the checks without a code change.
+# The Android targets are for the phone and for the emulator.
 [toolchain]
 channel = "1.100.1"
 components = ["rustfmt", "clippy"]
+targets = ["aarch64-linux-android", "x86_64-linux-android"]
