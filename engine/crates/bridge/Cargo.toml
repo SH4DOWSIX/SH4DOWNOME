@@ -16,3 +16,8 @@ workspace = true
 flutter_rust_bridge = "=2.13.0"
 sh4downome-audio = { path = "../audio" }
 sh4downome-core = { path = "../core" }
+
+# The same versions as cpal uses, to hand it the app's Java VM and context.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22.5"
+ndk-context = "0.1.1"

@@ -4,9 +4,14 @@ import 'dart:io';
 class AppFolder {
   AppFolder(this.directory);
 
-  /// The folder of the Qt app on Windows.
-  factory AppFolder.ofUser() => AppFolder(
-    Directory('${Platform.environment['APPDATA']}/SH4DOWSIX/SH4DOWNOME'),
+  /// The folder of the Qt app on Windows. On Android, the app's own folder, which the activity
+  /// gives as the first of the [arguments] of `main`.
+  factory AppFolder.ofUser(List<String> arguments) => AppFolder(
+    Directory(
+      Platform.isAndroid
+          ? arguments.first
+          : '${Platform.environment['APPDATA']}/SH4DOWSIX/SH4DOWNOME',
+    ),
   );
 
   final Directory directory;

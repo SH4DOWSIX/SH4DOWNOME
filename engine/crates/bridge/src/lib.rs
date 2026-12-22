@@ -5,6 +5,8 @@
 #![warn(missing_docs)]
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
+#[cfg(target_os = "android")]
+mod android;
 pub mod api;
 mod beat_window;
 #[allow(

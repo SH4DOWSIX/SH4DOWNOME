@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show ExternalLibrary;
@@ -12,11 +13,15 @@ import 'generated/section.dart' as sections;
 class RustEngine implements Engine {
   RustEngine._();
 
-  static const _library = 'sh4downome_bridge.dll';
+  static final _library = Platform.isAndroid
+      ? 'libsh4downome_bridge.so'
+      : 'sh4downome_bridge.dll';
   static const _largestByte = 255;
 
-  static Future<RustEngine> load({String library = _library}) async {
-    await RustLib.init(externalLibrary: ExternalLibrary.open(library));
+  static Future<RustEngine> load({String? library}) async {
+    await RustLib.init(
+      externalLibrary: ExternalLibrary.open(library ?? _library),
+    );
     return RustEngine._();
   }
 

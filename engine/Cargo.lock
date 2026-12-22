@@ -1016,6 +1016,8 @@ name = "sh4downome-bridge"
 version = "0.1.0"
 dependencies = [
  "flutter_rust_bridge",
+ "jni",
+ "ndk-context",
  "sh4downome-audio",
  "sh4downome-core",
 ]

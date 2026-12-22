@@ -10,10 +10,10 @@ import 'data/settings_store.dart';
 import 'engine/engine.dart';
 import 'engine/rust_engine.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
   final engine = await RustEngine.load();
-  final folder = AppFolder.ofUser();
+  final folder = AppFolder.ofUser(arguments);
   final pieces = LibraryFolder(folder);
   final loaded = await pieces.load(engine);
   final settingsFolder = SettingsFolder(folder);
