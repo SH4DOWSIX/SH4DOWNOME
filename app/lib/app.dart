@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -90,6 +91,13 @@ class _MainWindowState extends ConsumerState<MainWindow> {
             ),
         fireImmediately: true,
       );
+    if (ref.read(hasSystemBarsProvider)) {
+      ref.listenManual(
+        settingsProvider.select((s) => s.isFullScreen),
+        (_, isFullScreen) => unawaited(_showSystemBars(!isFullScreen)),
+        fireImmediately: true,
+      );
+    }
     _lifecycle = AppLifecycleListener(onExitRequested: _fadeOutAndExit);
     if (ref.read(checksForUpdatesAtStartProvider)) {
       _updateCheck = Timer(
@@ -117,10 +125,31 @@ class _MainWindowState extends ConsumerState<MainWindow> {
 
   static const _rgb = 0xFFFFFF;
 
+  /// Without them, a swipe from the edge shows them for a moment. With them, their icons are light
+  /// on the dark app, whatever the phone's own theme.
+  static Future<void> _showSystemBars(bool isShown) async {
+    if (!isShown) {
+      return SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    }
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Color(0x00000000),
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: Color(0x00000000),
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isFullScreen = ref.watch(
+      settingsProvider.select((s) => s.isFullScreen),
+    );
     return WindowFrame(
-      topClearance: ref.watch(topClearanceProvider),
+      // With the bars shown, the top is kept free below the status bar.
+      topClearance: isFullScreen ? ref.watch(topClearanceProvider) : null,
       title: 'SH4DOWNOME',
       accent: ref.watch(settingsProvider.select((s) => s.accent)),
       child: const _MainScreens(),

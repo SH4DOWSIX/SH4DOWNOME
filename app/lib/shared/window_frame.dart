@@ -5,10 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'theme.dart';
 
-/// How much room to keep free at the top, in place of the strip the system keeps for the camera.
-/// Null keeps that strip free. Set on Android, where the app fills the whole screen and only has
-/// to keep clear of its rounded corners.
+/// How much room to keep free at the top in full screen, in place of the strip the system keeps
+/// for the camera. Null keeps that strip free. Set on Android, where the app can fill the whole
+/// screen and then only has to keep clear of its rounded corners.
 final topClearanceProvider = Provider<double?>((ref) => null);
+
+/// Whether there are status and navigation bars that full screen hides. Only on Android.
+final hasSystemBarsProvider = Provider<bool>((ref) => false);
 
 /// Whether the Beat Window can open in a window of its own. Not on Android, where it only opens
 /// inside the app.

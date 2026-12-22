@@ -14,6 +14,7 @@ String writeSettingsFile(Settings settings) => jsonEncode({
   'visualSyncMs': settings.visualSyncMs,
   'accent': colourCode(settings.accent),
   'wording': settings.wording.name,
+  'fullScreen': settings.isFullScreen,
   'opensBeatWindow': settings.opensBeatWindow,
   'beatWindowOnTop': settings.isBeatWindowOnTop,
   'style': settings.style.name,
@@ -40,6 +41,7 @@ Settings readSettingsFile(String text) {
         start.visualSyncMs,
     accent: _colour(json['accent']) ?? start.accent,
     wording: _named(Wording.values, json['wording']) ?? start.wording,
+    isFullScreen: _yesOrNo(json['fullScreen']) ?? start.isFullScreen,
     opensBeatWindow: _yesOrNo(json['opensBeatWindow']) ?? start.opensBeatWindow,
     isBeatWindowOnTop:
         _yesOrNo(json['beatWindowOnTop']) ?? start.isBeatWindowOnTop,

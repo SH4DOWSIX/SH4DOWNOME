@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
@@ -11,6 +12,7 @@ class Pressable extends StatefulWidget {
     this.isOn,
     this.isSelected,
     this.isChecked,
+    this.onLongPressed,
     super.key,
   });
 
@@ -19,6 +21,10 @@ class Pressable extends StatefulWidget {
 
   /// Without it, it cannot be pressed.
   final VoidCallback? onPressed;
+
+  /// For something else it does, which a plain press must not do by mistake. Also a right click,
+  /// and the menu key or Shift+F10 on the keyboard.
+  final VoidCallback? onLongPressed;
 
   /// For something that is switched on and off.
   final bool? isOn;
@@ -42,6 +48,7 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final onPressed = widget.onPressed;
+    final onLongPressed = onPressed == null ? null : widget.onLongPressed;
     return Semantics(
       button: true,
       enabled: onPressed != null,
@@ -50,6 +57,7 @@ class _PressableState extends State<Pressable> {
       checked: widget.isChecked,
       label: widget.label,
       onTap: onPressed,
+      onLongPress: onLongPressed,
       excludeSemantics: true,
       child: FocusableActionDetector(
         enabled: onPressed != null,
@@ -57,14 +65,20 @@ class _PressableState extends State<Pressable> {
             ? MouseCursor.defer
             : SystemMouseCursors.click,
         onShowFocusHighlight: (show) => setState(() => _showFocus = show),
+        shortcuts: onLongPressed == null ? null : _longPressKeys,
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) => onPressed?.call(),
+          ),
+          _LongPressIntent: CallbackAction<_LongPressIntent>(
+            onInvoke: (_) => onLongPressed?.call(),
           ),
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onPressed,
+          onLongPress: onLongPressed,
+          onSecondaryTap: onLongPressed,
           child: DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
@@ -78,6 +92,15 @@ class _PressableState extends State<Pressable> {
       ),
     );
   }
+}
+
+const _longPressKeys = <ShortcutActivator, Intent>{
+  SingleActivator(LogicalKeyboardKey.contextMenu): _LongPressIntent(),
+  SingleActivator(LogicalKeyboardKey.f10, shift: true): _LongPressIntent(),
+};
+
+class _LongPressIntent extends Intent {
+  const _LongPressIntent();
 }
 
 /// Pale, for something that cannot be pressed now.

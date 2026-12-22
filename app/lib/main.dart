@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,10 +16,6 @@ import 'shared/window_frame.dart';
 
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (Platform.isAndroid) {
-    // The whole screen, without the status and navigation bars. A swipe from the edge shows them.
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  }
   final engine = await RustEngine.load();
   runApp(
     await loadMainWindow(
@@ -63,6 +58,7 @@ Future<Widget> loadMainWindow(
       if (Platform.isAndroid) ...[
         topClearanceProvider.overrideWithValue(clearOfCorners(cornerRadius)),
         hasOwnWindowsProvider.overrideWithValue(false),
+        hasSystemBarsProvider.overrideWithValue(true),
       ],
     ],
     child: const MainWindow(),

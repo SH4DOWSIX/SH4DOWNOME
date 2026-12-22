@@ -46,6 +46,9 @@ class SettingsEditor extends Notifier<Settings> {
   void changeWording(Wording wording) =>
       state = state.copyWith(wording: wording);
 
+  void showFullScreen({required bool isFullScreen}) =>
+      state = state.copyWith(isFullScreen: isFullScreen);
+
   void changeOpensBeatWindow({required bool opens}) =>
       state = state.copyWith(opensBeatWindow: opens);
 

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -248,11 +249,21 @@ void main() {
     expect(find.text('Sections'), findsOneWidget);
   });
 
-  testWidgets('pressing the chosen section again renames it', (tester) async {
+  Future<void> hold(WidgetTester tester, String text) async {
+    await tester.longPress(find.text(text));
+    for (var frame = 0; frame < 3; frame++) {
+      await tester.pump();
+    }
+  }
+
+  testWidgets('holding a section renames it, and pressing it again does not', (
+    tester,
+  ) async {
     final engine = await open(tester);
     await pressText(tester, 'Section 2');
-    expect(find.text('Rename section'), findsNothing);
     await pressText(tester, 'Section 2');
+    expect(find.text('Rename section'), findsNothing);
+    await hold(tester, 'Section 2');
     expect(find.text('Rename section'), findsOneWidget);
     // Sections may have the same name.
     await type(tester, 'Section 1');
@@ -265,6 +276,24 @@ void main() {
       findsNWidgets(2),
     );
     expect(engine.commands, ['section Section 2', 'section Section 1']);
+  });
+
+  testWidgets('holding a section that is not chosen chooses and renames it', (
+    tester,
+  ) async {
+    final engine = await open(tester);
+    await hold(tester, 'Section 2');
+    expect(find.text('Rename section'), findsOneWidget);
+    expect(engine.commands, ['section Section 2']);
+  });
+
+  testWidgets('a right click renames a section', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Section 2'), buttons: kSecondaryButton);
+    for (var frame = 0; frame < 3; frame++) {
+      await tester.pump();
+    }
+    expect(find.text('Rename section'), findsOneWidget);
   });
 
   testWidgets('the chosen section and the open piece are scrolled to', (

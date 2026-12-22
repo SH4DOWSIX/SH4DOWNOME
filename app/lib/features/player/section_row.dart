@@ -7,13 +7,14 @@ import '../../shared/notation/notation.dart';
 import '../../shared/theme.dart';
 
 /// One section in the list, with the ratio of its polyrhythm or the notes of its subdivision.
-/// Press it to choose it, and again to rename it.
+/// Press it to choose it, and hold it to rename it.
 class SectionRow extends StatelessWidget {
   const SectionRow({
     required this.number,
     required this.section,
     required this.isSelected,
     required this.onPressed,
+    required this.onLongPressed,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class SectionRow extends StatelessWidget {
   final Section section;
   final bool isSelected;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -38,11 +40,10 @@ class SectionRow extends StatelessWidget {
     final weight = isSelected ? AppText.strong : null;
     final polyrhythm = section.polyrhythm;
     return Pressable(
-      label:
-          '$number, ${section.label}, $time, ${section.bpm} BPM'
-          '${isSelected ? ', rename' : ''}',
+      label: '$number, ${section.label}, $time, ${section.bpm} BPM',
       isSelected: isSelected,
       onPressed: onPressed,
+      onLongPressed: onLongPressed,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: isSelected ? AppColors.white : null),
         child: Container(

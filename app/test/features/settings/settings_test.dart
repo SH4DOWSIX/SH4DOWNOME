@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:sh4downome/data/settings_editor.dart';
 import 'package:sh4downome/engine/engine.dart';
 import 'package:sh4downome/features/pieces/pieces_screen.dart';
 import 'package:sh4downome/shared/theme.dart';
+import 'package:sh4downome/shared/window_frame.dart';
 
 import '../../support/fake_engine.dart';
 import '../../support/open_app.dart';
@@ -24,9 +26,16 @@ void main() {
   Future<FakeEngine> open(
     WidgetTester tester, {
     Settings settings = const Settings(),
+    bool hasSystemBars = false,
   }) async {
     final engine = FakeEngine(status: statusWith(section: designPiece.section));
-    await openApp(tester, engine, piece: designPiece, settings: settings);
+    await openApp(
+      tester,
+      engine,
+      piece: designPiece,
+      settings: settings,
+      overrides: [hasSystemBarsProvider.overrideWithValue(hasSystemBars)],
+    );
     await press(tester, 'Settings');
     engine.commands.clear();
     return engine;
@@ -227,6 +236,66 @@ void main() {
     await press(tester, 'Close');
     expect(find.text('Settings'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  /// The modes the app asked Android for, such as `SystemUiMode.immersiveSticky`.
+  List<String> recordSystemBars(WidgetTester tester) {
+    final modes = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setEnabledSystemUIMode') {
+          modes.add(call.arguments as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    return modes;
+  }
+
+  testWidgets('full screen is off at first, and hides the bars once on', (
+    tester,
+  ) async {
+    final modes = recordSystemBars(tester);
+    await open(tester, hasSystemBars: true);
+    expect(modes, ['SystemUiMode.edgeToEdge']);
+    expect(settingsOf(tester).isFullScreen, isFalse);
+    await press(tester, 'Full screen');
+    expect(modes.last, 'SystemUiMode.immersiveSticky');
+    await press(tester, 'Done');
+    expect(settingsOf(tester).isFullScreen, isTrue);
+  });
+
+  testWidgets('X shows the bars again', (tester) async {
+    final modes = recordSystemBars(tester);
+    await open(tester, hasSystemBars: true);
+    await press(tester, 'Full screen');
+    await press(tester, 'Close');
+    expect(modes.last, 'SystemUiMode.edgeToEdge');
+    expect(settingsOf(tester).isFullScreen, isFalse);
+  });
+
+  testWidgets('full screen starts as it was left', (tester) async {
+    final modes = recordSystemBars(tester);
+    await open(
+      tester,
+      settings: const Settings(isFullScreen: true),
+      hasSystemBars: true,
+    );
+    expect(modes, ['SystemUiMode.immersiveSticky']);
+  });
+
+  testWidgets('Windows has no row for full screen', (tester) async {
+    final modes = recordSystemBars(tester);
+    await open(tester);
+    expect(find.bySemanticsLabel('Full screen'), findsNothing);
+    expect(modes, isEmpty);
+  });
 
   testWidgets('phones have no row for keyboard shortcuts', (tester) async {
     await open(tester);

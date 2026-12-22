@@ -16,6 +16,7 @@ const _changed = Settings(
   visualSyncMs: 240,
   accent: Color(0xFF1D9A8A),
   wording: Wording.songs,
+  isFullScreen: true,
   opensBeatWindow: true,
   isBeatWindowOnTop: true,
   style: BeatStyle.lcd,
@@ -70,7 +71,11 @@ void main() {
     file('settings.ini').writeAsStringSync(_qtSettings);
     final loaded = await folder.load();
     expect(loaded.problem, isNull);
-    expect(loaded.settings, _changed.copyWith(visualSyncMs: 0));
+    // The Qt app is never full screen.
+    expect(
+      loaded.settings,
+      _changed.copyWith(visualSyncMs: 0, isFullScreen: false),
+    );
 
     await folder.save(const Settings());
     expect(file('settings.ini').readAsStringSync(), _qtSettings);

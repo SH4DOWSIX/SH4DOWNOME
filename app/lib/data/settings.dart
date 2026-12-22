@@ -72,6 +72,7 @@ class Settings {
     this.visualSyncMs = 0,
     this.accent = AppColors.accent,
     this.wording = Wording.pieces,
+    this.isFullScreen = false,
     this.opensBeatWindow = false,
     this.isBeatWindowOnTop = false,
     this.style = BeatStyle.dial,
@@ -99,6 +100,10 @@ class Settings {
 
   final Wording wording;
 
+  /// Whether the app hides the status and navigation bars, on Android. A swipe from the edge shows
+  /// them for a moment.
+  final bool isFullScreen;
+
   /// Whether the Beat Window opens inside the app when playback starts, and closes when it stops.
   final bool opensBeatWindow;
 
@@ -120,6 +125,7 @@ class Settings {
     int? visualSyncMs,
     Color? accent,
     Wording? wording,
+    bool? isFullScreen,
     bool? opensBeatWindow,
     bool? isBeatWindowOnTop,
     BeatStyle? style,
@@ -131,6 +137,7 @@ class Settings {
     visualSyncMs: visualSyncMs ?? this.visualSyncMs,
     accent: accent ?? this.accent,
     wording: wording ?? this.wording,
+    isFullScreen: isFullScreen ?? this.isFullScreen,
     opensBeatWindow: opensBeatWindow ?? this.opensBeatWindow,
     isBeatWindowOnTop: isBeatWindowOnTop ?? this.isBeatWindowOnTop,
     style: style ?? this.style,
@@ -146,6 +153,7 @@ class Settings {
       other.visualSyncMs == visualSyncMs &&
       other.accent == accent &&
       other.wording == wording &&
+      other.isFullScreen == isFullScreen &&
       other.opensBeatWindow == opensBeatWindow &&
       other.isBeatWindowOnTop == isBeatWindowOnTop &&
       other.style == style &&
@@ -159,6 +167,7 @@ class Settings {
     visualSyncMs,
     accent,
     wording,
+    isFullScreen,
     opensBeatWindow,
     isBeatWindowOnTop,
     style,

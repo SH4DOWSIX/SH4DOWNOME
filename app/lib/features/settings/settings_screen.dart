@@ -12,6 +12,7 @@ import '../../data/updates.dart';
 import '../../engine/engine.dart';
 import '../../shared/controls/setting_row.dart';
 import '../../shared/controls/sheet.dart';
+import '../../shared/window_frame.dart';
 import '../../shared/style_screen.dart';
 import 'accent_colour_screen.dart';
 import 'accent_row.dart';
@@ -182,6 +183,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       value: settings.wording.many,
       onPressed: () => _show(_Page.wording),
     ),
+    if (ref.watch(hasSystemBarsProvider))
+      SwitchRow(
+        label: 'Full screen',
+        explanation: 'Hides the status and navigation bars',
+        isOn: settings.isFullScreen,
+        onChanged: (isFullScreen) =>
+            _editor.showFullScreen(isFullScreen: isFullScreen),
+      ),
   ];
 
   List<Widget> _beatWindow(Settings settings) => [

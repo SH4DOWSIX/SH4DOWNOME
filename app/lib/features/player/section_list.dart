@@ -81,11 +81,16 @@ class _SectionListState extends ConsumerState<SectionList> {
                   number: index + 1,
                   section: piece.sections[index],
                   isSelected: isSelected,
+                  // Renaming takes a hold, so that a second tap does not do it by mistake.
                   onPressed: isLocked
                       ? null
-                      : isSelected
-                      ? () => unawaited(_rename())
-                      : () => editor.select(index),
+                      : () {
+                          if (!isSelected) editor.select(index);
+                        },
+                  onLongPressed: () {
+                    if (!isSelected) editor.select(index);
+                    unawaited(_rename());
+                  },
                 );
               },
             ),
