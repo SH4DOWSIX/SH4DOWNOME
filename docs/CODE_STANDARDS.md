@@ -71,6 +71,7 @@ app/                        Flutter
   test/                     Fast tests, some with the real engine, played silently
     images/                 What screens should look like
   windows/                  The Windows program around it. Also builds the engine
+  android/                  The Android program around it. Also builds the engine
 docs/
 src/                        The old Qt app. Reference only
 ```
@@ -126,11 +127,11 @@ One command runs all of these, from the top folder. GitHub runs the same command
 cargo xtask check
 ```
 
-Three more commands: `cargo xtask app` builds and opens the app, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
+Four more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
 
 Saved images of screens are compared on Windows. After a wanted change, run `flutter test --update-goldens` in `app/`, and look at the new images before committing them.
 
-The Rust version and its Android targets are pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. Android builds also need `cargo install cargo-ndk --locked`, and the SDK and NDK in `D:\Android\Sdk`. `.cargo/config.toml` says where Flutter is installed: `D:\flutter`, unless `FLUTTER_ROOT` says otherwise.
+The Rust version and its Android targets are pinned in `rust-toolchain.toml`, and the Flutter version in `app/pubspec.yaml`. Android builds also need `cargo install cargo-ndk --locked`, and the SDK in `D:\Android\Sdk`. Gradle uses the NDK version Flutter asks for, and installs it there if it is missing. `.cargo/config.toml` says where Flutter and the SDK are: `D:\flutter` and `D:\Android\Sdk`, unless `FLUTTER_ROOT` and `ANDROID_HOME` say otherwise. `cargo xtask phone` uses the first phone that adb lists, or the one named in `ANDROID_SERIAL`.
 
 ## Working method
 

@@ -3,11 +3,26 @@
 use std::env;
 use std::thread;
 
-use crate::commands::{BUILD_APP, Outcome, cargo, dart, flutter, run, run_quietly};
+use crate::commands::{
+    BUILD_ANDROID_APP, BUILD_APP, Outcome, cargo, dart, flutter, run, run_quietly,
+};
 
-const ENGINE_CHECKS: [&[&str]; 3] = [
+const ENGINE_CHECKS: [&[&str]; 4] = [
     &["fmt", "--all", "--check"],
     &[
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "--deny",
+        "warnings",
+    ],
+    // For the phone as well, because part of the engine is only built there.
+    &[
+        "ndk",
+        "--target",
+        "arm64-v8a",
         "clippy",
         "--workspace",
         "--all-targets",
@@ -74,5 +89,6 @@ fn check_app() -> Outcome {
     run_quietly(&mut flutter(ANALYZE))?;
     run_quietly(&mut cargo(BUILD_ENGINE_FOR_APP_TESTS))?;
     run_quietly(&mut flutter(APP_TESTS))?;
-    run_quietly(&mut flutter(BUILD_APP))
+    run_quietly(&mut flutter(BUILD_APP))?;
+    run_quietly(&mut flutter(BUILD_ANDROID_APP))
 }

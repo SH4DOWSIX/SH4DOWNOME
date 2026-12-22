@@ -9,6 +9,9 @@ pub type Outcome = Result<(), String>;
 /// The app as it will be released.
 pub const BUILD_APP: &[&str] = &["build", "windows", "--release"];
 
+/// The same for Android. Gradle builds the engine for it.
+pub const BUILD_ANDROID_APP: &[&str] = &["build", "apk", "--release"];
+
 /// While it is open, press `r` to see a change.
 pub const RUN_GALLERY: &[&str] = &[
     "run",

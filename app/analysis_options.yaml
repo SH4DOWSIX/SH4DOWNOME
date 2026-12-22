@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - lib/engine/generated/**
     - windows/**
+    - android/**
   language:
     strict-casts: true
     strict-inference: true

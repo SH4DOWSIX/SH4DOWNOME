@@ -4,6 +4,8 @@ xtask = "run --quiet --manifest-path engine/Cargo.toml --package xtask --"
 listen = "run --quiet --release --manifest-path engine/Cargo.toml --package timing-check --example listen --"
 timing-check = "run --quiet --release --manifest-path engine/Cargo.toml --package timing-check --"
 
-# Where Flutter is, for cargo xtask. Set this variable yourself if it is somewhere else.
+# Where Flutter and the Android SDK are, for cargo xtask. Set these variables yourself if they are
+# somewhere else.
 [env]
 FLUTTER_ROOT = "D:/flutter"
+ANDROID_HOME = "D:/Android/Sdk"

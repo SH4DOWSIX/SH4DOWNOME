@@ -3,6 +3,7 @@
 mod bridge;
 mod check;
 mod commands;
+mod phone;
 
 use std::process::{Command, ExitCode};
 
@@ -12,6 +13,7 @@ const HELP: &str = "\
 usage:
   cargo xtask check     run every check
   cargo xtask app       build the app and open it
+  cargo xtask phone     build the app for Android, install it on the phone and open it
   cargo xtask gallery   show the app's shared parts on their own
   cargo xtask bridge    write the generated code again, after changing api.rs or section.rs in engine/crates/bridge/src";
 
@@ -21,6 +23,7 @@ fn main() -> ExitCode {
     let outcome = match args[..] {
         ["check"] => check::run_all(),
         ["app"] => open_app(),
+        ["phone"] => phone::install(),
         ["gallery"] => run(&mut commands::flutter(commands::RUN_GALLERY)),
         ["bridge"] => bridge::generate(),
         _ => {
