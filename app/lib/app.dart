@@ -18,6 +18,7 @@ import 'features/practice/practice_screen.dart';
 import 'features/rhythm/rhythm_screen.dart';
 import 'features/section_range/section_range_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'shared/controls/sheet.dart';
 import 'shared/keyboard_shortcuts.dart';
 import 'shared/theme.dart';
 import 'shared/window_frame.dart';
@@ -182,7 +183,10 @@ class _MainScreensState extends ConsumerState<_MainScreens> {
           offstage: editor != null,
           child: ExcludeFocus(
             excluding: editor != null,
-            child: FocusScope(node: _sheetFocus, child: sheet),
+            child: CoveredSheet(
+              isCovered: editor != null,
+              child: FocusScope(node: _sheetFocus, child: sheet),
+            ),
           ),
         ),
         ?editor,

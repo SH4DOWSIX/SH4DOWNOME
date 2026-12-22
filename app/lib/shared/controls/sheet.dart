@@ -6,7 +6,8 @@ import 'app_icon.dart';
 import 'buttons.dart';
 import 'pressable.dart';
 
-/// A screen that opens over another one, with its name at the top.
+/// A screen that opens over another one, with its name at the top. Escape and Android's back
+/// gesture do what its X does.
 class Sheet extends StatelessWidget {
   const Sheet({
     required this.title,
@@ -39,55 +40,82 @@ class Sheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onDone = this.onDone;
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
-      child: FocusScope(
-        autofocus: true,
-        child: ColoredBox(
-          color: AppColors.background,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: _headerHeight,
-                padding: const EdgeInsets.only(left: 4, right: 16),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: AppColors.lines)),
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: AppIcons.close,
-                      label: 'Close',
-                      iconSize: 20,
-                      onPressed: onClose,
-                    ),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.strong.copyWith(fontSize: 20),
+    final isCovered = CoveredSheet.of(context);
+    return PopScope(
+      canPop: isCovered,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !isCovered) onClose();
+      },
+      child: CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): onClose},
+        child: FocusScope(
+          autofocus: true,
+          child: ColoredBox(
+            color: AppColors.background,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  height: _headerHeight,
+                  padding: const EdgeInsets.only(left: 4, right: 16),
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: AppColors.lines)),
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: AppIcons.close,
+                        label: 'Close',
+                        iconSize: 20,
+                        onPressed: onClose,
+                      ),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.strong.copyWith(fontSize: 20),
+                          ),
                         ),
                       ),
-                    ),
-                    if (onDone != null)
-                      _DoneButton(
-                        label: doneLabel,
-                        onPressed: canBeDone ? onDone : null,
-                      ),
-                  ],
+                      if (onDone != null)
+                        _DoneButton(
+                          label: doneLabel,
+                          onPressed: canBeDone ? onDone : null,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(child: child),
-            ],
+                Expanded(child: child),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Marks sheets that another one covers, as the pattern editor covers Rhythm. Back is then for
+/// the one on top.
+class CoveredSheet extends InheritedWidget {
+  const CoveredSheet({
+    required this.isCovered,
+    required super.child,
+    super.key,
+  });
+
+  final bool isCovered;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CoveredSheet>()?.isCovered ??
+      false;
+
+  @override
+  bool updateShouldNotify(CoveredSheet oldWidget) =>
+      isCovered != oldWidget.isCovered;
 }
 
 /// What is in a sheet. It scrolls when there is too much.
