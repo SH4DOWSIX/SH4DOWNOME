@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
+import 'package:sh4downome/data/background_play.dart';
 import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/library_editor.dart';
 import 'package:sh4downome/data/library_store.dart';
@@ -133,6 +134,18 @@ class FakePieceFiles implements PieceFiles {
   }
 }
 
+/// Remembers what playback in the background was told, as `play <piece>, <section>` and `end`.
+class FakeBackgroundPlay implements BackgroundPlay {
+  final told = <String>[];
+
+  @override
+  void play({required String piece, required String section}) =>
+      told.add('play $piece, $section');
+
+  @override
+  void end() => told.add('end');
+}
+
 /// Opens a window of the app at this size, with this piece or these pieces.
 Future<void> openApp(
   WidgetTester tester,
@@ -146,6 +159,7 @@ Future<void> openApp(
   Settings settings = const Settings(),
   FakeSettingsStore? settingsStore,
   FakePieceFiles? pieceFiles,
+  FakeBackgroundPlay? background,
 }) async {
   tester.view
     ..physicalSize = size
@@ -161,6 +175,9 @@ Future<void> openApp(
         ),
         loadedSettingsProvider.overrideWithValue(LoadedSettings(settings)),
         pieceFilesProvider.overrideWithValue(pieceFiles ?? FakePieceFiles()),
+        backgroundPlayProvider.overrideWithValue(
+          background ?? FakeBackgroundPlay(),
+        ),
         loadedLibraryProvider.overrideWithValue(
           LoadedLibrary(
             library ??

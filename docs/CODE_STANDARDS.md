@@ -40,6 +40,7 @@ engine/                     Rust workspace
     audio/tests/            Rendered audio, changes while playing, changing device, audio thread safety and speed
     bridge/src/
       api.rs                Everything Dart can call. `cargo xtask bridge` turns it into Dart
+      android.rs            What the app's Android code asks of the engine directly
       section.rs            Sections, practice tools and bars, as Dart knows them
       playback.rs           Looks after the player
       news.rs               Tells everyone who is watching about beats and the status
@@ -71,7 +72,8 @@ app/                        Flutter
   test/                     Fast tests, some with the real engine, played silently
     images/                 What screens should look like
   windows/                  The Windows program around it. Also builds the engine
-  android/                  The Android program around it. Also builds the engine
+  android/                  The Android program around it. Also builds the engine, and plays
+                            with the screen off
 docs/
 src/                        The old Qt app. Reference only
 ```

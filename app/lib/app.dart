@@ -4,6 +4,7 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/background_play.dart';
 import 'data/library_editor.dart';
 import 'data/settings_editor.dart';
 import 'engine/engine.dart';
@@ -57,6 +58,16 @@ class _MainWindowState extends ConsumerState<MainWindow> {
     ref
       ..listenManual(librarySaverProvider, (_, _) {})
       ..listenManual(settingsSaverProvider, (_, _) {})
+      // So that playback goes on with the screen off.
+      ..listenManual(playingNamesProvider, (_, names) {
+        final background = ref.read(backgroundPlayProvider);
+        switch (names) {
+          case (:final piece, :final section):
+            background.play(piece: piece, section: section);
+          case null:
+            background.end();
+        }
+      })
       // The Beat Window in its own window draws the beat in the same way.
       ..listenManual(
         settingsProvider.select(

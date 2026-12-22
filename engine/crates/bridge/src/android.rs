@@ -1,7 +1,8 @@
-//! Gives the engine what Android's sound needs from Java.
+//! What the app's Android code asks of the engine, in `Engine.kt`.
 //!
 //! cpal asks Java about the sound system when it opens a stream, through the app's Java VM and
-//! context, and panics if it was never given them.
+//! context, and panics if it was never given them. Playback in the background is stopped from
+//! Android, where Dart may not be running.
 
 use std::sync::Once;
 
@@ -9,17 +10,17 @@ use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::JObject;
 use jni::{Env, EnvUnowned};
 
+use crate::api;
+
 static GIVEN: Once = Once::new();
 
-/// `MainActivity.giveEngineContext`, called with the application's context before Flutter starts.
-/// Later calls, as when the activity opens again in the same process, change nothing.
+/// `Engine.giveContext`, called with the application's context before Flutter starts. Later
+/// calls, as when the activity opens again in the same process, change nothing.
 #[allow(unsafe_code, reason = "Java finds the function by its name")]
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_MainActivity_giveEngineContext<
-    'caller,
->(
+pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_Engine_giveContext<'caller>(
     mut env: EnvUnowned<'caller>,
-    _activity: JObject<'caller>,
+    _engine: JObject<'caller>,
     context: JObject<'caller>,
 ) {
     env.with_env(|env| -> jni::errors::Result<()> {
@@ -29,6 +30,27 @@ pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_MainActivity_giveEngi
     })
     // Without them the app could not play, so it stops at once with the reason.
     .resolve::<ThrowRuntimeExAndDefault>();
+}
+
+/// `Engine.stop`: Stop in the notification, or the app swiped away while playing.
+#[allow(unsafe_code, reason = "Java finds the function by its name")]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_Engine_stop<'caller>(
+    _env: EnvUnowned<'caller>,
+    _engine: JObject<'caller>,
+) {
+    api::stop();
+}
+
+/// `Engine.close`: the app was swiped away, and lets go of the sound card as it does on Windows
+/// when its window closes. Returns once the sound has faded out.
+#[allow(unsafe_code, reason = "Java finds the function by its name")]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_Engine_close<'caller>(
+    _env: EnvUnowned<'caller>,
+    _engine: JObject<'caller>,
+) {
+    api::close_player();
 }
 
 fn give(env: &Env<'_>, context: &JObject<'_>) -> jni::errors::Result<()> {

@@ -1,19 +1,89 @@
 package io.github.sh4dowsix.sh4downome
 
-import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
+    /** What plays, to name it again once notifications are allowed. Null while stopped. */
+    private var playing: Pair<String, String>? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Before Flutter starts, because the engine needs them as soon as it plays.
-        System.loadLibrary("sh4downome_bridge")
-        giveEngineContext(applicationContext)
+        Engine.giveContext(applicationContext)
         super.onCreate(savedInstanceState)
     }
 
     // Where pieces and settings are kept, as Windows keeps them in APPDATA.
     override fun getDartEntrypointArgs(): List<String> = listOf(filesDir.path)
 
-    private external fun giveEngineContext(context: Context)
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // `background_play.dart` on the other side.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sh4downome/background")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "play" -> {
+                        val piece = call.argument<String>("piece").orEmpty()
+                        val section = call.argument<String>("section").orEmpty()
+                        playing = piece to section
+                        PlaybackService.play(this, piece, section)
+                        askForNotificationsOnce()
+                        result.success(null)
+                    }
+                    "end" -> {
+                        playing = null
+                        PlaybackService.end(this)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /**
+     * Back with nothing left to close puts the app out of sight, as Android does for other apps,
+     * so that playback goes on.
+     */
+    override fun popSystemNavigator(): Boolean {
+        moveTaskToBack(true)
+        return true
+    }
+
+    /** Only when the app was swiped away, because back does not close it. */
+    override fun onDestroy() {
+        if (isFinishing) {
+            thread(name = "closing engine") { Engine.close() }
+        }
+        super.onDestroy()
+    }
+
+    /** The first time playback starts. Without them, the app still plays with the screen off. */
+    private fun askForNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val remembered = getSharedPreferences(REMEMBERED, MODE_PRIVATE)
+        if (remembered.getBoolean(ASKED_FOR_NOTIFICATIONS, false)) return
+        remembered.edit().putBoolean(ASKED_FOR_NOTIFICATIONS, true).apply()
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATIONS_REQUEST)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val isAllowed = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        if (requestCode != NOTIFICATIONS_REQUEST || !isAllowed) return
+        val (piece, section) = playing ?: return
+        // The notification was not shown while they were not allowed.
+        PlaybackService.play(this, piece, section)
+    }
+
+    private companion object {
+        const val REMEMBERED = "android"
+        const val ASKED_FOR_NOTIFICATIONS = "askedForNotifications"
+        const val NOTIFICATIONS_REQUEST = 1
+    }
 }
