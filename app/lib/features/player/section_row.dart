@@ -20,11 +20,12 @@ class SectionRow extends StatelessWidget {
   static const height = 34.0;
   static const _notationHeight = 28.0;
 
-  /// Where most rhythms fit, so that the time signatures are below each other.
-  static const _notationWidth = 48.0;
+  /// Wide enough for "12/8", so the time signatures are below each other.
+  static const _timeWidth = 34.0;
 
-  /// Longer rhythms are drawn smaller.
-  static const _widestNotation = 80.0;
+  /// The notes or the ratio are centred here, so they line up from row to row. Longer rhythms
+  /// are drawn smaller.
+  static const _rhythmWidth = 80.0;
 
   final int number;
   final Section section;
@@ -71,19 +72,17 @@ class SectionRow extends StatelessWidget {
                   style: weight,
                 ),
               ),
-              Text(time, style: AppText.quiet),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: _notationWidth,
-                  maxWidth: _widestNotation,
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: polyrhythm == null
-                      ? Notation(section.notes, height: _notationHeight)
-                      : Text(polyrhythm.ratio, style: AppText.quiet),
-                ),
+              _Fitted(
+                width: _timeWidth,
+                alignment: Alignment.center,
+                child: Text(time, style: AppText.quiet),
+              ),
+              _Fitted(
+                width: _rhythmWidth,
+                alignment: Alignment.center,
+                child: polyrhythm == null
+                    ? Notation(section.notes, height: _notationHeight)
+                    : Text(polyrhythm.ratio, style: AppText.quiet),
               ),
               _Fitted(
                 width: 36,
