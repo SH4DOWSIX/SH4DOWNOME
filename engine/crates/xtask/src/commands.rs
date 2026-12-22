@@ -40,6 +40,19 @@ pub fn flutter(args: &[&str]) -> Command {
     command
 }
 
+/// Gradle, for the Android program around the app.
+pub fn gradle(args: &[&str]) -> Command {
+    let wrapper = if cfg!(windows) {
+        "gradlew.bat"
+    } else {
+        "gradlew"
+    };
+    let android = project_dir().join("app/android");
+    let mut command = Command::new(android.join(wrapper));
+    command.args(args).current_dir(android);
+    command
+}
+
 pub fn dart(args: &[&str]) -> Command {
     let mut command = Command::new(in_flutter("dart"));
     command.args(args).current_dir(project_dir().join("app"));

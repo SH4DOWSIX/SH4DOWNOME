@@ -106,3 +106,8 @@ androidComponents {
         variant.sources.jniLibs?.addGeneratedSourceDirectory(buildEngine, BuildEngine::libraries)
     }
 }
+
+dependencies {
+    // The tests of what Android asks of the app, in `src/test`.
+    testImplementation("junit:junit:4.13.2")
+}

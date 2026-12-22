@@ -124,3 +124,20 @@ fn first_heard_at(info: &OutputCallbackInfo) -> Instant {
     let delay = times.playback.saturating_duration_since(times.callback);
     later(Instant::now(), delay)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// On Android, AAudio reports a stream it disconnected, as when headphones are plugged in,
+    /// in this way. The new stream plays on the new output, in time.
+    #[test]
+    fn a_lost_device_needs_a_new_stream() {
+        assert!(needs_new_stream(ErrorKind::DeviceNotAvailable));
+    }
+
+    #[test]
+    fn a_late_buffer_keeps_the_stream() {
+        assert!(!needs_new_stream(ErrorKind::Xrun));
+    }
+}

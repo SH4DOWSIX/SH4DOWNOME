@@ -15,9 +15,12 @@ import android.os.IBinder
 /**
  * Keeps the app playing with the screen off, from Start to Stop. Android lets an app in the
  * background play only while it shows a notification, which names the piece and section and has
- * a Stop button.
+ * a Stop button. Meanwhile, [Interruptions] stops playback when something else needs the sound.
  */
 class PlaybackService : Service() {
+    /** While playing. */
+    private var interruptions: Interruptions? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -38,6 +41,8 @@ class PlaybackService : Service() {
     }
 
     override fun onDestroy() {
+        interruptions?.stopListening()
+        interruptions = null
         isRunning = false
         super.onDestroy()
     }
@@ -49,9 +54,16 @@ class PlaybackService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
         isRunning = true
+        if (interruptions == null) {
+            // Set first, because it may stop playback at once, and then has to stop listening.
+            interruptions = Interruptions(this, ::stopPlaying).also { it.listen() }
+        }
     }
 
-    /** Dart, if it runs, then hears from the engine that playback stopped, and asks for [end]. */
+    /**
+     * Stop in the notification, or an interruption. Dart, if it runs, then hears from the engine
+     * that playback stopped, and asks for [end].
+     */
     private fun stopPlaying() {
         Engine.stop()
         stopForeground(STOP_FOREGROUND_REMOVE)

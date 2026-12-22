@@ -4,7 +4,7 @@ use std::env;
 use std::thread;
 
 use crate::commands::{
-    BUILD_ANDROID_APP, BUILD_APP, Outcome, cargo, dart, flutter, run, run_quietly,
+    BUILD_ANDROID_APP, BUILD_APP, Outcome, cargo, dart, flutter, gradle, run, run_quietly,
 };
 
 const ENGINE_CHECKS: [&[&str]; 4] = [
@@ -42,6 +42,8 @@ const GET_PACKAGES: &[&str] = &["pub", "get", "--enforce-lockfile"];
 const DART_FORMAT: &[&str] = &["format", "--output=none", "--set-exit-if-changed", "."];
 const ANALYZE: &[&str] = &["analyze", "--no-pub"];
 const APP_TESTS: &[&str] = &["test", "--no-pub"];
+/// The app's own Android code, such as what stops playback for a phone call.
+const ANDROID_TESTS: &[&str] = &[":app:testDebugUnitTest", "--console=plain"];
 
 /// Timed on a real computer only, because GitHub's shared machines are too uneven. Optimised, as in
 /// the finished app.
@@ -90,5 +92,6 @@ fn check_app() -> Outcome {
     run_quietly(&mut cargo(BUILD_ENGINE_FOR_APP_TESTS))?;
     run_quietly(&mut flutter(APP_TESTS))?;
     run_quietly(&mut flutter(BUILD_APP))?;
-    run_quietly(&mut flutter(BUILD_ANDROID_APP))
+    run_quietly(&mut flutter(BUILD_ANDROID_APP))?;
+    run_quietly(&mut gradle(ANDROID_TESTS))
 }
