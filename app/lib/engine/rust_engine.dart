@@ -17,6 +17,7 @@ class RustEngine implements Engine {
       ? 'libsh4downome_bridge.so'
       : 'sh4downome_bridge.dll';
   static const _largestByte = 255;
+  static const _largestTwoBytes = 65535;
 
   /// The library is loaded the first time only. After [close], another engine can be loaded, as
   /// when the whole-app tests open the app again.
@@ -76,15 +77,7 @@ class RustEngine implements Engine {
 
   @override
   bool canPlay(Section section) {
-    final ratio = section.polyrhythm;
-    // Larger numbers would be cut to a byte on their way to Rust.
-    final fitsRust = [
-      section.timeTop,
-      section.timeBottom,
-      if (ratio != null) ...[ratio.main, ratio.secondary],
-      for (final note in section.notes) ?note.tuplet,
-    ].every((number) => number >= 0 && number <= _largestByte);
-    if (!fitsRust ||
+    if (!_fitsRust(section) ||
         section.bpm < Engine.slowestTempo ||
         section.bpm > Engine.fastestTempo) {
       return false;
@@ -107,7 +100,29 @@ class RustEngine implements Engine {
       sections.beatsInBar(timeTop: timeTop, timeBottom: timeBottom);
 
   @override
-  bool canWrite(Note note) => sections.canBeWritten(note: note);
+  bool canWrite(Note note, int timeTop, int timeBottom) => sections
+      .canBeWritten(note: note, timeTop: timeTop, timeBottom: timeBottom);
+
+  @override
+  OldSection readOldSection(Section section) {
+    if (!_fitsRust(section) ||
+        section.bpm < 0 ||
+        section.bpm > _largestTwoBytes) {
+      throw ArgumentError.value(section, 'section', 'Numbers too large');
+    }
+    return sections.readOldSection(section: section);
+  }
+
+  /// Larger numbers would be cut to a byte on their way to Rust.
+  static bool _fitsRust(Section section) {
+    final ratio = section.polyrhythm;
+    return [
+      section.timeTop,
+      section.timeBottom,
+      if (ratio != null) ...[ratio.main, ratio.secondary],
+      for (final note in section.notes) ?note.tuplet,
+    ].every((number) => number >= 0 && number <= _largestByte);
+  }
 
   @override
   List<Subdivision> subdivisionsIn(int timeTop, int timeBottom) =>

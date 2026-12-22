@@ -1,6 +1,6 @@
 use sh4downome_core::{
-    Accents, BarPlan, Note, NoteLength, NoteValue, Pattern, Polyrhythm, PolyrhythmSpan, Rhythm,
-    Stroke, TimeSignature, built_in_subdivisions,
+    Accents, BarPlan, BeatUnit, Note, NoteLength, NoteValue, Pattern, Polyrhythm, PolyrhythmSpan,
+    Rhythm, Stroke, TimeSignature, built_in_subdivisions,
 };
 
 /// Repeatable random numbers (SplitMix64), so a failure can be run again.
@@ -20,16 +20,20 @@ impl Random {
         options[self.below(options.len())]
     }
 
-    pub fn note(&mut self) -> Note {
+    /// A note that is written with this beat.
+    pub fn note(&mut self, unit: BeatUnit) -> Note {
         let value = self.pick(&NoteValue::ALL);
         let length = match self.below(3) {
             0 => NoteLength::plain(value),
-            1 => NoteLength::dotted(value).unwrap_or(NoteLength::plain(value)),
+            1 => NoteLength::dotted(value),
             _ => {
                 let number = 2 + self.below(8) as u8;
                 NoteLength::tuplet(value, number).unwrap_or(NoteLength::plain(value))
             }
         };
+        if !length.fits(unit) {
+            return self.note(unit);
+        }
         let stroke = self.pick(&[Stroke::Normal, Stroke::Accent, Stroke::Rest]);
         Note { length, stroke }
     }
@@ -43,7 +47,9 @@ impl Random {
         let signature = TimeSignature::new(1 + self.below(32) as u8, bottom).unwrap();
         let rhythm = match self.below(3) {
             0 => {
-                let notes = (0..=self.below(12)).map(|_| self.note()).collect();
+                let notes = (0..=self.below(12))
+                    .map(|_| self.note(signature.beat_unit()))
+                    .collect();
                 Rhythm::Custom(Pattern::new(notes).unwrap())
             }
             1 => {

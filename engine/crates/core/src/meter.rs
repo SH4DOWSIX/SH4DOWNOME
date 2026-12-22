@@ -40,12 +40,14 @@ impl TimeSignature {
         self.bottom
     }
 
-    /// Whether beats are dotted quarters: 6/8, 9/8, 12/8 and so on. 3/8 is simple time.
+    /// Whether this is compound time: a top number of 6, 9, 12 or more threes, over any bottom
+    /// number. Its beats are dotted notes, each three of the bottom number's notes. 3/8 and 3/4
+    /// are simple time with three beats.
     pub const fn is_compound(self) -> bool {
-        self.bottom == 8 && self.top > 3 && self.top.is_multiple_of(3)
+        self.top > 3 && self.top.is_multiple_of(3)
     }
 
-    /// How many beats are in a bar. 6/8 has two.
+    /// How many beats are in a bar. 6/8 and 6/4 have two.
     pub const fn beats_per_bar(self) -> u8 {
         if self.is_compound() {
             self.top / 3
@@ -54,12 +56,18 @@ impl TimeSignature {
         }
     }
 
-    /// The written note that lasts one beat.
+    /// The written note that lasts one beat: the bottom number's note in simple time, and a dotted
+    /// note twice as long in compound time.
     pub const fn beat_unit(self) -> BeatUnit {
-        if self.is_compound() {
-            BeatUnit::DottedQuarter
-        } else {
-            BeatUnit::Quarter
+        match (self.is_compound(), self.bottom) {
+            (false, 2) => BeatUnit::Half,
+            (false, 4) => BeatUnit::Quarter,
+            (false, 8) => BeatUnit::Eighth,
+            (false, _) => BeatUnit::Sixteenth,
+            (true, 2) => BeatUnit::DottedWhole,
+            (true, 4) => BeatUnit::DottedHalf,
+            (true, 8) => BeatUnit::DottedQuarter,
+            (true, _) => BeatUnit::DottedEighth,
         }
     }
 }
@@ -138,21 +146,53 @@ mod tests {
     }
 
     #[test]
-    fn only_eighths_in_threes_above_three_are_compound() {
+    fn threes_above_three_are_compound_over_any_bottom_number() {
         let compound = [6, 9, 12, 15, 18, 21, 24, 27, 30];
         for bottom in [2, 4, 8, 16] {
             for top in 1..=32 {
                 let signature = TimeSignature::new(top, bottom).unwrap();
-                let expected = bottom == 8 && compound.contains(&top);
+                let expected = compound.contains(&top);
                 assert_eq!(signature.is_compound(), expected, "{signature}");
 
-                let (beats, unit) = if expected {
-                    (top / 3, BeatUnit::DottedQuarter)
-                } else {
-                    (top, BeatUnit::Quarter)
-                };
+                let beats = if expected { top / 3 } else { top };
                 assert_eq!(signature.beats_per_bar(), beats, "{signature}");
-                assert_eq!(signature.beat_unit(), unit, "{signature}");
+                assert_eq!(signature.beat_unit().is_dotted(), expected, "{signature}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_beat_is_the_bottom_number_or_a_dotted_note_twice_as_long() {
+        for (top, bottom, unit) in [
+            (2, 2, BeatUnit::Half),
+            (4, 4, BeatUnit::Quarter),
+            (3, 8, BeatUnit::Eighth),
+            (5, 16, BeatUnit::Sixteenth),
+            (6, 2, BeatUnit::DottedWhole),
+            (6, 4, BeatUnit::DottedHalf),
+            (9, 4, BeatUnit::DottedHalf),
+            (6, 8, BeatUnit::DottedQuarter),
+            (12, 8, BeatUnit::DottedQuarter),
+            (12, 16, BeatUnit::DottedEighth),
+        ] {
+            let signature = TimeSignature::new(top, bottom).unwrap();
+            assert_eq!(signature.beat_unit(), unit, "{signature}");
+        }
+    }
+
+    #[test]
+    fn a_bar_lasts_what_the_time_signature_says() {
+        // Top number times the bottom number's note, measured in whole notes.
+        for bottom in [2u8, 4, 8, 16] {
+            for top in 1..=32u8 {
+                let signature = TimeSignature::new(top, bottom).unwrap();
+                let bar = crate::Beats::whole(u32::from(signature.beats_per_bar()));
+                let whole = signature.beat_unit().whole_note();
+                assert_eq!(
+                    bar.ticks() * u64::from(bottom),
+                    whole.ticks() * u64::from(top),
+                    "{signature}"
+                );
             }
         }
     }

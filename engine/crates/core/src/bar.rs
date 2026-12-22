@@ -54,12 +54,20 @@ enum StrokeSource {
 impl BarPlan {
     /// Works out one bar.
     ///
-    /// Fails if a [`Rhythm::Subdivision`] does not fill exactly one beat.
+    /// Fails if a note is not written this way with the time signature's beat (see
+    /// [`crate::NoteLength::fits`]), or if a [`Rhythm::Subdivision`] does not fill exactly one
+    /// beat.
     pub fn new(
         signature: TimeSignature,
         rhythm: &Rhythm,
         accents: Accents,
     ) -> Result<Self, RhythmError> {
+        if let Rhythm::Subdivision(pattern) | Rhythm::Custom(pattern) = rhythm {
+            let unit = signature.beat_unit();
+            if !pattern.notes().iter().all(|note| note.length.fits(unit)) {
+                return Err(RhythmError::NotWrittenWithBeat(unit));
+            }
+        }
         let beats_per_bar = signature.beats_per_bar();
         let bar = Beats::whole(u32::from(beats_per_bar));
         let (notes, length) = match rhythm {

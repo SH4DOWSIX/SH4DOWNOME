@@ -5,7 +5,7 @@ use std::num::{NonZeroU16, NonZeroU32};
 use flutter_rust_bridge::frb;
 use sh4downome_core::{
     Accents, BarPlan, BuiltInSubdivision, NoteLength, Pattern, PolyrhythmSpan, Rhythm, RhythmError,
-    Tempo, TimeSignature, built_in_subdivisions,
+    Tempo, TimeSignature, built_in_subdivisions, convert_old_beats,
 };
 
 /// How a note is played.
@@ -130,14 +130,16 @@ pub struct BarNote {
     pub stroke: Stroke,
 }
 
-/// Whether this time signature has beats of a dotted quarter, as 6/8 has.
+/// Whether this time signature is compound: a top number of 6, 9, 12 or more threes, over any
+/// bottom number, with beats of a dotted note. 6/8 has two dotted-quarter beats, 6/4 two
+/// dotted-half beats.
 #[frb(sync)]
 pub fn is_compound(time_top: u8, time_bottom: u8) -> bool {
     TimeSignature::new(time_top, time_bottom).is_ok_and(TimeSignature::is_compound)
 }
 
-/// How many beats a bar of this time signature has: 6/8 has two. Fails if there is no such time
-/// signature.
+/// How many beats a bar of this time signature has: 6/8 and 6/4 have two. Fails if there is no
+/// such time signature.
 #[frb(sync)]
 pub fn beats_in_bar(time_top: u8, time_bottom: u8) -> Result<u8, String> {
     TimeSignature::new(time_top, time_bottom)
@@ -145,11 +147,97 @@ pub fn beats_in_bar(time_top: u8, time_bottom: u8) -> Result<u8, String> {
         .map_err(|error| error.to_string())
 }
 
-/// Whether this note can be written: only some note values can be dotted, and each allows some
-/// tuplets.
+/// Whether this note is written this way in this time signature. Any note can be plain, any but
+/// a 64th dotted, and any but a whole note a triplet. Every other tuplet fills one beat, so it is
+/// written in the one note that does so: five 16ths with a quarter-note beat, five eighths with a
+/// half-note beat, two eighths with a dotted-quarter beat.
 #[frb(sync)]
-pub fn can_be_written(note: Note) -> bool {
-    sh4downome_core::Note::try_from(note).is_ok()
+pub fn can_be_written(note: Note, time_top: u8, time_bottom: u8) -> bool {
+    let Ok(time) = TimeSignature::new(time_top, time_bottom) else {
+        return false;
+    };
+    sh4downome_core::Note::try_from(note).is_ok_and(|note| note.length.fits(time.beat_unit()))
+}
+
+/// A section from a file written before 5.0.1, as it is played now.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[frb(non_opaque)]
+pub struct OldSection {
+    /// Written for the beat of its time signature.
+    pub section: Section,
+    /// Whether it plays exactly as before. If not, its tempo was rounded to whole BPM, or its
+    /// rhythm could not be written and is now one note on each beat.
+    pub is_exact: bool,
+}
+
+/// Reads a section saved before 5.0.1, or by the Qt app, which counted a quarter-note beat in
+/// every simple time signature and only time signatures over 8 as compound. Each note is written
+/// again as the note that lasts as long with the beat its time signature has now, so it sounds
+/// the same: eighths on a quarter-note beat of 2/2 become quarters on a half-note beat. 6/4 and
+/// others that have become compound have a third of the tempo. Fails only if the section could
+/// not be played before either.
+#[frb(sync)]
+pub fn read_old_section(section: Section) -> Result<OldSection, String> {
+    read_old(&section).map_err(|error| error.to_string())
+}
+
+fn read_old(section: &Section) -> Result<OldSection, RhythmError> {
+    let time = TimeSignature::new(section.time_top, section.time_bottom)?;
+    let rhythm = section.rhythm()?;
+    let accents: Accents = section.accents.iter().copied().collect();
+    let converted = convert_old_beats(time, &rhythm, accents, section.bpm);
+    let beats = converted.signature.beats_per_bar();
+    let (notes, is_custom, polyrhythm) = match converted.rhythm {
+        Rhythm::Subdivision(pattern) => (notes_of(&pattern), false, None),
+        Rhythm::Custom(pattern) => (notes_of(&pattern), true, None),
+        Rhythm::Polyrhythm(ratio) => (
+            section.notes.clone(),
+            section.is_custom,
+            Some(Polyrhythm {
+                main: ratio.main(),
+                secondary: ratio.secondary(),
+                is_per_beat: ratio.span() == PolyrhythmSpan::Beat,
+            }),
+        ),
+    };
+    // A polyrhythm keeps the notes to go back to, as they were.
+    let notes = if polyrhythm.is_some() {
+        let old = section.clone();
+        let without = Section {
+            polyrhythm: None,
+            ..old
+        };
+        match read_old(&without) {
+            Ok(read) if read.section.time_bottom == converted.signature.bottom() => {
+                read.section.notes
+            }
+            _ => built_in_subdivisions(converted.signature.beat_unit())
+                .ok()
+                .and_then(|all| all.into_iter().next())
+                .map_or(notes, |first| notes_of(&first.pattern)),
+        }
+    } else {
+        notes
+    };
+    Ok(OldSection {
+        section: Section {
+            label: section.label.clone(),
+            bpm: converted.bpm,
+            time_top: converted.signature.top(),
+            time_bottom: converted.signature.bottom(),
+            accents: (0..beats)
+                .map(|beat| converted.accents.contains(beat))
+                .collect(),
+            notes,
+            is_custom,
+            polyrhythm,
+        },
+        is_exact: converted.is_exact,
+    })
+}
+
+fn notes_of(pattern: &Pattern) -> Vec<Note> {
+    pattern.notes().iter().map(|&note| note.into()).collect()
 }
 
 /// The tabs that built-in subdivisions are grouped under.
@@ -227,7 +315,14 @@ impl Section {
 
     /// The bar as the engine plays it.
     pub(crate) fn plan(&self) -> Result<BarPlan, RhythmError> {
-        let rhythm = match self.core_polyrhythm()? {
+        let rhythm = self.rhythm()?;
+        let accents: Accents = self.accents.iter().copied().collect();
+        let time = TimeSignature::new(self.time_top, self.time_bottom)?;
+        BarPlan::new(time, &rhythm, accents)
+    }
+
+    fn rhythm(&self) -> Result<Rhythm, RhythmError> {
+        Ok(match self.core_polyrhythm()? {
             Some(polyrhythm) => Rhythm::Polyrhythm(polyrhythm),
             None => {
                 let notes = self.notes.iter().map(|&note| note.try_into());
@@ -238,10 +333,7 @@ impl Section {
                     Rhythm::Subdivision(pattern)
                 }
             }
-        };
-        let accents: Accents = self.accents.iter().copied().collect();
-        let time = TimeSignature::new(self.time_top, self.time_bottom)?;
-        BarPlan::new(time, &rhythm, accents)
+        })
     }
 
     fn core_polyrhythm(&self) -> Result<Option<sh4downome_core::Polyrhythm>, RhythmError> {
@@ -290,7 +382,7 @@ impl TryFrom<Note> for sh4downome_core::Note {
         let value = note.value.into();
         let length = match note.tuplet {
             Some(number) => NoteLength::tuplet(value, number)?,
-            None if note.is_dotted => NoteLength::dotted(value)?,
+            None if note.is_dotted => NoteLength::dotted(value),
             None => NoteLength::plain(value),
         };
         let stroke = match note.stroke {
@@ -310,7 +402,7 @@ impl From<&BuiltInSubdivision> for Subdivision {
                 sh4downome_core::SubdivisionGroup::Composite => SubdivisionGroup::Composite,
                 sh4downome_core::SubdivisionGroup::Tuplet => SubdivisionGroup::Tuplet,
             },
-            name: subdivision.name.to_owned(),
+            name: subdivision.name.clone(),
             notes: subdivision
                 .pattern
                 .notes()
@@ -449,7 +541,10 @@ mod tests {
 
     #[test]
     fn every_listed_subdivision_can_be_played() {
-        for (time_top, time_bottom) in [(4, 4), (6, 8)] {
+        let every_time = [2, 4, 8, 16]
+            .into_iter()
+            .flat_map(|bottom| (1..=32).map(move |top| (top, bottom)));
+        for (time_top, time_bottom) in every_time {
             let listed = subdivisions_in(time_top, time_bottom).unwrap();
             assert_eq!(listed[0].notes.len(), 1);
             for subdivision in listed {
@@ -467,36 +562,93 @@ mod tests {
     #[test]
     fn compound_time_is_told_apart() {
         assert!(is_compound(6, 8));
+        assert!(is_compound(6, 4));
+        assert!(is_compound(12, 16));
         assert!(!is_compound(3, 8));
-        assert!(!is_compound(6, 4));
         assert!(!is_compound(0, 8));
         assert_eq!(beats_in_bar(6, 8), Ok(2));
+        assert_eq!(beats_in_bar(6, 4), Ok(2));
         assert_eq!(beats_in_bar(3, 8), Ok(3));
         assert_eq!(beats_in_bar(5, 4), Ok(5));
         assert!(beats_in_bar(4, 3).is_err());
     }
 
     #[test]
-    fn only_notes_that_exist_can_be_written() {
+    fn the_first_subdivision_is_the_beat_note() {
+        let first = |top, bottom| subdivisions_in(top, bottom).unwrap().remove(0).notes[0];
+        let plain = |value| note(value, Stroke::Normal);
+        let dotted = |value| Note {
+            is_dotted: true,
+            ..plain(value)
+        };
+        assert_eq!(first(2, 2), plain(NoteValue::Half));
+        assert_eq!(first(4, 4), plain(NoteValue::Quarter));
+        assert_eq!(first(3, 8), plain(NoteValue::Eighth));
+        assert_eq!(first(5, 16), plain(NoteValue::Sixteenth));
+        assert_eq!(first(6, 4), dotted(NoteValue::Half));
+        assert_eq!(first(6, 8), dotted(NoteValue::Quarter));
+        assert_eq!(first(12, 16), dotted(NoteValue::Eighth));
+    }
+
+    #[test]
+    fn only_notes_written_this_way_in_the_time_signature_can_be_written() {
         let quarter = note(NoteValue::Quarter, Stroke::Normal);
         let tuplet = |value, number| Note {
             tuplet: Some(number),
             ..note(value, Stroke::Normal)
         };
-        assert!(can_be_written(quarter));
-        assert!(can_be_written(Note {
+        let dotted = |value| Note {
             is_dotted: true,
-            ..quarter
-        }));
-        assert!(!can_be_written(Note {
-            is_dotted: true,
-            ..note(NoteValue::ThirtySecond, Stroke::Normal)
-        }));
-        assert!(can_be_written(tuplet(NoteValue::Quarter, 7)));
-        assert!(!can_be_written(tuplet(NoteValue::Quarter, 8)));
-        assert!(can_be_written(tuplet(NoteValue::ThirtySecond, 3)));
-        assert!(!can_be_written(tuplet(NoteValue::ThirtySecond, 5)));
-        assert!(!can_be_written(tuplet(NoteValue::Whole, 3)));
+            ..note(value, Stroke::Normal)
+        };
+        assert!(can_be_written(quarter, 4, 4));
+        assert!(can_be_written(dotted(NoteValue::Quarter), 4, 4));
+        assert!(can_be_written(dotted(NoteValue::Whole), 12, 8));
+        assert!(!can_be_written(dotted(NoteValue::SixtyFourth), 4, 4));
+        assert!(can_be_written(tuplet(NoteValue::Half, 3), 4, 4));
+        assert!(!can_be_written(tuplet(NoteValue::Whole, 3), 4, 4));
+        // Five in a beat are 16ths over 4, eighths over 2, 32nds over 8.
+        assert!(can_be_written(tuplet(NoteValue::Sixteenth, 5), 4, 4));
+        assert!(!can_be_written(tuplet(NoteValue::Quarter, 5), 4, 4));
+        assert!(can_be_written(tuplet(NoteValue::Eighth, 5), 2, 2));
+        assert!(can_be_written(tuplet(NoteValue::ThirtySecond, 5), 3, 8));
+        // Two in a beat are a tuplet only in compound time.
+        assert!(can_be_written(tuplet(NoteValue::Eighth, 2), 6, 8));
+        assert!(can_be_written(tuplet(NoteValue::Quarter, 2), 6, 4));
+        assert!(!can_be_written(tuplet(NoteValue::Eighth, 2), 4, 4));
+        assert!(!can_be_written(quarter, 4, 3));
+    }
+
+    #[test]
+    fn old_sections_are_written_for_their_beat() {
+        let old = |top, bottom, bpm, notes| Section {
+            bpm,
+            time_top: top,
+            time_bottom: bottom,
+            accents: vec![true],
+            ..section(notes)
+        };
+        let eighths = vec![note(NoteValue::Eighth, Stroke::Normal); 2];
+
+        let read = read_old_section(old(2, 2, 60, eighths.clone())).unwrap();
+        assert!(read.is_exact);
+        assert_eq!(read.section.bpm, 60);
+        assert_eq!(
+            read.section.notes,
+            vec![note(NoteValue::Quarter, Stroke::Normal); 2]
+        );
+        assert_eq!(read.section.accents, [true, false]);
+
+        let read = read_old_section(old(6, 4, 120, eighths.clone())).unwrap();
+        assert!(read.is_exact);
+        assert_eq!(read.section.bpm, 40);
+        assert_eq!(read.section.notes, vec![eighths[0]; 6]);
+        assert_eq!(read.section.accents, [true, false]);
+        assert!(bar_of(&read.section).is_ok());
+
+        let read = read_old_section(old(6, 4, 115, eighths)).unwrap();
+        assert!(!read.is_exact);
+        assert_eq!(read.section.bpm, 38);
     }
 
     #[test]

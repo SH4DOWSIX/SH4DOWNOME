@@ -25,12 +25,14 @@ class PatternCell extends StatelessWidget {
   final String name;
   final List<Note> notes;
   final bool isInUse;
-  final VoidCallback onPressed;
+
+  /// Null if it cannot be used here.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final hasNumber = notes.any((note) => note.tuplet != null);
-    return Pressable(
+    final cell = Pressable(
       label: name,
       isOn: isInUse,
       onPressed: onPressed,
@@ -49,6 +51,7 @@ class PatternCell extends StatelessWidget {
         ),
       ),
     );
+    return Disabled(isDisabled: onPressed == null, child: cell);
   }
 }
 

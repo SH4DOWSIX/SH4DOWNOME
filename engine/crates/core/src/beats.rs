@@ -1,3 +1,4 @@
+use std::fmt;
 use std::iter::Sum;
 use std::ops::{Add, Mul, Sub};
 
@@ -18,8 +19,11 @@ pub struct Beats {
 }
 
 impl Beats {
-    /// The smallest number that every whole number from 1 to 16 divides into exactly.
-    pub(crate) const TICKS_PER_BEAT: u64 = 720_720;
+    /// Every whole number from 1 to 16 divides into it exactly, and every note that fits a beat
+    /// (see [`crate::NoteLength::fits`]) is a whole number of them: the shortest is a 64th-note
+    /// triplet with a dotted-whole beat, a 144th of it, and a dotted 32nd with that beat is a
+    /// 32nd. The tests check every one.
+    pub(crate) const TICKS_PER_BEAT: u64 = 1_441_440;
 
     /// No time at all: the start.
     pub const ZERO: Self = Self { ticks: 0 };
@@ -94,26 +98,105 @@ impl Sum for Beats {
     }
 }
 
-/// The written note that lasts one beat.
-///
-/// In simple time a beat is always written as a quarter note, whatever the bottom number of the
-/// time signature. The Qt app does the same, and saved pieces depend on it.
+/// The written note that lasts one beat: the bottom number of the time signature, dotted in
+/// compound time. 3/8 has eighth-note beats, 2/2 half-note beats, 6/4 dotted-half beats.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum BeatUnit {
-    /// Simple time.
+    /// Simple time over 2, such as 2/2.
+    Half,
+    /// Simple time over 4, such as 4/4.
     Quarter,
-    /// Compound time.
+    /// Simple time over 8, such as 3/8.
+    Eighth,
+    /// Simple time over 16, such as 5/16.
+    Sixteenth,
+    /// Compound time over 2, such as 6/2.
+    DottedWhole,
+    /// Compound time over 4, such as 6/4.
+    DottedHalf,
+    /// Compound time over 8, such as 6/8.
     DottedQuarter,
+    /// Compound time over 16, such as 12/16.
+    DottedEighth,
 }
 
 impl BeatUnit {
+    /// Every beat note, simple ones first.
+    pub const ALL: [Self; 8] = [
+        Self::Half,
+        Self::Quarter,
+        Self::Eighth,
+        Self::Sixteenth,
+        Self::DottedWhole,
+        Self::DottedHalf,
+        Self::DottedQuarter,
+        Self::DottedEighth,
+    ];
+
+    /// Whether the beat is a dotted note, as in compound time.
+    pub const fn is_dotted(self) -> bool {
+        matches!(
+            self,
+            Self::DottedWhole | Self::DottedHalf | Self::DottedQuarter | Self::DottedEighth
+        )
+    }
+
+    /// How many times longer this beat is than a quarter note in simple time, or a dotted quarter
+    /// in compound time, as a power of two: 1 for a half note, -1 for an eighth.
+    ///
+    /// Each beat note is written as 4/4 or 6/8 is, with every note value moved by this much. A
+    /// half-note beat splits into quarters where a quarter-note beat splits into eighths.
+    pub(crate) const fn steps_from_quarter(self) -> i8 {
+        match self {
+            Self::DottedWhole => 2,
+            Self::Half | Self::DottedHalf => 1,
+            Self::Quarter | Self::DottedQuarter => 0,
+            Self::Eighth | Self::DottedEighth => -1,
+            Self::Sixteenth => -2,
+        }
+    }
+
+    /// The beat note of 4/4 or 6/8 that this one is written like.
+    #[cfg(test)]
+    pub(crate) const fn reference(self) -> Self {
+        if self.is_dotted() {
+            Self::DottedQuarter
+        } else {
+            Self::Quarter
+        }
+    }
+
     /// How long a whole note lasts.
     pub(crate) const fn whole_note(self) -> Beats {
-        match self {
-            Self::Quarter => Beats::whole(4),
-            // Eight eighth notes, three to a beat.
-            Self::DottedQuarter => Beats::from_ticks(Beats::TICKS_PER_BEAT * 8 / 3),
-        }
+        // In simple time the bottom number of beats fill a whole note. In compound time a beat
+        // is three of those notes, so a whole note is a third as many beats.
+        let (beats, thirds) = match self {
+            Self::Half => (2, false),
+            Self::Quarter => (4, false),
+            Self::Eighth => (8, false),
+            Self::Sixteenth => (16, false),
+            Self::DottedWhole => (2, true),
+            Self::DottedHalf => (4, true),
+            Self::DottedQuarter => (8, true),
+            Self::DottedEighth => (16, true),
+        };
+        let ticks = Beats::TICKS_PER_BEAT * beats;
+        Beats::from_ticks(if thirds { ticks / 3 } else { ticks })
+    }
+}
+
+impl fmt::Display for BeatUnit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Half => "half",
+            Self::Quarter => "quarter",
+            Self::Eighth => "eighth",
+            Self::Sixteenth => "16th",
+            Self::DottedWhole => "dotted whole",
+            Self::DottedHalf => "dotted half",
+            Self::DottedQuarter => "dotted quarter",
+            Self::DottedEighth => "dotted eighth",
+        })
     }
 }
 
@@ -143,8 +226,16 @@ mod tests {
     }
 
     #[test]
-    fn a_whole_note_is_four_quarters_or_eight_eighths() {
+    fn a_whole_note_lasts_as_many_beats_as_the_bottom_number_says() {
+        // In simple time the bottom number is how many beats fill a whole note.
+        assert_eq!(BeatUnit::Half.whole_note(), Beats::whole(2));
         assert_eq!(BeatUnit::Quarter.whole_note(), Beats::whole(4));
+        assert_eq!(BeatUnit::Eighth.whole_note(), Beats::whole(8));
+        assert_eq!(BeatUnit::Sixteenth.whole_note(), Beats::whole(16));
+        // In compound time a beat is three of the bottom number's notes.
+        assert_eq!(BeatUnit::DottedWhole.whole_note() * 3, Beats::whole(2));
+        assert_eq!(BeatUnit::DottedHalf.whole_note() * 3, Beats::whole(4));
         assert_eq!(BeatUnit::DottedQuarter.whole_note() * 3, Beats::whole(8));
+        assert_eq!(BeatUnit::DottedEighth.whole_note() * 3, Beats::whole(16));
     }
 }

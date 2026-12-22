@@ -34,6 +34,7 @@ void main() {
     WidgetTester tester, {
     Section? section,
     FakeStore? store,
+    List<SavedPattern>? patterns,
   }) async {
     final chosen = section ?? designPiece.section;
     final engine = FakeEngine(
@@ -48,7 +49,7 @@ void main() {
         pieces: [
           Piece(name: 'Piece', sections: [chosen]),
         ],
-        patterns: [myPattern],
+        patterns: patterns ?? [myPattern],
       ),
     );
     // With a polyrhythm, its ratio opens Rhythm.
@@ -146,6 +147,51 @@ void main() {
     expect(find.text('Accent a beat'), findsNothing);
     expect(find.text('Silence a note'), findsNothing);
     expect(find.text('Edit'), findsOneWidget);
+  });
+
+  testWidgets('a pattern not written for the beat cannot be chosen', (
+    tester,
+  ) async {
+    // Eighth duplets fill a dotted-quarter beat, as in 6/8, and are not written in 4/4.
+    final duplets = SavedPattern(
+      name: 'Duplets',
+      notes: samples.equalNotes(2, NoteValue.eighth, tuplet: 2),
+    );
+    final engine = await open(tester, patterns: [duplets]);
+    await press(tester, 'Custom');
+    final before = playing(engine).notes;
+    await press(tester, 'Duplets');
+    expect(playing(engine).notes, before);
+    expect(playing(engine).isCustom, isFalse);
+    expect(
+      tester
+          .getSemantics(find.bySemanticsLabel('Duplets').last)
+          .getSemanticsData()
+          .flagsCollection
+          .isEnabled
+          .toBoolOrNull(),
+      isFalse,
+    );
+  });
+
+  testWidgets('the same pattern can be chosen in 6/8', (tester) async {
+    final duplets = SavedPattern(
+      name: 'Duplets',
+      notes: samples.equalNotes(2, NoteValue.eighth, tuplet: 2),
+    );
+    final engine = await open(
+      tester,
+      section: designPiece.section.copyWith(
+        timeTop: 6,
+        timeBottom: 8,
+        accents: [true, false],
+        notes: samples.equalNotes(3, NoteValue.eighth),
+      ),
+      patterns: [duplets],
+    );
+    await press(tester, 'Custom');
+    await press(tester, 'Duplets');
+    expect(playing(engine).notes, duplets.notes);
   });
 
   testWidgets('a deleted pattern stays in the sections that use it', (

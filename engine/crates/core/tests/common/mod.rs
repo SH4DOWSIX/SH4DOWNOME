@@ -99,9 +99,9 @@ pub fn play(transport: &mut Transport, until: SamplePosition, block: u64) -> Vec
     events
 }
 
-pub const UNITS_PER_BEAT: u32 = 720_720;
+pub const UNITS_PER_BEAT: u32 = 1_441_440;
 
-/// This length as a whole number of 1/720,720ths of a beat.
+/// This length as a whole number of 1/1,441,440ths of a beat.
 pub fn count_units(length: Beats) -> u128 {
     let unit = Beats::ONE.divided_by(UNITS_PER_BEAT).unwrap();
     let (mut left, mut count) = (length, 0);

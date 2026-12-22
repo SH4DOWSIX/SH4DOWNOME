@@ -6,7 +6,11 @@ import 'library.dart';
 import 'piece.dart';
 
 /// The app's own file format. Raise the version when older apps could not read it any more.
-const _version = 1;
+///
+/// Version 1, before 5.0.1, counted a quarter-note beat in every simple time signature, and only
+/// time signatures over 8 as compound. Its sections are read through [Engine.readOldSection].
+const _version = 2;
+const _oldBeats = 1;
 
 String writePieceFile(Library library) =>
     _write(library.pieces, library.patterns, openName: library.piece.name);
@@ -64,20 +68,30 @@ Map<String, Object?> _note(Note note) => {
 ReadPieces readPieceFile(String text, Engine engine) {
   final json = jsonDecode(text);
   if (json case {
-    'version': _version,
+    'version': final int version && (_version || _oldBeats),
     'pieces': final List<Object?> pieces,
     'patterns': final List<Object?> patterns,
   }) {
-    return _Reader(engine).read(pieces, patterns, json['open']);
+    return _Reader(
+      engine,
+      hasOldBeats: version == _oldBeats,
+    ).read(pieces, patterns, json['open']);
   }
   throw const FormatException('Not a file with pieces that this app can read');
 }
 
 class _Reader {
-  _Reader(this._engine);
+  _Reader(this._engine, {required this.hasOldBeats});
 
   final Engine _engine;
+  final bool hasOldBeats;
   final _unreadable = <String>[];
+
+  /// Written for the beat of its time signature, if it was not.
+  Section? _beatsOf(Section? section) {
+    if (section == null || !hasOldBeats) return section;
+    return readOldSection(_engine, section);
+  }
 
   ReadPieces read(
     List<Object?> pieces,
@@ -97,7 +111,7 @@ class _Reader {
     }) {
       final sections = <Section>[];
       for (final (index, json) in all.indexed) {
-        final section = _readSection(json);
+        final section = _beatsOf(_readSection(json));
         if (section != null && _engine.canPlay(section)) {
           sections.add(section);
         } else {
@@ -121,12 +135,14 @@ class _Reader {
       'name': final String name,
       'notes': final List<Object?> all,
     }) {
-      final notes = _readNotes(all);
-      if (notes != null &&
-          _engine.canPlay(
-            firstSection.copyWith(notes: notes, isCustom: true),
-          )) {
-        return SavedPattern(name: name, notes: notes);
+      // A pattern is not kept with a time signature. Its notes are read as in 4/4, where only
+      // their tuplets may be written differently now.
+      final read = _beatsOf(switch (_readNotes(all)) {
+        final notes? => firstSection.copyWith(notes: notes, isCustom: true),
+        null => null,
+      });
+      if (read != null && _engine.canPlay(read)) {
+        return SavedPattern(name: name, notes: read.notes);
       }
       _unreadable.add('the pattern $name');
       return null;
@@ -161,6 +177,17 @@ Section? _readSection(Object? json) {
     );
   }
   return null;
+}
+
+/// A section saved with the old beats, written for the beat of its time signature, or null if it
+/// cannot be played either way. See [Engine.readOldSection].
+Section? readOldSection(Engine engine, Section section) {
+  try {
+    return engine.readOldSection(section).section;
+  } on Object {
+    // The engine says why as a text, which is not an exception.
+    return null;
+  }
 }
 
 Polyrhythm? _readPolyrhythm(Object? json) => switch (json) {

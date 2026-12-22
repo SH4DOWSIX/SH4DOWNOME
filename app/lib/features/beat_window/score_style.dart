@@ -44,13 +44,15 @@ class _Score extends ConsumerWidget {
     final bar = heard.bar;
     final notes = _notesOf(section, bar);
     if (notes == null) return const SizedBox.shrink();
+    final beatsInBar = ref
+        .read(engineProvider)
+        .beatsInBar(section.timeTop, section.timeBottom);
     final layout = ScoreLayout(
       notes,
       positions: [for (final note in bar.notes) note.position],
       length: bar.length,
-      beatsInBar: ref
-          .read(engineProvider)
-          .beatsInBar(section.timeTop, section.timeBottom),
+      beatsInBar: beatsInBar,
+      beams: beamsOf(section.timeTop, section.timeBottom, beatsInBar),
       width: _width,
       firstIndent: _firstIndent,
     );

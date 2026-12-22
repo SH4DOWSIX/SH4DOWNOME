@@ -89,7 +89,7 @@ fn note(text: &str) -> Option<Note> {
         (text, Stroke::Normal)
     };
     let length = if let Some(value) = text.strip_suffix('.') {
-        NoteLength::dotted(note_value(value)?).ok()?
+        NoteLength::dotted(note_value(value)?)
     } else if let Some((value, number)) = text.split_once('t') {
         NoteLength::tuplet(note_value(value)?, number.parse().ok()?).ok()?
     } else {
@@ -120,7 +120,7 @@ mod tests {
     fn every_built_in_subdivision_is_found_by_name() {
         for unit in [BeatUnit::Quarter, BeatUnit::DottedQuarter] {
             for built_in in built_in_subdivisions(unit).unwrap() {
-                let found = rhythm(built_in.name, unit).unwrap();
+                let found = rhythm(&built_in.name, unit).unwrap();
                 assert_eq!(found, Rhythm::Subdivision(built_in.pattern));
             }
         }
@@ -141,10 +141,7 @@ mod tests {
     fn patterns_are_read_note_by_note() {
         let expected = [
             (NoteLength::plain(NoteValue::Eighth), Stroke::Accent),
-            (
-                NoteLength::dotted(NoteValue::Quarter).unwrap(),
-                Stroke::Normal,
-            ),
+            (NoteLength::dotted(NoteValue::Quarter), Stroke::Normal),
             (NoteLength::plain(NoteValue::SixtyFourth), Stroke::Rest),
             (
                 NoteLength::tuplet(NoteValue::Eighth, 3).unwrap(),

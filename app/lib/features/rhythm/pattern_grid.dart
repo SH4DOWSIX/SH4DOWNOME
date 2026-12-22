@@ -119,6 +119,7 @@ class _PatternGridState extends ConsumerState<PatternGrid> {
   }
 
   List<Widget> _custom(Section section) {
+    final editor = ref.read(rhythmEditorProvider);
     final patterns = ref.watch(
       libraryProvider.select((library) => library.patterns),
     );
@@ -134,7 +135,10 @@ class _PatternGridState extends ConsumerState<PatternGrid> {
             name: pattern.name,
             notes: pattern.notes,
             isInUse: index == inUse,
-            onPressed: () => ref.read(rhythmEditorProvider).usePattern(pattern),
+            // Not written for this beat, such as eighth duplets in 4/4
+            onPressed: editor.canUse(pattern)
+                ? () => editor.usePattern(pattern)
+                : null,
           ),
       ]),
       if (inUse >= 0)

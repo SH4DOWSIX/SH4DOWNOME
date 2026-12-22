@@ -106,18 +106,27 @@ class FakeEngine implements Engine {
   void trySound(SoundSet sound) => commands.add('try sound ${sound.name}');
 
   @override
-  bool canPlay(Section section) => section.notes.isNotEmpty;
+  bool canPlay(Section section) =>
+      music?.canPlay(section) ?? section.notes.isNotEmpty;
 
   @override
   bool isCompound(int timeTop, int timeBottom) =>
-      timeBottom == 8 && timeTop > 3 && timeTop % 3 == 0;
+      music?.isCompound(timeTop, timeBottom) ??
+      (timeTop > 3 && timeTop % 3 == 0);
 
   @override
   int beatsInBar(int timeTop, int timeBottom) =>
       music?.beatsInBar(timeTop, timeBottom) ?? timeTop;
 
   @override
-  bool canWrite(Note note) => music?.canWrite(note) ?? true;
+  bool canWrite(Note note, int timeTop, int timeBottom) =>
+      music?.canWrite(note, timeTop, timeBottom) ?? true;
+
+  /// Without [music], as it was.
+  @override
+  OldSection readOldSection(Section section) =>
+      music?.readOldSection(section) ??
+      OldSection(section: section, isExact: true);
 
   @override
   List<Subdivision> subdivisionsIn(int timeTop, int timeBottom) =>

@@ -2,10 +2,14 @@
 //!
 //! `qt_reference/bars.tsv` comes from the Qt app's own code. See the README beside it. The only
 //! differences allowed here are the ones agreed in docs/CURRENT_BEHAVIOUR.md.
+//!
+//! The Qt app counted a quarter-note beat in every simple time signature, so each bar is first
+//! written for the beat of its time signature, as the app does when it reads a Qt file.
 
 use sh4downome_core::{
-    Accents, BarPlan, Note, NoteLength, NoteValue, Pattern, Polyrhythm, PolyrhythmSpan, Rhythm,
-    SamplePosition, SampleRate, Stroke, Tempo, TimeSignature, Timeline, built_in_subdivisions,
+    Accents, BarPlan, ConvertedBar, Note, NoteLength, NoteValue, Pattern, Polyrhythm,
+    PolyrhythmSpan, Rhythm, SamplePosition, SampleRate, Stroke, Tempo, TimeSignature, Timeline,
+    built_in_subdivisions, convert_old_beats,
 };
 
 const QT_BARS: &str = include_str!("qt_reference/bars.tsv");
@@ -108,7 +112,7 @@ fn note_length(name: &str) -> NoteLength {
         ("Nonuplet", 9, NoteValue::Sixteenth),
     ];
     if let Some(base) = name.strip_prefix("Dotted") {
-        return NoteLength::dotted(value(base)).unwrap();
+        return NoteLength::dotted(value(base));
     }
     for (prefix, number, unnamed) in tuplets {
         // Names such as "QuintupletNote" leave the written note out.
@@ -151,21 +155,44 @@ fn rhythm(bar: &QtBar) -> Rhythm {
     }
 }
 
-/// The bar length the Qt app should give: it cuts each beat down to whole samples, except in
-/// custom patterns. The new app keeps the exact length.
+/// The bar length the Qt app should give: it cuts each of its beats down to whole samples, except
+/// in custom patterns. The new app keeps the exact length.
 fn length_with_qt_rounding(bar: &QtBar, exact: SamplePosition) -> u64 {
     if bar.kind == "custom" {
         return exact.0;
     }
     let samples_per_beat = bar.sample_rate.hz() * 60 / u32::from(bar.tempo.bpm());
-    u64::from(samples_per_beat) * u64::from(bar.signature.beats_per_bar())
+    let qt_beats = if bar.signature.bottom() == 8 && bar.signature.is_compound() {
+        bar.signature.top() / 3
+    } else {
+        bar.signature.top()
+    };
+    u64::from(samples_per_beat) * u64::from(qt_beats)
 }
+
+/// The bar written for the beat of its time signature.
+fn converted(bar: &QtBar) -> ConvertedBar {
+    convert_old_beats(bar.signature, &rhythm(bar), bar.accents, bar.tempo.bpm())
+}
+
+/// Those that need a note shorter than a 64th with their beat are written over 4 instead: the
+/// three with 32nds in 5/16, which would be 128ths, each with and without its first note
+/// silenced, at two tempos, and those with a 64th in 3/8.
+const OVER_FOUR: usize = 16;
 
 #[test]
 fn every_bar_matches_the_qt_app() {
     let mut compared = 0;
+    let mut over_four = 0;
     for bar in qt_bars().filter(|bar| !bar.detail.contains(CORRECTED_NOTE)) {
-        let plan = BarPlan::new(bar.signature, &rhythm(&bar), bar.accents).unwrap();
+        let new = converted(&bar);
+        assert!(new.is_exact, "{}", bar.line);
+        assert_eq!(new.bpm, bar.tempo.bpm());
+        if new.signature != bar.signature {
+            assert_eq!(new.signature.bottom(), 4, "{}", bar.line);
+            over_four += 1;
+        }
+        let plan = BarPlan::new(new.signature, &new.rhythm, new.accents).unwrap();
         let timeline = Timeline::new(bar.sample_rate, bar.tempo);
 
         assert_eq!(plan.notes().count(), bar.clicks.len(), "{}", bar.line);
@@ -187,6 +214,7 @@ fn every_bar_matches_the_qt_app() {
         );
         compared += 1;
     }
+    assert_eq!(over_four, OVER_FOUR);
     assert_eq!(compared, 1272);
 }
 
@@ -235,7 +263,9 @@ fn a_32nd_triplet_differs_only_as_agreed() {
         } else {
             1.0 / 12.0
         };
-        let plan = BarPlan::new(bar.signature, &rhythm(&bar), bar.accents).unwrap();
+        let converted = converted(&bar);
+        assert!(converted.is_exact, "{}", bar.line);
+        let plan = BarPlan::new(converted.signature, &converted.rhythm, converted.accents).unwrap();
         let timeline = Timeline::new(bar.sample_rate, bar.tempo);
         let new: Vec<u64> = plan
             .notes()

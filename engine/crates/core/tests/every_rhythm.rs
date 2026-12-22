@@ -30,8 +30,9 @@ fn every_tuplet() -> impl Iterator<Item = NoteLength> {
         .flat_map(|value| (2..=9).filter_map(move |number| NoteLength::tuplet(value, number).ok()))
 }
 
-/// How much of a beat a note lasts.
-fn share_of_beat(length: NoteLength, compound: bool) -> (u128, u128) {
+/// How much of a beat a note lasts, worked out from the time signature as written: a beat is the
+/// bottom number's note, or in compound time a dotted note of three of them.
+fn share_of_beat(length: NoteLength, signature: TimeSignature) -> (u128, u128) {
     let per_whole_note = match length.value() {
         NoteValue::Whole => 1,
         NoteValue::Half => 2,
@@ -41,8 +42,13 @@ fn share_of_beat(length: NoteLength, compound: bool) -> (u128, u128) {
         NoteValue::ThirtySecond => 32,
         NoteValue::SixtyFourth => 64,
     };
-    // A whole note is 4 beats in simple time, and 8/3 beats in compound time.
-    let (beats, per) = if compound { (8, 3) } else { (4, 1) };
+    // How many beats a whole note lasts.
+    let bottom = u128::from(signature.bottom());
+    let (beats, per) = if signature.is_compound() {
+        (bottom, 3)
+    } else {
+        (bottom, 1)
+    };
     match length.tuplet_number() {
         Some(3) => (beats * 2, per * per_whole_note * 3),
         Some(number) => (1, u128::from(number)),
@@ -77,7 +83,7 @@ fn one_after_another(
     lengths
         .scan(Fraction::ZERO, |next, length| {
             let start = *next;
-            let (top, bottom) = share_of_beat(length, signature.is_compound());
+            let (top, bottom) = share_of_beat(length, signature);
             *next = start.plus(top, bottom);
             Some(start)
         })
@@ -93,16 +99,25 @@ fn every_built_in_subdivision_in_every_time_signature() {
             let lengths = notes.iter().map(|note| note.length).cycle();
             let expected = one_after_another(lengths.take(notes.len() * beats), signature);
             let rhythm = Rhythm::Subdivision(subdivision.pattern.clone());
-            check(signature, &rhythm, &expected, subdivision.name);
+            check(signature, &rhythm, &expected, &subdivision.name);
         }
     }
 }
 
 #[test]
 fn every_tuplet_in_every_time_signature() {
-    assert_eq!(every_tuplet().count(), 23);
     for signature in every_time_signature() {
-        for length in every_tuplet() {
+        let unit = signature.beat_unit();
+        let tuplets: Vec<_> = every_tuplet().filter(|length| length.fits(unit)).collect();
+        // Six triplets, from a half note to a 64th, and four tuplets that fill a beat. With a
+        // 16th-note beat, nine 32nds become 128ths, so three are left.
+        let expected = if unit == sh4downome_core::BeatUnit::Sixteenth {
+            9
+        } else {
+            10
+        };
+        assert_eq!(tuplets.len(), expected, "{signature}");
+        for length in tuplets {
             let number = usize::from(length.tuplet_number().unwrap());
             let note = Note {
                 length,

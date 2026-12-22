@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1343526247;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -763195709;
 
 // Section: executor
 
@@ -162,9 +162,15 @@ fn wire__crate__section__can_be_written_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_note = <crate::section::Note>::sse_decode(&mut deserializer);
+            let api_time_top = <u8>::sse_decode(&mut deserializer);
+            let api_time_bottom = <u8>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::section::can_be_written(api_note))?;
+                let output_ok = Ok::<_, ()>(crate::section::can_be_written(
+                    api_note,
+                    api_time_top,
+                    api_time_bottom,
+                ))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -709,6 +715,36 @@ fn wire__crate__section__practice_default_impl(
         },
     )
 }
+fn wire__crate__section__read_old_section_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "read_old_section",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_section = <crate::section::Section>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::section::read_old_section(api_section)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__start_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1175,6 +1211,18 @@ impl SseDecode for crate::section::NoteValue {
     }
 }
 
+impl SseDecode for crate::section::OldSection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_section = <crate::section::Section>::sse_decode(deserializer);
+        let mut var_isExact = <bool>::sse_decode(deserializer);
+        return crate::section::OldSection {
+            section: var_section,
+            is_exact: var_isExact,
+        };
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1450,7 +1498,7 @@ fn pde_ffi_dispatcher_primary_impl(
         2 => wire__crate__api__beat_style_default_impl(port, ptr, rust_vec_len, data_len),
         14 => wire__crate__api__close_player_impl(port, ptr, rust_vec_len, data_len),
         21 => wire__crate__section__practice_default_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__status_default_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__status_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1481,12 +1529,13 @@ fn pde_ffi_dispatcher_sync_impl(
         18 => wire__crate__api__now_us_impl(ptr, rust_vec_len, data_len),
         19 => wire__crate__api__open_beat_window_impl(ptr, rust_vec_len, data_len),
         20 => wire__crate__api__open_player_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__start_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__stop_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__section__subdivisions_in_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__try_sound_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__watch_beats_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__watch_status_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__section__read_old_section_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__start_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__stop_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__section__subdivisions_in_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__try_sound_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__watch_beats_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__watch_status_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1608,6 +1657,22 @@ impl flutter_rust_bridge::IntoDart for crate::section::NoteValue {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::NoteValue {}
 impl flutter_rust_bridge::IntoIntoDart<crate::section::NoteValue> for crate::section::NoteValue {
     fn into_into_dart(self) -> crate::section::NoteValue {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::section::OldSection {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.section.into_into_dart().into_dart(),
+            self.is_exact.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::section::OldSection {}
+impl flutter_rust_bridge::IntoIntoDart<crate::section::OldSection> for crate::section::OldSection {
+    fn into_into_dart(self) -> crate::section::OldSection {
         self
     }
 }
@@ -1995,6 +2060,14 @@ impl SseEncode for crate::section::NoteValue {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::section::OldSection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::section::Section>::sse_encode(self.section, serializer);
+        <bool>::sse_encode(self.is_exact, serializer);
     }
 }
 

@@ -108,7 +108,7 @@ void main() {
     }
 
     setUp(() {
-      releases = FakeReleases(const Version(5, 0, 1));
+      releases = FakeReleases(const Version(6, 0, 0));
       opened = [];
       open();
     });
@@ -120,7 +120,7 @@ void main() {
     test('at start announces a newer version', () async {
       await updates().check(isAtStart: true);
       expect(state(), isA<UpdateAvailable>());
-      expect(announced(), const Version(5, 0, 1));
+      expect(announced(), const Version(6, 0, 0));
     });
 
     test('from Settings finds it, without announcing it', () async {
@@ -172,16 +172,16 @@ void main() {
       updates().ignore();
       expect(announced(), isNull);
       final settings = app.read(settingsProvider);
-      expect(settings.ignoredUpdate, '5.0.1');
+      expect(settings.ignoredUpdate, '6.0.0');
 
       open(settings: settings);
       await updates().check(isAtStart: true);
       expect(announced(), isNull);
       expect(state(), isA<UpdateAvailable>());
 
-      releases.latestVersion = const Version(5, 0, 2);
+      releases.latestVersion = const Version(6, 0, 1);
       await updates().check(isAtStart: true);
-      expect(announced(), const Version(5, 0, 2));
+      expect(announced(), const Version(6, 0, 1));
     });
   });
 }

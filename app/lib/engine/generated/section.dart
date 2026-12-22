@@ -7,26 +7,46 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `core_polyrhythm`, `describe`, `in_beats`, `plan`, `tempo`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `try_from`, `try_from`
+// These functions are ignored because they are not marked as `pub`: `core_polyrhythm`, `describe`, `in_beats`, `notes_of`, `plan`, `read_old`, `rhythm`, `tempo`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `try_from`, `try_from`
 
-/// Whether this time signature has beats of a dotted quarter, as 6/8 has.
+/// Whether this time signature is compound: a top number of 6, 9, 12 or more threes, over any
+/// bottom number, with beats of a dotted note. 6/8 has two dotted-quarter beats, 6/4 two
+/// dotted-half beats.
 bool isCompound({required int timeTop, required int timeBottom}) => RustLib
     .instance
     .api
     .crateSectionIsCompound(timeTop: timeTop, timeBottom: timeBottom);
 
-/// How many beats a bar of this time signature has: 6/8 has two. Fails if there is no such time
-/// signature.
+/// How many beats a bar of this time signature has: 6/8 and 6/4 have two. Fails if there is no
+/// such time signature.
 int beatsInBar({required int timeTop, required int timeBottom}) => RustLib
     .instance
     .api
     .crateSectionBeatsInBar(timeTop: timeTop, timeBottom: timeBottom);
 
-/// Whether this note can be written: only some note values can be dotted, and each allows some
-/// tuplets.
-bool canBeWritten({required Note note}) =>
-    RustLib.instance.api.crateSectionCanBeWritten(note: note);
+/// Whether this note is written this way in this time signature. Any note can be plain, any but
+/// a 64th dotted, and any but a whole note a triplet. Every other tuplet fills one beat, so it is
+/// written in the one note that does so: five 16ths with a quarter-note beat, five eighths with a
+/// half-note beat, two eighths with a dotted-quarter beat.
+bool canBeWritten({
+  required Note note,
+  required int timeTop,
+  required int timeBottom,
+}) => RustLib.instance.api.crateSectionCanBeWritten(
+  note: note,
+  timeTop: timeTop,
+  timeBottom: timeBottom,
+);
+
+/// Reads a section saved before 5.0.1, or by the Qt app, which counted a quarter-note beat in
+/// every simple time signature and only time signatures over 8 as compound. Each note is written
+/// again as the note that lasts as long with the beat its time signature has now, so it sounds
+/// the same: eighths on a quarter-note beat of 2/2 become quarters on a half-note beat. 6/4 and
+/// others that have become compound have a third of the tempo. Fails only if the section could
+/// not be played before either.
+OldSection readOldSection({required Section section}) =>
+    RustLib.instance.api.crateSectionReadOldSection(section: section);
 
 /// Every built-in subdivision that fits this time signature, in the order they are listed. The
 /// first has one note. Fails if there is no such time signature.
@@ -154,6 +174,29 @@ enum NoteValue {
   sixteenth,
   thirtySecond,
   sixtyFourth,
+}
+
+/// A section from a file written before 5.0.1, as it is played now.
+class OldSection {
+  /// Written for the beat of its time signature.
+  final Section section;
+
+  /// Whether it plays exactly as before. If not, its tempo was rounded to whole BPM, or its
+  /// rhythm could not be written and is now one note on each beat.
+  final bool isExact;
+
+  const OldSection({required this.section, required this.isExact});
+
+  @override
+  int get hashCode => section.hashCode ^ isExact.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OldSection &&
+          runtimeType == other.runtimeType &&
+          section == other.section &&
+          isExact == other.isExact;
 }
 
 /// Two sets of evenly spread clicks, such as 3:2.

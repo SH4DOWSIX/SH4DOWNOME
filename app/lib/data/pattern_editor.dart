@@ -29,7 +29,12 @@ class PatternEditor extends Notifier<PatternDraft> {
   /// As it was when the editor opened, for Close.
   late Section _before;
 
-  bool Function(Note) get _canWrite => ref.read(engineProvider).canWrite;
+  /// In the time signature of the section it is heard in.
+  bool Function(Note) get _canWrite {
+    final engine = ref.read(engineProvider);
+    final section = ref.read(pieceProvider).section;
+    return (note) => engine.canWrite(note, section.timeTop, section.timeBottom);
+  }
 
   @override
   PatternDraft build() {

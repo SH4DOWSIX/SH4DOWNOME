@@ -44,6 +44,70 @@ void main() {
     expect(line.hasTimeSignature, isTrue);
   });
 
+  group('with a beat of an eighth or shorter in simple time', () {
+    List<List<int>> groupsIn(int top, int bottom, List<Note> notes) {
+      final beats = music.beatsInBar(top, bottom);
+      final section = sectionWith(beats: top).copyWith(
+        timeBottom: bottom,
+        accents: [true, for (var beat = 1; beat < beats; beat++) false],
+        notes: notes,
+        isCustom: true,
+      );
+      final bar = music.barOf(section);
+      return ScoreLayout(
+        notes,
+        positions: [for (final note in bar.notes) note.position],
+        length: bar.length,
+        beatsInBar: beats,
+        beams: beamsOf(top, bottom, beats),
+        width: 900,
+      ).lines.expand((line) => line.groups).toList();
+    }
+
+    test('beams take in two beats, and three at the end of an odd bar', () {
+      expect(groupsIn(7, 8, equalNotes(7, NoteValue.eighth)), [
+        [0, 1],
+        [2, 3],
+        [4, 5, 6],
+      ]);
+      expect(groupsIn(4, 8, equalNotes(8, NoteValue.sixteenth)), [
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+      ]);
+      expect(groupsIn(5, 16, equalNotes(5, NoteValue.sixteenth)), [
+        [0, 1],
+        [2, 3, 4],
+      ]);
+    });
+
+    test('a bar of three beats or fewer is one beam', () {
+      expect(groupsIn(3, 8, equalNotes(3, NoteValue.eighth)), [
+        [0, 1, 2],
+      ]);
+      expect(groupsIn(2, 8, equalNotes(2, NoteValue.eighth)), [
+        [0, 1],
+      ]);
+    });
+
+    test('compound time and longer beats are beamed by the beat', () {
+      expect(groupsIn(6, 8, equalNotes(6, NoteValue.eighth)), [
+        [0, 1, 2],
+        [3, 4, 5],
+      ]);
+      expect(groupsIn(2, 2, equalNotes(8, NoteValue.eighth)), [
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+      ]);
+    });
+
+    test('each bar starts its beams again', () {
+      expect(groupsIn(3, 8, equalNotes(6, NoteValue.eighth)), [
+        [0, 1, 2],
+        [3, 4, 5],
+      ]);
+    });
+  });
+
   test('a tuplet is a group of its own, which ends when it is full', () {
     final score = layout([
       written(NoteValue.eighth),

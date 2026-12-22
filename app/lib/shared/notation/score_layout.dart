@@ -6,15 +6,18 @@ import 'engraving.dart';
 /// Where each note of a pattern goes, in lines of music. Measured in pixels.
 class ScoreLayout {
   /// [positions] says where each note starts in beats, and [length] how long the pattern is.
+  /// [beams] says how many beats each beam of a bar takes in, as [beamsOf] does: one each if null.
   factory ScoreLayout(
     List<Note> notes, {
     required List<double> positions,
     required double length,
     required int beatsInBar,
     required double width,
+    List<int>? beams,
     double firstIndent = _firstIndent,
   }) {
-    final units = _unitsOf(notes, positions, length, beatsInBar);
+    final groups = beams ?? List.filled(beatsInBar, 1);
+    final units = _unitsOf(notes, positions, length, beatsInBar, groups);
     final lines = _linesOf(units, width, firstIndent);
     final isWholeBars = length > _tolerance && _isWhole(length / beatsInBar);
     return ScoreLayout._([
@@ -51,8 +54,8 @@ class ScoreLine {
 
   final List<ScoreNote> notes;
 
-  /// Runs of notes, by their place in the pattern, that share a beam or a tuplet number: each beat,
-  /// or each tuplet.
+  /// Runs of notes, by their place in the pattern, that share a beam or a tuplet number: each beat
+  /// or group of beats, or each tuplet.
   final List<List<int>> groups;
 
   /// The left side of each barline.
@@ -120,11 +123,38 @@ class _Unit {
   double get barRoom => startsBar ? _roomForBarline : 0;
 }
 
+/// How many beats of a bar each beam takes in, as music is usually written: one beat each, but
+/// with a beat of an eighth or shorter in simple time, beams of two beats and the last of three
+/// if there is one left, such as 2 + 2 + 3 in 7/8. A bar of three beats or fewer is one beam, as in
+/// 3/8.
+List<int> beamsOf(int timeTop, int timeBottom, int beatsInBar) {
+  final isCompound = beatsInBar != timeTop;
+  if (isCompound || timeBottom <= 4) return List.filled(beatsInBar, 1);
+  if (beatsInBar <= 3) return [beatsInBar];
+  return [
+    for (var beat = 0; beat < beatsInBar ~/ 2 - 1; beat++) 2,
+    beatsInBar.isOdd ? 3 : 2,
+  ];
+}
+
+/// Which beam of the bar, counted on through the bars, the beat at [position] is under.
+int _beamAt(double position, int beatsInBar, List<int> beams) {
+  final beat = (position + _tolerance).floor();
+  var inBar = beat % beatsInBar;
+  var beam = 0;
+  while (beam < beams.length - 1 && inBar >= beams[beam]) {
+    inBar -= beams[beam];
+    beam++;
+  }
+  return beat ~/ beatsInBar * beams.length + beam;
+}
+
 List<_Unit> _unitsOf(
   List<Note> notes,
   List<double> positions,
   double length,
   int beatsInBar,
+  List<int> beams,
 ) {
   final units = <_Unit>[];
   Object? previousKey;
@@ -149,7 +179,7 @@ List<_Unit> _unitsOf(
       if (_isWhole(tupletSum / tupletFull)) tuplet = null;
     } else {
       tuplet = null;
-      key = ('beat', (position + _tolerance).floor());
+      key = ('beam', _beamAt(position, beatsInBar, beams));
     }
     if (key != previousKey) {
       final startsBar =

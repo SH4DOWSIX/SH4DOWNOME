@@ -146,7 +146,11 @@ class _PatternEditorScreenState extends ConsumerState<PatternEditorScreen> {
                 NotePanel(
                   draft: draft,
                   editor: editor,
-                  canWrite: engine.canWrite,
+                  canWrite: (note) => engine.canWrite(
+                    note,
+                    section.timeTop,
+                    section.timeBottom,
+                  ),
                 ),
                 _PlayButton(
                   isPlaying: isPlaying,

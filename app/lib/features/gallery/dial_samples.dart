@@ -46,11 +46,12 @@ final dialSamples = [
     note: 7,
   ),
   DialSample(
+    // Four dotted-half beats of three quarters
     '12/4, quarter notes',
-    _section(140, 12, 4, equalNotes(1, NoteValue.quarter), accents: [0, 4, 8]),
+    _section(140, 12, 4, equalNotes(3, NoteValue.quarter), accents: [0, 2]),
     'Allegro',
-    beat: 5,
-    note: 5,
+    beat: 1,
+    note: 4,
   ),
   DialSample(
     'Custom, 14 uneven notes over 4 beats',
@@ -96,7 +97,9 @@ Section _section(
   bpm: bpm,
   timeTop: top,
   timeBottom: bottom,
-  accents: [for (var beat = 0; beat < top; beat++) accents.contains(beat)],
+  accents: [
+    for (var beat = 0; beat < _beatsInBar(top); beat++) accents.contains(beat),
+  ],
   notes: notes,
   isCustom: isCustom,
   polyrhythm: polyrhythm,
@@ -136,3 +139,6 @@ final _manyNotes = [
           : Stroke.normal,
     ),
 ];
+
+/// As the engine counts them: a dotted beat of three in compound time, such as 6/8 or 12/4.
+int _beatsInBar(int top) => top > 3 && top % 3 == 0 ? top ~/ 3 : top;

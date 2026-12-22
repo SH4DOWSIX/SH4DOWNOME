@@ -73,7 +73,9 @@ void main() {
     expect(timeOf(engine), '4/8');
   });
 
-  testWidgets('going past 6/8 keeps the notes of simple time', (tester) async {
+  testWidgets('going past 6/8 keeps the subdivision of simple time', (
+    tester,
+  ) async {
     final engine = await open(tester);
     await press(tester, 'More: Beats per bar');
     await press(tester, 'More: Note value');
@@ -84,6 +86,27 @@ void main() {
     ]);
     await press(tester, 'More: Beats per bar');
     expect(timeOf(engine), '7/8');
+    // Still sixteenths, two to each eighth-note beat
+    expect(playing(engine).notes, sixteenths.take(2));
+  });
+
+  testWidgets('sixteenths stay sixteenths with another beat note', (
+    tester,
+  ) async {
+    final engine = await open(tester);
+    await press(tester, 'More: Note value');
+    expect(timeOf(engine), '4/8');
+    // Two to each eighth-note beat
+    expect(playing(engine).notes, sixteenths.take(2));
+    await press(tester, 'Less: Note value');
+    await press(tester, 'Less: Note value');
+    expect(timeOf(engine), '4/2');
+    // A half-note beat has no subdivision of 16ths, so it is the beat
+    expect(playing(engine).notes, const [
+      Note(value: NoteValue.half, isDotted: false, stroke: Stroke.normal),
+    ]);
+    await press(tester, 'More: Note value');
+    expect(timeOf(engine), '4/4');
     expect(playing(engine).notes, sixteenths);
   });
 

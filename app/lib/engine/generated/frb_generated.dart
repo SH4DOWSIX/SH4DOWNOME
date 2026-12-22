@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1343526247;
+  int get rustContentHash => -763195709;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -87,7 +87,11 @@ abstract class RustLibApi extends BaseApi {
 
   int crateSectionBeatsInBar({required int timeTop, required int timeBottom});
 
-  bool crateSectionCanBeWritten({required Note note});
+  bool crateSectionCanBeWritten({
+    required Note note,
+    required int timeTop,
+    required int timeBottom,
+  });
 
   void crateApiChangeAccents({required List<bool> accents});
 
@@ -131,6 +135,8 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<Practice> crateSectionPracticeDefault();
+
+  OldSection crateSectionReadOldSection({required Section section});
 
   void crateApiStart({required Practice practice});
 
@@ -235,12 +241,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  bool crateSectionCanBeWritten({required Note note}) {
+  bool crateSectionCanBeWritten({
+    required Note note,
+    required int timeTop,
+    required int timeBottom,
+  }) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_note(note, serializer);
+          sse_encode_u_8(timeTop, serializer);
+          sse_encode_u_8(timeBottom, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
         },
         codec: SseCodec(
@@ -248,14 +260,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateSectionCanBeWrittenConstMeta,
-        argValues: [note],
+        argValues: [note, timeTop, timeBottom],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateSectionCanBeWrittenConstMeta =>
-      const TaskConstMeta(debugName: "can_be_written", argNames: ["note"]);
+  TaskConstMeta get kCrateSectionCanBeWrittenConstMeta => const TaskConstMeta(
+    debugName: "can_be_written",
+    argNames: ["note", "timeTop", "timeBottom"],
+  );
 
   @override
   void crateApiChangeAccents({required List<bool> accents}) {
@@ -677,13 +691,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "practice_default", argNames: []);
 
   @override
+  OldSection crateSectionReadOldSection({required Section section}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_section(section, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_old_section,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateSectionReadOldSectionConstMeta,
+        argValues: [section],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateSectionReadOldSectionConstMeta =>
+      const TaskConstMeta(debugName: "read_old_section", argNames: ["section"]);
+
+  @override
   void crateApiStart({required Practice practice}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_practice(practice, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -708,7 +745,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 24,
             port: port_,
           );
         },
@@ -732,7 +769,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -759,7 +796,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_u_8(timeTop, serializer);
           sse_encode_u_8(timeBottom, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_subdivision,
@@ -784,7 +821,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_sound_set(sound, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -808,7 +845,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_StreamSink_beat_Sse(sink, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -833,7 +870,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_StreamSink_status_Sse(sink, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1051,6 +1088,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   NoteValue dco_decode_note_value(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return NoteValue.values[raw as int];
+  }
+
+  @protected
+  OldSection dco_decode_old_section(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return OldSection(
+      section: dco_decode_section(arr[0]),
+      isExact: dco_decode_bool(arr[1]),
+    );
   }
 
   @protected
@@ -1471,6 +1520,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return NoteValue.values[inner];
+  }
+
+  @protected
+  OldSection sse_decode_old_section(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_section = sse_decode_section(deserializer);
+    var var_isExact = sse_decode_bool(deserializer);
+    return OldSection(section: var_section, isExact: var_isExact);
   }
 
   @protected
@@ -1945,6 +2002,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_note_value(NoteValue self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_old_section(OldSection self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_section(self.section, serializer);
+    sse_encode_bool(self.isExact, serializer);
   }
 
   @protected

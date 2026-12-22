@@ -4,6 +4,7 @@ import '../engine/engine.dart';
 import 'first_section.dart';
 import 'library.dart';
 import 'piece.dart';
+import 'piece_file.dart';
 import 'qt_notes.dart';
 
 /// Reads the pieces of the Qt app, from any of its versions. `docs/CURRENT_BEHAVIOUR.md` describes
@@ -70,7 +71,7 @@ class _Reader {
       final label = json['label'];
       final pattern = json['subdivisionPattern'];
       Section? section(List<Note> notes, {required bool isCustom}) {
-        final section = Section(
+        final old = Section(
           label: label is String ? label : usualLabel,
           bpm: tempo.round().clamp(Engine.slowestTempo, Engine.fastestTempo),
           timeTop: top,
@@ -82,7 +83,9 @@ class _Reader {
               ? _polyrhythm(json['polyrhythm'])
               : null,
         );
-        return _engine.canPlay(section) ? section : null;
+        // The Qt app counted a quarter-note beat in every simple time signature.
+        final section = readOldSection(_engine, old);
+        return section != null && _engine.canPlay(section) ? section : null;
       }
 
       if (pattern case {'category': _customCategory}) {
@@ -93,7 +96,8 @@ class _Reader {
           isCustom: true,
         );
       }
-      final isCompound = _engine.isCompound(top, bottom);
+      // The Qt app's compound time: dotted-quarter beats, over 8 only.
+      final isCompound = bottom == 8 && _engine.isCompound(top, bottom);
       final notes = readQtNotes(pattern, isCompound: isCompound);
       final repaired = isCompound ? repairCompoundNotes(notes) : null;
       return section(notes, isCustom: false) ??
@@ -106,8 +110,17 @@ class _Reader {
 
   void _pattern(Object? json) {
     if (json case {'name': final String name, 'pulses': [_, ...]}) {
-      final notes = readQtNotes(json, isCompound: false);
-      _patterns.putIfAbsent(name, () => SavedPattern(name: name, notes: notes));
+      final old = readQtNotes(json, isCompound: false);
+      // Kept without a time signature, so its notes are read as in 4/4.
+      final read = readOldSection(
+        _engine,
+        firstSection.copyWith(notes: old, isCustom: true),
+      );
+      if (read == null) return;
+      _patterns.putIfAbsent(
+        name,
+        () => SavedPattern(name: name, notes: read.notes),
+      );
     }
   }
 }

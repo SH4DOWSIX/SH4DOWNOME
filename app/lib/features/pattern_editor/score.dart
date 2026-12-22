@@ -67,6 +67,7 @@ class Score extends StatelessWidget {
             ],
             length: bar?.length ?? 0,
             beatsInBar: beatsInBar,
+            beams: beamsOf(timeTop, timeBottom, beatsInBar),
             width: width,
           );
           return SingleChildScrollView(

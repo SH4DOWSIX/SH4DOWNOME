@@ -47,6 +47,75 @@ void main() {
     expect(found.pieces.first.section.label, 'Kinda Okay');
   });
 
+  test(
+    'a file of version 1 is written for the beat of each time signature',
+    () {
+      Map<String, Object?> section(
+        String label,
+        int bpm,
+        int top,
+        int bottom,
+        List<String> values,
+      ) => {
+        'label': label,
+        'bpm': bpm,
+        'time': [top, bottom],
+        'accents': [true, for (var beat = 1; beat < top; beat++) false],
+        'notes': [
+          for (final value in values) {'value': value},
+        ],
+        'custom': false,
+      };
+      final text = jsonEncode({
+        'version': 1,
+        'pieces': [
+          {
+            'name': 'Old',
+            'selected': 0,
+            'sections': [
+              // Version 1 counted a quarter beat in all of these.
+              section('Ancora', 120, 6, 4, ['eighth', 'eighth']),
+              section('Elegy', 60, 2, 2, ['eighth', 'eighth']),
+              section('Waltz', 90, 3, 4, ['eighth', 'eighth']),
+              section('Jig', 100, 6, 8, ['eighth', 'eighth', 'eighth']),
+            ],
+          },
+        ],
+        'patterns': [
+          {
+            'name': 'Sixteenths',
+            'notes': [
+              for (var i = 0; i < 4; i++) {'value': 'sixteenth'},
+            ],
+          },
+        ],
+      });
+      final found = readExportedPieces(text, engine);
+      expect(found.unreadable, isEmpty);
+      final [ancora, elegy, waltz, jig] = found.pieces.single.sections;
+      // Six quarter beats are two dotted halves, at a third of the tempo.
+      expect(ancora.bpm, 40);
+      expect(ancora.accents, [true, false]);
+      expect(ancora.notes, List.filled(6, ancora.notes.first));
+      expect(ancora.notes.first.value, NoteValue.eighth);
+      // Two eighths filled a quarter, and a half-note beat is two quarters.
+      expect(elegy.bpm, 60);
+      expect(elegy.notes.map((note) => note.value), [
+        NoteValue.quarter,
+        NoteValue.quarter,
+      ]);
+      for (final same in [waltz, jig]) {
+        expect(same.notes.length, same == waltz ? 2 : 3);
+        expect(same.bpm, same == waltz ? 90 : 100);
+      }
+      expect(found.patterns.single.notes, hasLength(4));
+      // What is written now is version 2, and is read as it is.
+      final written = writeExportFile(found.pieces, found.patterns);
+      final again = readExportedPieces(written, engine);
+      expect(writeExportFile(again.pieces, again.patterns), written);
+    },
+  );
+
   test('a backup of the Qt app is read as its pieces are', () {
     final text = jsonEncode({
       'presets': {

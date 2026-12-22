@@ -5,7 +5,13 @@ import 'generated/section.dart';
 
 export 'generated/api.dart' show Beat, BeatStyle, SoundSet, Status;
 export 'generated/section.dart'
-    hide barOf, beatsInBar, canBeWritten, isCompound, subdivisionsIn;
+    hide
+        barOf,
+        beatsInBar,
+        canBeWritten,
+        isCompound,
+        readOldSection,
+        subdivisionsIn;
 
 /// The playback engine, as the rest of the app sees it.
 ///
@@ -56,16 +62,27 @@ abstract interface class Engine {
   /// Whether this can be given to [changeSection] and [barOf].
   bool canPlay(Section section);
 
-  /// Whether this time signature has beats of a dotted quarter, as 6/8 has.
+  /// Whether this time signature is compound, with beats of a dotted note: a top number of 6, 9,
+  /// 12 or a larger multiple of three, over any bottom number. 6/8 has dotted-quarter beats, 6/4 dotted halves.
   bool isCompound(int timeTop, int timeBottom);
 
-  /// How many beats a bar of this time signature has: 6/8 has two.
+  /// How many beats a bar of this time signature has: 6/8 and 6/4 have two.
   int beatsInBar(int timeTop, int timeBottom);
 
-  /// Whether this note exists: only some note values can be dotted, and each allows some tuplets.
-  bool canWrite(Note note);
+  /// Whether this note is written this way in this time signature. Any note can be plain, any
+  /// but a 64th dotted, any but a whole note a triplet. Other tuplets fill one beat, so they are
+  /// written in the one note that does so: five 16ths with a quarter-note beat, five eighths with
+  /// a half-note beat.
+  bool canWrite(Note note, int timeTop, int timeBottom);
 
-  /// The built-in subdivisions that fit this time signature. The first has one note.
+  /// A section saved before 5.0.1 or by the Qt app, which counted a quarter-note beat in every
+  /// simple time signature, written for the beat its time signature has now. It sounds the same,
+  /// unless the time signature has become compound, as 6/4 has: then its tempo is a third,
+  /// rounded to whole BPM.
+  OldSection readOldSection(Section section);
+
+  /// The built-in subdivisions that fit this time signature, written in its beat's notes. The
+  /// first is the beat note itself.
   List<Subdivision> subdivisionsIn(int timeTop, int timeBottom);
 
   /// Where every note of this section is in the bar.

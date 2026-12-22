@@ -248,14 +248,20 @@ void main() {
         .toBoolOrNull()!;
     await press(tester, '64th note');
     expect(isEnabled('Dotted'), isFalse);
-    expect(isEnabled('Tuplet of 3'), isFalse);
+    expect(isEnabled('Tuplet of 3'), isTrue);
     expect(isEnabled('No tuplet'), isTrue);
-    await press(tester, '16th note');
+    await press(tester, 'whole note');
     expect(isEnabled('Dotted'), isTrue);
+    expect(isEnabled('Tuplet of 3'), isFalse);
+    // With a quarter-note beat, five in a beat are 16ths and nine are 32nds
+    await press(tester, '16th note');
+    expect(isEnabled('Tuplet of 5'), isTrue);
+    expect(isEnabled('Tuplet of 9'), isFalse);
+    await press(tester, '32nd note');
     expect(isEnabled('Tuplet of 9'), isTrue);
     await press(tester, 'Rest');
     expect(isEnabled('Accent'), isFalse);
-    expect(find.text('Add 16th rest'), findsOneWidget);
+    expect(find.text('Add 32nd rest'), findsOneWidget);
   });
 
   testWidgets('Play pattern is Start, and the note heard is shown', (

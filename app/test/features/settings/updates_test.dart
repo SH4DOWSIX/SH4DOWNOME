@@ -14,7 +14,7 @@ void main() {
   late FakeReleases releases;
   late List<Uri> opened;
   setUp(() {
-    releases = FakeReleases(const Version(5, 0, 1));
+    releases = FakeReleases(const Version(6, 0, 0));
     opened = [];
   });
 
@@ -52,7 +52,7 @@ void main() {
     await tester.pump();
   }
 
-  const line = 'Version 5.0.1 is available';
+  const line = 'Version 6.0.0 is available';
 
   testWidgets('a newer version is announced a few seconds after the start', (
     tester,
@@ -82,11 +82,11 @@ void main() {
     final app = ProviderScope.containerOf(
       tester.element(find.byType(MainWindow)),
     );
-    expect(app.read(settingsProvider).ignoredUpdate, '5.0.1');
+    expect(app.read(settingsProvider).ignoredUpdate, '6.0.0');
   });
 
   testWidgets('an ignored version is not announced', (tester) async {
-    await open(tester, settings: const Settings(ignoredUpdate: '5.0.1'));
+    await open(tester, settings: const Settings(ignoredUpdate: '6.0.0'));
     await waitForTheCheck(tester);
     expect(find.text(line), findsNothing);
   });
@@ -120,9 +120,9 @@ void main() {
 
     releases
       ..isOffline = false
-      ..latestVersion = const Version(5, 0, 1);
+      ..latestVersion = const Version(6, 0, 0);
     await press(tester, 'Check for updates: Could not check');
-    await press(tester, 'Check for updates: 5.0.1 available');
+    await press(tester, 'Check for updates: 6.0.0 available');
     expect(opened, [releases.page]);
     // Found in Settings, it is not announced as well.
     await press(tester, 'Done');
@@ -146,7 +146,7 @@ void main() {
     await open(tester);
     await waitForTheCheck(tester);
     await press(tester, 'Settings');
-    final row = find.bySemanticsLabel('Check for updates: 5.0.1 available');
+    final row = find.bySemanticsLabel('Check for updates: 6.0.0 available');
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     await expectLook(tester, 'settings_updates');

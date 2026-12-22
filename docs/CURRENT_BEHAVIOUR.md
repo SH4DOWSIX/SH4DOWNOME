@@ -125,6 +125,9 @@ Faults in the Qt app that the new one must not copy:
 | A 32nd-note triplet lasts a third of a beat | A twelfth of a quarter-note beat |
 | The timer stops one second late | Stops on time |
 | 3/8 is simple time when playing, but compound time in the pattern editor | Simple everywhere |
+| Only time signatures over 8 can be compound. 6/4, 9/4 and 12/16 count every one of their top number as a beat | A top number above 3 that divides by 3 is compound over any bottom number, as in music theory. 6/4 has two dotted-half beats, 9/16 three dotted-eighth beats |
+| In simple time the beat is always a quarter note. In 2/2, "Eighths" plays four to a half note, and in 3/8 "Quarter Note" clicks every eighth | The beat is the note of the bottom number: a half note in 2/2, an eighth in 3/8. The subdivisions, and the notes the pattern editor offers, are written for that beat |
+| Tuplets other than triplets last one beat, whatever note value is shown, so an eighth quintuplet in 4/4 plays as five 16ths | Such a tuplet fills one beat, written as music is: five, six or seven 16ths, or nine 32nds, to a quarter-note beat; two or four eighths, or five or seven 16ths, to a dotted-quarter beat; longer or shorter for other beats |
 | For custom patterns, the speed trainer counts several plays of the pattern as one bar, as many as there are beats in the bar | Counts real bars if the pattern fits the bar evenly, otherwise each play as a bar. Steps up when the pattern next starts |
 | Changing the tempo while the speed trainer runs changes the number shown, but not the sound | Playback follows, and the speed trainer carries on from there. Stopping still returns to the section's own tempo |
 

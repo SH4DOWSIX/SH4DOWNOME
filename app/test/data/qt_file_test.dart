@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/qt_file.dart';
+import 'package:sh4downome/data/qt_notes.dart';
 import 'package:sh4downome/engine/engine.dart';
 
 import '../support/real_engine.dart';
@@ -191,10 +192,22 @@ void main() {
     });
   });
 
-  test('the same notes in simple time are not touched', () {
+  test('a beat of simple time was a quarter, and is now the bottom note', () {
+    // In 3/8 the Qt app played its quarter once each beat: an eighth.
     final read = readSection(section([pulse('Quarter')], top: 3, bottom: 8));
-    expect(written(read.notes), ['quarter']);
+    expect(written(read.notes), ['eighth']);
     expect(read.isCustom, isFalse);
+    expect(engine.barOf(read).length, 3);
+    expect(read.bpm, 90);
+  });
+
+  test('time signatures that are now compound keep how they sound', () {
+    // 6/4 counted six quarters, and now counts two dotted halves.
+    final read = readSection(section([pulse('Quarter')], top: 6));
+    expect(written(read.notes), List.filled(3, 'quarter'));
+    expect(read.bpm, 30);
+    expect(read.accents, [true, false]);
+    expect(engine.barOf(read).length, 2, reason: "two beats");
   });
 
   test('files of version 2 have shares of a beat instead of notes', () {
@@ -202,7 +215,9 @@ void main() {
       List<Map<String, Object?>> pulses, {
       bool isCompound = false,
     }) {
-      final json = section(pulses, top: 6, bottom: isCompound ? 8 : 4);
+      final json = isCompound
+          ? section(pulses, top: 6, bottom: 8)
+          : section(pulses);
       final found = read({
         'Old piece': {
           'sections': [json],
@@ -238,10 +253,15 @@ void main() {
   });
 
   test('files of version 1 have one click for every beat', () {
-    for (final (bottom, expected) in [(4, 'quarter'), (8, 'quarter.')]) {
-      final json = section([], top: 6, bottom: bottom)
+    for (final (top, bottom, expected) in [
+      (4, 4, ['quarter']),
+      (6, 8, ['quarter.']),
+      // Six quarter beats, now two dotted halves
+      (6, 4, ['quarter', 'quarter', 'quarter']),
+    ]) {
+      final json = section([], top: top, bottom: bottom)
         ..remove('subdivisionPattern');
-      expect(written(readSection(json).notes), [expected]);
+      expect(written(readSection(json).notes), expected);
     }
   });
 
@@ -304,11 +324,11 @@ void main() {
     };
     for (final MapEntry(key: value, value: numbers) in values.entries) {
       for (final number in numbers) {
-        final read = readSection(
-          section([pulse('${tuplets[number]}$value')], category: 3),
-        );
+        final read = readQtNotes({
+          'pulses': [pulse('${tuplets[number]}$value')],
+        }, isCompound: false);
         final name = value[0].toLowerCase() + value.substring(1);
-        expect(written(read.notes), ['$name$number']);
+        expect(written(read), ['$name$number']);
       }
     }
   });

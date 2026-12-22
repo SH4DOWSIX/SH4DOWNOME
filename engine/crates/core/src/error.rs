@@ -1,14 +1,16 @@
 use std::error::Error;
 use std::fmt;
 
+use crate::beats::BeatUnit;
 use crate::note::NoteValue;
 
 /// Why a rhythm was rejected.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RhythmError {
-    /// This note value cannot be dotted.
-    CannotDot(NoteValue),
-    /// This note value has no tuplet with this number.
+    /// A note is not written this way with this beat, such as a 128th note or a quarter-note
+    /// quintuplet. See [`crate::NoteLength::fits`].
+    NotWrittenWithBeat(BeatUnit),
+    /// Tuplets go from 2 to 9.
     NoSuchTuplet {
         /// The written note.
         value: NoteValue,
@@ -45,7 +47,12 @@ pub enum RhythmError {
 impl fmt::Display for RhythmError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::CannotDot(value) => write!(f, "a {value} note cannot be dotted"),
+            Self::NotWrittenWithBeat(unit) => {
+                write!(
+                    f,
+                    "a note is not written this way with a beat of a {unit} note"
+                )
+            }
             Self::NoSuchTuplet { value, number } => {
                 write!(f, "a {value} note cannot be in a tuplet of {number}")
             }

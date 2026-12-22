@@ -101,19 +101,20 @@ void main() {
   });
 
   group('Choices', () {
-    bool canWrite(Note note) => music.canWrite(note);
+    /// In 4/4.
+    bool canWrite(Note note) => music.canWrite(note, 4, 4);
 
     test('a dot or tuplet that the new value cannot have goes', () {
       final dotted = note(NoteValue.eighth, isDotted: true);
       expect(dotted.withValue(NoteValue.quarter, canWrite).isDotted, isTrue);
       expect(
-        dotted.withValue(NoteValue.thirtySecond, canWrite).isDotted,
+        dotted.withValue(NoteValue.sixtyFourth, canWrite).isDotted,
         isFalse,
       );
 
-      final ninelet = note(NoteValue.sixteenth, tuplet: 9);
-      expect(ninelet.withValue(NoteValue.eighth, canWrite).tuplet, 9);
-      expect(ninelet.withValue(NoteValue.quarter, canWrite).tuplet, isNull);
+      // Five in a beat are 16ths in 4/4.
+      final quintuplet = note(NoteValue.sixteenth, tuplet: 5);
+      expect(quintuplet.withValue(NoteValue.eighth, canWrite).tuplet, isNull);
       final triplet = note(NoteValue.eighth, tuplet: 3);
       expect(triplet.withValue(NoteValue.thirtySecond, canWrite).tuplet, 3);
     });
@@ -144,13 +145,21 @@ void main() {
       expect(rest.switchRest().stroke, Stroke.normal);
     });
 
-    test('only what the engine can play is offered', () {
+    test('only what is written in the time signature is offered', () {
       expect(quarter.canBeDotted(canWrite), isTrue);
-      expect(note(NoteValue.whole).canBeDotted(canWrite), isFalse);
-      expect(note(NoteValue.thirtySecond).canBeDotted(canWrite), isFalse);
-      expect(quarter.canBeInTuplet(7, canWrite), isTrue);
-      expect(quarter.canBeInTuplet(8, canWrite), isFalse);
-      expect(note(NoteValue.half).canBeInTuplet(3, canWrite), isFalse);
+      expect(note(NoteValue.whole).canBeDotted(canWrite), isTrue);
+      expect(note(NoteValue.sixtyFourth).canBeDotted(canWrite), isFalse);
+      expect(note(NoteValue.half).canBeInTuplet(3, canWrite), isTrue);
+      expect(note(NoteValue.whole).canBeInTuplet(3, canWrite), isFalse);
+      // A tuplet other than a triplet fills one beat, in the note that does so.
+      expect(note(NoteValue.sixteenth).canBeInTuplet(7, canWrite), isTrue);
+      expect(quarter.canBeInTuplet(7, canWrite), isFalse);
+      expect(note(NoteValue.eighth).canBeInTuplet(2, canWrite), isFalse);
+      bool inSixEight(Note note) => music.canWrite(note, 6, 8);
+      expect(note(NoteValue.eighth).canBeInTuplet(2, inSixEight), isTrue);
+      bool inTwoTwo(Note note) => music.canWrite(note, 2, 2);
+      expect(note(NoteValue.eighth).canBeInTuplet(5, inTwoTwo), isTrue);
+      expect(note(NoteValue.sixteenth).canBeInTuplet(5, inTwoTwo), isFalse);
     });
   });
 }

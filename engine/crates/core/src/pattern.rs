@@ -73,7 +73,7 @@ mod tests {
 
     #[test]
     fn notes_and_rests_follow_each_other_exactly() {
-        let dotted_eighth = NoteLength::dotted(NoteValue::Eighth).unwrap();
+        let dotted_eighth = NoteLength::dotted(NoteValue::Eighth);
         let sixteenth = NoteLength::plain(NoteValue::Sixteenth);
         let quintuplet = NoteLength::tuplet(NoteValue::Sixteenth, 5).unwrap();
         let pattern = Pattern::new(vec![
