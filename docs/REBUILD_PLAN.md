@@ -26,9 +26,9 @@ The clickable designs are at https://claude.ai/artifact/51AcynKj8kYPUxnchKzyue (
 | 0. Project setup | Done on this computer. GitHub checks wait for the first push. Click sound origins still needed |
 | 1. Timing engine | Done. All "Timing calculations" checks pass on this computer |
 | 2. Real audio | Done, except for tests the owner moved to phase 6. The owner has listened and thinks the sounds are fine. All "Rendered audio" and "Audio thread safety" checks pass on this computer. Of "Real output", 30-second digital recordings pass, also with every processor core busy, and the [comparison with the Qt app](timing-reports/before-and-after.md) is done. Not tested, moved to phase 6: one hour on a busy computer, 8 hours at 130 BPM, and the interruptions with real devices (headphones, another output device, sleep and wake) |
-| 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts come after phase 5 |
+| 3. Prove the risky parts | Windows parts built. The bare app plays, and a [30-second recording](timing-reports/windows-app-130-quarters.md) of it passes. The Beat Window in its own window is a separate program, which the owner confirmed. Capture in OBS: not tested. Android parts planned, not started |
 | 4. Main screens | Done on Windows. The main screen in both layouts and the Beat Window, inside the app and in its own window, match the designs, and saved images guard them. Of a section, the tempo and polyrhythm on and off can be edited there. The rhythm screens were added in phase 5. How closely the picture follows the sound: not tested |
-| 5. Remaining features | Every feature built on Windows: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, settings, export and import, the Beat Window styles and keyboard shortcuts. Check for updates waits for phase 6. By hand on Windows so far: round 1 of the checklist, with the faults found there fixed. Next: the rest of the by-hand checklist in [TESTING.md](TESTING.md), then the Android parts of phase 3 |
+| 5. Remaining features | Every feature built on Windows: saving pieces, importing those of the Qt app, Pieces, naming sections, the rhythm tabs, the pattern editor, adding a section range, timer and speed, settings, export and import, the Beat Window styles and keyboard shortcuts. Check for updates waits for phase 6. By hand on Windows so far: the whole checklist of [TESTING.md](TESTING.md) that can be done before release, with the faults found there fixed. Not tested yet: capture in OBS, ten minutes of watching and listening, and export to another device. Next: the Android parts of phase 3, as planned there |
 | 6. Release | Not started |
 
 Update this table as work finishes. Work happens on the `rebuild` branch.
@@ -116,7 +116,27 @@ The owner chose Windows first, to have a usable app sooner. The order is:
 - **Android background play:** keep playing with the screen off, using a media playback foreground service with a notification. Handle calls, audio focus and unplugged headphones.
 - **Audio on a real phone:** if `cpal` performs badly, swap the output layer for `oboe` or miniaudio. `core` does not change.
 
-**Done when** the Android "Real output" checks pass, including with the screen off, and the Beat Window approach is chosen.
+### The Android parts, step by step
+
+The phone is the owner's OnePlus CPH2747, on Android 17. Each step is finished, with its tests, before the next.
+
+1. **Tools.** Add the Rust targets `aarch64-linux-android`, for the phone, and `x86_64-linux-android`, for the emulator, and `cargo-ndk`. The NDK and SDK are already in `D:\Android\Sdk`. The owner accepts the SDK licences with `flutter doctor --android-licenses`.
+2. **The Android program.** Add `app/android` as package `io.github.sh4dowsix.sh4downome`, from Android 8 (API 26), the first with AAudio. Gradle builds the engine with `cargo-ndk`, always optimised, as the Windows build does. `cargo xtask check` also builds the engine and runs Clippy for Android, and a new `cargo xtask phone` builds the app and installs it on the phone.
+3. **The bare app on the phone.** The engine is given the app's Java VM and context when it loads, as `cpal` needs them. Pieces and settings are kept in the app's own folder, where Windows uses `APPDATA`. Start, Stop and tempo work, with sound.
+4. **Audio on the phone.** Run the audio callback's speed test on the phone, with the same limit of a quarter of the time available. Ask AAudio for low latency, and take the time each beat is heard from its timestamps, as on Windows. If `cpal` falls short, swap the output layer for `oboe`. `core` does not change.
+5. **Playing in the background.** A foreground service of the media playback kind runs from Start to Stop, with a notification that names the piece and section and has a Stop button. It asks for permission to show notifications the first time playback starts.
+6. **Interruptions.** Playback asks for audio focus. A phone call, or another app taking the focus, stops playback, which does not start again by itself. Unplugged headphones, or Bluetooth that drops, stop it too. A new output, such as headphones plugged in, carries on in time, as on Windows.
+7. **Proof on the phone.** Until there is a cable to record the phone, the app checks itself: over 10 minutes with the screen off, with battery saver on and off, it counts dropouts from AAudio and times every callback. No dropouts, and every callback within its limit. The cable recording and the one-hour run with the screen off come when there is a cable, and at the latest in phase 6, as on Windows.
+
+Then phases 4 and 5 on Android:
+
+- Every screen on the phone, in the narrow layout, around the camera cut-out and the gesture bar. The back gesture does what X does.
+- The Beat Window opens inside the app only. Settings has neither "Open in its own window" nor Keyboard.
+- Export uses Android's own "save to" screen, through a small piece of Android code, because `file_selector` cannot ask where to save. Import uses `file_selector`.
+- Pieces of the Qt app come over through its Backup, then Import. Tested with a copy of a backup of the owner's real pieces, never the pieces themselves.
+- The whole-app tests of [TESTING.md](TESTING.md) on an emulator, and the by-hand checklist on the phone.
+
+**Done when** the Android "Real output" checks pass, including with the screen off, and the Beat Window approach is chosen. Until there is a cable, the check in step 7 stands in for the recording, and the status says so.
 
 ## Phase 4: main screens
 
@@ -240,6 +260,9 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - Sweep has a bar for every note, as the Qt app has. Rests are shorter.
 - While playing, the Stop button says where playback is, as in the Qt app: "Count 2 of 4" on a darker red during the count-in, then "Bar 3 of 4". While the speed trainer is on, bars are counted up to each step. Otherwise they are counted in groups as long as the time signature's top number, from when the section or rhythm started playing. The engine reports both counts with each beat, so the screen never works them out itself. The Qt app did, and was often wrong. The owner asked for this when trying the app.
 - The keyboard shortcuts are those of the Qt app: Space starts and stops, Up and Down choose a section, Ctrl+Up and Ctrl+Down move it. Space works in the main window and the Beat Window inside the app, also when a button has the focus, as in the Qt app. Enter presses that button. While typing, the keys are for the text. The section keys only work on the main screen with nothing open over it, and not while the speed trainer runs. The Beat Window in its own window has none, as it only follows the main window.
+- The Android app is `io.github.sh4dowsix.sh4downome`, so it installs beside the Qt app, which the beta needs. Its pieces come over through the Qt app's Backup.
+- On Android, unplugged headphones, or Bluetooth that drops, stop playback, as Android's music apps pause. The click never suddenly comes out of the phone's speaker.
+- The Android test phone is the owner's OnePlus CPH2747.
 - Settings has a "Keyboard" heading before "Your data", on Windows only, with a "Shortcuts" row. It lists each key and what it does. They cannot be changed.
 - On Windows, the app and the Beat Window in its own window each open where they were when they last closed, at the same size, and maximized if they were. Each keeps that in a file of its own next to `pieces.json`, `main-window.ini` and `beat-window.ini`, because the two are separate programs that can close at the same moment. If the place is no longer on a screen, as when a monitor was unplugged, the window opens where it first did. The owner asked for this when trying the app.
 - In the list of sections, the time signature and the notes or ratio each have a column of their own, and are centred in it, so that they line up from row to row. The notes are the same size in every row, and only a rhythm too long for its column is drawn smaller. The owner asked for this when trying the app.
@@ -249,4 +272,4 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 | Question | Needed by |
 |---|---|
 | Where the click sounds came from, and whether they can be redistributed | First push |
-| Which Android phone to test on | The Android parts of phase 3, after phase 5 on Windows |
+| A cable to record the phone's output into the computer | The Android recording of "Real output" |
