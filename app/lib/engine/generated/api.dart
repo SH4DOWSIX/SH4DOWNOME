@@ -122,6 +122,10 @@ class Beat {
   /// Whole bars since playback started or the speed trainer last stepped up, from 0.
   final int bar;
 
+  /// Whole bars since this section or rhythm started playing, from 0. A speed trainer step does
+  /// not start it again.
+  final int rhythmBar;
+
   /// Its place in the bar, from 0.
   final int note;
 
@@ -136,6 +140,7 @@ class Beat {
     required this.barId,
     required this.isCountIn,
     required this.bar,
+    required this.rhythmBar,
     required this.note,
     required this.stroke,
     required this.bpm,
@@ -147,6 +152,7 @@ class Beat {
       barId.hashCode ^
       isCountIn.hashCode ^
       bar.hashCode ^
+      rhythmBar.hashCode ^
       note.hashCode ^
       stroke.hashCode ^
       bpm.hashCode;
@@ -160,6 +166,7 @@ class Beat {
           barId == other.barId &&
           isCountIn == other.isCountIn &&
           bar == other.bar &&
+          rhythmBar == other.rhythmBar &&
           note == other.note &&
           stroke == other.stroke &&
           bpm == other.bpm;

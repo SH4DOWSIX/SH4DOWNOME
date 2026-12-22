@@ -188,7 +188,7 @@ fn starting_while_a_card_settles_loses_nothing() {
     let first = heard[0];
     assert!(matches!(
         first.event,
-        TransportEvent::Note(note) if note.place == Place::Bar { bar: 0, note: 0 }
+        TransportEvent::Note(note) if matches!(note.place, Place::Bar { bar: 0, note: 0, .. })
     ));
     assert_eq!(clicks.len(), heard.len());
     let limiter = Duration::from_secs(1) * delay(48_000) as u32 / 48_000;

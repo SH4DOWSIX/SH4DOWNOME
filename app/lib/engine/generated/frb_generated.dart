@@ -878,13 +878,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Bar dco_decode_bar(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return Bar(
       length: dco_decode_f_64(arr[0]),
-      notes: dco_decode_list_bar_note(arr[1]),
-      mainPulses: dco_decode_list_prim_f_64_strict(arr[2]),
-      secondaryPulses: dco_decode_list_prim_f_64_strict(arr[3]),
+      beatsPerBar: dco_decode_u_8(arr[1]),
+      notes: dco_decode_list_bar_note(arr[2]),
+      mainPulses: dco_decode_list_prim_f_64_strict(arr[3]),
+      secondaryPulses: dco_decode_list_prim_f_64_strict(arr[4]),
     );
   }
 
@@ -904,16 +905,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Beat dco_decode_beat(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return Beat(
       heardAtUs: dco_decode_i_64(arr[0]),
       barId: dco_decode_u_32(arr[1]),
       isCountIn: dco_decode_bool(arr[2]),
       bar: dco_decode_u_32(arr[3]),
-      note: dco_decode_u_32(arr[4]),
-      stroke: dco_decode_stroke(arr[5]),
-      bpm: dco_decode_u_16(arr[6]),
+      rhythmBar: dco_decode_u_32(arr[4]),
+      note: dco_decode_u_32(arr[5]),
+      stroke: dco_decode_stroke(arr[6]),
+      bpm: dco_decode_u_16(arr[7]),
     );
   }
 
@@ -1262,11 +1264,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Bar sse_decode_bar(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_length = sse_decode_f_64(deserializer);
+    var var_beatsPerBar = sse_decode_u_8(deserializer);
     var var_notes = sse_decode_list_bar_note(deserializer);
     var var_mainPulses = sse_decode_list_prim_f_64_strict(deserializer);
     var var_secondaryPulses = sse_decode_list_prim_f_64_strict(deserializer);
     return Bar(
       length: var_length,
+      beatsPerBar: var_beatsPerBar,
       notes: var_notes,
       mainPulses: var_mainPulses,
       secondaryPulses: var_secondaryPulses,
@@ -1288,6 +1292,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_barId = sse_decode_u_32(deserializer);
     var var_isCountIn = sse_decode_bool(deserializer);
     var var_bar = sse_decode_u_32(deserializer);
+    var var_rhythmBar = sse_decode_u_32(deserializer);
     var var_note = sse_decode_u_32(deserializer);
     var var_stroke = sse_decode_stroke(deserializer);
     var var_bpm = sse_decode_u_16(deserializer);
@@ -1296,6 +1301,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       barId: var_barId,
       isCountIn: var_isCountIn,
       bar: var_bar,
+      rhythmBar: var_rhythmBar,
       note: var_note,
       stroke: var_stroke,
       bpm: var_bpm,
@@ -1751,6 +1757,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_bar(Bar self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_64(self.length, serializer);
+    sse_encode_u_8(self.beatsPerBar, serializer);
     sse_encode_list_bar_note(self.notes, serializer);
     sse_encode_list_prim_f_64_strict(self.mainPulses, serializer);
     sse_encode_list_prim_f_64_strict(self.secondaryPulses, serializer);
@@ -1770,6 +1777,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_32(self.barId, serializer);
     sse_encode_bool(self.isCountIn, serializer);
     sse_encode_u_32(self.bar, serializer);
+    sse_encode_u_32(self.rhythmBar, serializer);
     sse_encode_u_32(self.note, serializer);
     sse_encode_stroke(self.stroke, serializer);
     sse_encode_u_16(self.bpm, serializer);

@@ -264,9 +264,13 @@ fn in_words(error: RhythmError) -> String {
 }
 
 fn beat(note: PlayedNote, heard_at_us: i64) -> Beat {
-    let (is_count_in, bar, place) = match note.place {
-        Place::CountIn { beat } => (true, 0, usize::from(beat)),
-        Place::Bar { bar, note } => (false, bar, note),
+    let (is_count_in, bar, rhythm_bar, place) = match note.place {
+        Place::CountIn { beat } => (true, 0, 0, usize::from(beat)),
+        Place::Bar {
+            bar,
+            rhythm_bar,
+            note,
+        } => (false, bar, rhythm_bar, note),
     };
     Beat {
         heard_at_us,
@@ -274,6 +278,7 @@ fn beat(note: PlayedNote, heard_at_us: i64) -> Beat {
         is_count_in,
         // Four thousand million bars take far longer than anyone plays.
         bar: u32::try_from(bar).unwrap_or(u32::MAX),
+        rhythm_bar: u32::try_from(rhythm_bar).unwrap_or(u32::MAX),
         note: u32::try_from(place).unwrap_or(u32::MAX),
         stroke: note.stroke.into(),
         bpm: note.tempo.bpm(),

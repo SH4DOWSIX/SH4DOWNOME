@@ -130,6 +130,7 @@ class FakeEngine implements Engine {
     final perBeat = section.notes.length;
     return Bar(
       length: section.timeTop.toDouble(),
+      beatsPerBar: section.timeTop,
       notes: [
         for (var beat = 0; beat < section.timeTop; beat++)
           for (final (index, note) in section.notes.indexed)
@@ -283,6 +284,7 @@ Beat beatAt(
   required int note,
   int barId = 1,
   int bar = 0,
+  int? rhythmBar,
   int bpm = 120,
   bool isCountIn = false,
 }) => Beat(
@@ -290,6 +292,7 @@ Beat beatAt(
   barId: barId,
   isCountIn: isCountIn,
   bar: bar,
+  rhythmBar: rhythmBar ?? bar,
   note: note,
   stroke: note == 0 ? Stroke.accent : Stroke.normal,
   bpm: bpm,

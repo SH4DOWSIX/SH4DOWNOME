@@ -119,6 +119,7 @@ fn bars_follow_each_other_exactly() {
     for (index, note) in notes.iter().enumerate() {
         let place = Place::Bar {
             bar: index as u64 / 3,
+            rhythm_bar: index as u64 / 3,
             note: index % 3,
         };
         assert_eq!(note.place, place);
@@ -141,7 +142,14 @@ fn a_count_in_is_one_bar_of_beats_with_the_first_accented() {
             assert_eq!(note.place, Place::CountIn { beat });
             assert_eq!(note.stroke == Stroke::Accent, beat == 0);
         }
-        assert_eq!(rest[0].place, Place::Bar { bar: 0, note: 0 });
+        assert_eq!(
+            rest[0].place,
+            Place::Bar {
+                bar: 0,
+                rhythm_bar: 0,
+                note: 0
+            }
+        );
         assert_stretches(&notes, &[(beats + 1, 1, 97)]);
     }
 }
@@ -159,8 +167,23 @@ fn the_speed_trainer_steps_on_the_first_beat_after_the_set_bars() {
             (at_highest, 1, 140),
         ],
     );
-    assert_eq!(notes[15].place, Place::Bar { bar: 3, note: 3 });
-    assert_eq!(notes[16].place, Place::Bar { bar: 0, note: 0 });
+    // A step counts the bars again, but the rhythm goes on.
+    assert_eq!(
+        notes[15].place,
+        Place::Bar {
+            bar: 3,
+            rhythm_bar: 3,
+            note: 3
+        }
+    );
+    assert_eq!(
+        notes[16].place,
+        Place::Bar {
+            bar: 0,
+            rhythm_bar: 4,
+            note: 0
+        }
+    );
 }
 
 #[test]
@@ -200,6 +223,7 @@ fn the_speed_trainer_counts_real_bars_for_custom_patterns() {
             let since_step = index % step;
             let place = Place::Bar {
                 bar: since_step as u64 / 8,
+                rhythm_bar: index as u64 / 8,
                 note: since_step % length,
             };
             assert_eq!(note.place, place, "note {index}, pattern of {length}");
@@ -375,7 +399,14 @@ fn a_speed_trainer_switched_on_counts_from_the_next_bar() {
     let mut all = notes(&before);
     all.extend(notes(&after));
     assert_stretches(&all, &[(12, 1, 120), (4, 1, 130), (4, 1, 140)]);
-    assert_eq!(all[8].place, Place::Bar { bar: 0, note: 0 });
+    assert_eq!(
+        all[8].place,
+        Place::Bar {
+            bar: 0,
+            rhythm_bar: 2,
+            note: 0
+        }
+    );
 }
 
 #[test]

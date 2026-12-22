@@ -110,6 +110,8 @@ pub struct SpeedTrainer {
 pub struct Bar {
     /// How long until it repeats. A custom pattern has its own length, which may not be whole.
     pub length: f64,
+    /// How many beats the time signature has, which is also the length of a count-in.
+    pub beats_per_bar: u8,
     /// Every note and rest, in the order they are played.
     pub notes: Vec<BarNote>,
     /// The main clicks of a polyrhythm.
@@ -201,6 +203,7 @@ fn describe(section: &Section) -> Result<Bar, RhythmError> {
     };
     Ok(Bar {
         length: plan.length().to_f64(),
+        beats_per_bar,
         notes: plan
             .notes()
             .map(|note| BarNote {

@@ -47,6 +47,9 @@ class Bar {
   /// How long until it repeats. A custom pattern has its own length, which may not be whole.
   final double length;
 
+  /// How many beats the time signature has, which is also the length of a count-in.
+  final int beatsPerBar;
+
   /// Every note and rest, in the order they are played.
   final List<BarNote> notes;
 
@@ -58,6 +61,7 @@ class Bar {
 
   const Bar({
     required this.length,
+    required this.beatsPerBar,
     required this.notes,
     required this.mainPulses,
     required this.secondaryPulses,
@@ -66,6 +70,7 @@ class Bar {
   @override
   int get hashCode =>
       length.hashCode ^
+      beatsPerBar.hashCode ^
       notes.hashCode ^
       mainPulses.hashCode ^
       secondaryPulses.hashCode;
@@ -76,6 +81,7 @@ class Bar {
       other is Bar &&
           runtimeType == other.runtimeType &&
           length == other.length &&
+          beatsPerBar == other.beatsPerBar &&
           notes == other.notes &&
           mainPulses == other.mainPulses &&
           secondaryPulses == other.secondaryPulses;

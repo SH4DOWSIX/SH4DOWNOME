@@ -76,15 +76,18 @@ fn every_watcher_gets_every_beat() {
     playback.start(Practice::default()).unwrap();
 
     let beats: Vec<Beat> = (0..5).map(|_| next(&main_window)).collect();
-    let places: Vec<_> = beats.iter().map(|b| (b.bar, b.note, b.stroke)).collect();
+    let places: Vec<_> = beats
+        .iter()
+        .map(|b| (b.bar, b.rhythm_bar, b.note, b.stroke))
+        .collect();
     assert_eq!(
         places,
         [
-            (0, 0, Stroke::Accent),
-            (0, 1, Stroke::Normal),
-            (0, 2, Stroke::Normal),
-            (1, 0, Stroke::Accent),
-            (1, 1, Stroke::Normal),
+            (0, 0, 0, Stroke::Accent),
+            (0, 0, 1, Stroke::Normal),
+            (0, 0, 2, Stroke::Normal),
+            (1, 1, 0, Stroke::Accent),
+            (1, 1, 1, Stroke::Normal),
         ]
     );
     assert!(beats.iter().all(|beat| beat.bpm == 300));

@@ -87,6 +87,10 @@ pub enum Place {
         /// Whole bars since playback started or the speed trainer last stepped up. A custom
         /// pattern can start in the middle of one, or cover several.
         bar: u64,
+        /// Whole bars since this rhythm started playing: since playback started, or another
+        /// section or rhythm took over. Counted as `bar` is, but a speed trainer step does not
+        /// start it again.
+        rhythm_bar: u64,
         /// Its place in the plan's order.
         note: usize,
     },
@@ -107,6 +111,8 @@ struct Run {
     began: Beats,
     /// The bars finished since the last speed trainer step.
     bar_count: BarCounter,
+    /// The bars finished since the playing rhythm took over.
+    rhythm_bar_count: BarCounter,
     /// Takes over at the next note or rest.
     next_tempo: Option<Tempo>,
     next: Next,
@@ -144,6 +150,7 @@ impl Transport {
             next_speed_trainer: None,
             began: Beats::ZERO,
             bar_count: BarCounter::default(),
+            rhythm_bar_count: BarCounter::default(),
             next_tempo: None,
             next: Next::Start,
         });
@@ -326,12 +333,19 @@ impl Run {
         if let Next::Bar { .. } = self.next {
             let bar = bars.playing();
             self.bar_count = self.bar_count.after(bar.length(), bar.beats_per_bar());
+            self.rhythm_bar_count = self
+                .rhythm_bar_count
+                .after(bar.length(), bar.beats_per_bar());
         }
         match bars.advance() {
             Waiting::Nothing => {}
-            Waiting::Bar => self.bar_count.drop_part(),
+            Waiting::Bar => {
+                self.bar_count.drop_part();
+                self.rhythm_bar_count = BarCounter::default();
+            }
             Waiting::Section(tempo) => {
                 self.bar_count.drop_part();
+                self.rhythm_bar_count = BarCounter::default();
                 self.next_tempo = Some(tempo);
             }
         }
@@ -391,9 +405,16 @@ impl Run {
             Next::Bar { note } => {
                 self.next = Next::Bar { note: note + 1 };
                 let PlannedNote { position, stroke } = bar.note(note)?;
-                let count = self.bar_count.after(position, bar.beats_per_bar());
-                let bar = count.whole_bars();
-                Some((Place::Bar { bar, note }, stroke))
+                let beats_per_bar = bar.beats_per_bar();
+                let place = Place::Bar {
+                    bar: self.bar_count.after(position, beats_per_bar).whole_bars(),
+                    rhythm_bar: self
+                        .rhythm_bar_count
+                        .after(position, beats_per_bar)
+                        .whole_bars(),
+                    note,
+                };
+                Some((place, stroke))
             }
         }
     }

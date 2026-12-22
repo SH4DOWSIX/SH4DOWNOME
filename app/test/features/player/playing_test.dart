@@ -1,6 +1,8 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/engine/engine.dart';
 import 'package:sh4downome/shared/dial/dial.dart';
+import 'package:sh4downome/shared/theme.dart';
 
 import '../../support/fake_engine.dart';
 import '../../support/open_app.dart';
@@ -154,5 +156,93 @@ void main() {
     expect(find.textContaining('no speakers'), findsOneWidget);
     await show(null);
     expect(find.textContaining('no speakers'), findsNothing);
+  });
+
+  group('the Start button', () {
+    Future<FakeEngine> playing(
+      WidgetTester tester, {
+      SpeedTrainer? speedTrainer,
+    }) async {
+      final engine = FakeEngine(
+        status: statusWith(
+          isPlaying: true,
+          practice: Practice(hasCountIn: true, speedTrainer: speedTrainer),
+        ),
+      );
+      await openApp(tester, engine);
+      return engine;
+    }
+
+    Future<void> hear(WidgetTester tester, FakeEngine engine, Beat beat) async {
+      engine
+        ..time = beat.heardAtUs
+        ..report(beat);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('counts the count-in, then the bars in the time signature', (
+      tester,
+    ) async {
+      final engine = await playing(tester);
+      expect(find.text('Stop'), findsOneWidget);
+      expect(
+        find.textContaining('of 4'),
+        findsNothing,
+        reason: 'nothing heard',
+      );
+      for (final beat in [0, 1, 2, 3]) {
+        await hear(tester, engine, beatAt(beat, note: beat, isCountIn: true));
+        expect(find.text('Count ${beat + 1} of 4'), findsOneWidget);
+      }
+      for (final (rhythmBar, shown) in [
+        (0, 1),
+        (1, 2),
+        (3, 4),
+        (4, 1),
+        (9, 2),
+      ]) {
+        await hear(
+          tester,
+          engine,
+          beatAt(10 + rhythmBar, note: 0, rhythmBar: rhythmBar),
+        );
+        expect(find.text('Bar $shown of 4'), findsOneWidget);
+        expect(find.text('Stop'), findsOneWidget);
+      }
+    });
+
+    testWidgets('counts the bars to each step of the speed trainer', (
+      tester,
+    ) async {
+      final engine = await playing(
+        tester,
+        speedTrainer: const SpeedTrainer(
+          barsPerStep: 3,
+          stepBpm: 2,
+          highestBpm: 180,
+        ),
+      );
+      await hear(tester, engine, beatAt(1, note: 0, bar: 1, rhythmBar: 7));
+      expect(find.text('Bar 2 of 3'), findsOneWidget);
+    });
+
+    testWidgets('is darker during the count-in', (tester) async {
+      Color colour() => tester
+          .widget<ColoredBox>(
+            find
+                .ancestor(
+                  of: find.text('Stop'),
+                  matching: find.byType(ColoredBox),
+                )
+                .first,
+          )
+          .color;
+      final engine = await playing(tester);
+      await hear(tester, engine, beatAt(0, note: 0, isCountIn: true));
+      expect(colour(), const Color(0xFFB81D22));
+      await hear(tester, engine, beatAt(1, note: 0));
+      expect(colour(), AppColors.light);
+    });
   });
 }

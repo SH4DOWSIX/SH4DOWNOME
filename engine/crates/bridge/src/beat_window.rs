@@ -120,13 +120,17 @@ mod tests {
             bar_id: 77,
             is_count_in: false,
             bar: 1,
+            rhythm_bar: 3,
             note: 2,
             stroke: Stroke::Normal,
             bpm: 77,
         };
         main_window.report(&sent);
         let received = beats.recv_timeout(PATIENCE).unwrap();
-        assert_eq!((received.bar, received.note), (1, 2));
+        assert_eq!(
+            (received.bar, received.rhythm_bar, received.note),
+            (1, 3, 2)
+        );
         // Here both windows have the same clock. The trip itself may take a moment.
         let late = received.heard_at_us - sent.heard_at_us;
         assert!((0..20_000).contains(&late), "{late} µs late");

@@ -35,6 +35,9 @@ pub struct Beat {
     pub is_count_in: bool,
     /// Whole bars since playback started or the speed trainer last stepped up, from 0.
     pub bar: u32,
+    /// Whole bars since this section or rhythm started playing, from 0. A speed trainer step does
+    /// not start it again.
+    pub rhythm_bar: u32,
     /// Its place in the bar, from 0.
     pub note: u32,
     /// How it is played.

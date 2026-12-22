@@ -127,11 +127,59 @@ fn a_new_bar_waits_for_the_next_bar() {
         let mut notes = take(&mut transport, asked_after);
         assert_eq!(transport.change_bar(custom_bar(3, 4, eighths(6))), None);
         notes.extend(take(&mut transport, 12 - asked_after));
-        assert_eq!(notes[4].place, Place::Bar { bar: 1, note: 0 });
-        assert_eq!(notes[10].place, Place::Bar { bar: 2, note: 0 });
+        assert_eq!(notes[4].place, bar_place(1, 0, 0));
+        assert_eq!(notes[10].place, bar_place(2, 1, 0));
         assert_eq!(gaps(&notes)[..4], [44_100; 4]);
         assert_eq!(gaps(&notes)[4..], [22_050; 7]);
     }
+}
+
+const fn bar_place(bar: u64, rhythm_bar: u64, note: usize) -> Place {
+    Place::Bar {
+        bar,
+        rhythm_bar,
+        note,
+    }
+}
+
+/// The `bar` and `rhythm_bar` of each note that starts a bar.
+fn bar_counts(notes: &[PlayedNote]) -> Vec<(u64, u64)> {
+    notes
+        .iter()
+        .filter_map(|played| match played.place {
+            Place::Bar {
+                bar,
+                rhythm_bar,
+                note: 0,
+            } => Some((bar, rhythm_bar)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_bars_of_a_rhythm_count_from_when_it_takes_over() {
+    let mut transport = playing(plain_bar(4, 4), 60, Practice::default());
+    let mut notes = take(&mut transport, 9);
+    assert_eq!(transport.change_bar(plain_bar(3, 4)), None);
+    notes.extend(take(&mut transport, 3 + 6));
+    let _ = transport.change_section(plain_bar(2, 4), tempo(90));
+    notes.extend(take(&mut transport, 4));
+    assert_eq!(
+        bar_counts(&notes),
+        [(0, 0), (1, 1), (2, 2), (3, 0), (4, 1), (5, 0), (6, 1)]
+    );
+}
+
+#[test]
+fn a_speed_trainer_step_does_not_count_the_bars_of_a_rhythm_again() {
+    let practice = Practice {
+        speed_trainer: Some(trainer(2, 10, 300)),
+        ..Practice::default()
+    };
+    let mut transport = playing(plain_bar(2, 4), 60, practice);
+    let notes = take(&mut transport, 10);
+    assert_eq!(bar_counts(&notes), [(0, 0), (1, 1), (0, 2), (1, 3), (0, 4)]);
 }
 
 #[test]
@@ -154,7 +202,7 @@ fn a_change_before_the_first_click_applies_to_it() {
     assert_eq!(transport.change_section(plain_bar(2, 4), tempo(120)), None);
     let notes = take(&mut transport, 3);
     assert_eq!(notes[1].place, Place::CountIn { beat: 1 });
-    assert_eq!(notes[2].place, Place::Bar { bar: 0, note: 0 });
+    assert_eq!(notes[2].place, bar_place(0, 0, 0));
     assert_eq!(gaps(&notes), [22_050; 2]);
 }
 
@@ -250,7 +298,7 @@ fn a_waiting_change_is_kept_when_playback_stops() {
     let _ = transport.change_section(plain_bar(1, 4), tempo(120));
     transport.start(Practice::default());
     let notes = take(&mut transport, 2);
-    assert_eq!(notes[1].place, Place::Bar { bar: 1, note: 0 });
+    assert_eq!(notes[1].place, bar_place(1, 1, 0));
     assert_eq!(gaps(&notes), [22_050]);
 }
 

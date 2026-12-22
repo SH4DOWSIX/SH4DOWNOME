@@ -974,11 +974,13 @@ impl SseDecode for crate::section::Bar {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_length = <f64>::sse_decode(deserializer);
+        let mut var_beatsPerBar = <u8>::sse_decode(deserializer);
         let mut var_notes = <Vec<crate::section::BarNote>>::sse_decode(deserializer);
         let mut var_mainPulses = <Vec<f64>>::sse_decode(deserializer);
         let mut var_secondaryPulses = <Vec<f64>>::sse_decode(deserializer);
         return crate::section::Bar {
             length: var_length,
+            beats_per_bar: var_beatsPerBar,
             notes: var_notes,
             main_pulses: var_mainPulses,
             secondary_pulses: var_secondaryPulses,
@@ -1005,6 +1007,7 @@ impl SseDecode for crate::api::Beat {
         let mut var_barId = <u32>::sse_decode(deserializer);
         let mut var_isCountIn = <bool>::sse_decode(deserializer);
         let mut var_bar = <u32>::sse_decode(deserializer);
+        let mut var_rhythmBar = <u32>::sse_decode(deserializer);
         let mut var_note = <u32>::sse_decode(deserializer);
         let mut var_stroke = <crate::section::Stroke>::sse_decode(deserializer);
         let mut var_bpm = <u16>::sse_decode(deserializer);
@@ -1013,6 +1016,7 @@ impl SseDecode for crate::api::Beat {
             bar_id: var_barId,
             is_count_in: var_isCountIn,
             bar: var_bar,
+            rhythm_bar: var_rhythmBar,
             note: var_note,
             stroke: var_stroke,
             bpm: var_bpm,
@@ -1494,6 +1498,7 @@ impl flutter_rust_bridge::IntoDart for crate::section::Bar {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.length.into_into_dart().into_dart(),
+            self.beats_per_bar.into_into_dart().into_dart(),
             self.notes.into_into_dart().into_dart(),
             self.main_pulses.into_into_dart().into_dart(),
             self.secondary_pulses.into_into_dart().into_dart(),
@@ -1531,6 +1536,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::Beat {
             self.bar_id.into_into_dart().into_dart(),
             self.is_count_in.into_into_dart().into_dart(),
             self.bar.into_into_dart().into_dart(),
+            self.rhythm_bar.into_into_dart().into_dart(),
             self.note.into_into_dart().into_dart(),
             self.stroke.into_into_dart().into_dart(),
             self.bpm.into_into_dart().into_dart(),
@@ -1822,6 +1828,7 @@ impl SseEncode for crate::section::Bar {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <f64>::sse_encode(self.length, serializer);
+        <u8>::sse_encode(self.beats_per_bar, serializer);
         <Vec<crate::section::BarNote>>::sse_encode(self.notes, serializer);
         <Vec<f64>>::sse_encode(self.main_pulses, serializer);
         <Vec<f64>>::sse_encode(self.secondary_pulses, serializer);
@@ -1843,6 +1850,7 @@ impl SseEncode for crate::api::Beat {
         <u32>::sse_encode(self.bar_id, serializer);
         <bool>::sse_encode(self.is_count_in, serializer);
         <u32>::sse_encode(self.bar, serializer);
+        <u32>::sse_encode(self.rhythm_bar, serializer);
         <u32>::sse_encode(self.note, serializer);
         <crate::section::Stroke>::sse_encode(self.stroke, serializer);
         <u16>::sse_encode(self.bpm, serializer);

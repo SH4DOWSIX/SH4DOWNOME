@@ -72,3 +72,21 @@ int tempoShown(
   Playhead? playhead, {
   required bool hasTrainerTempo,
 }) => hasTrainerTempo ? playhead?.beat.bpm ?? section.bpm : section.bpm;
+
+/// Where playback is, in words: the beat of the count-in, or the bar. Bars are counted in groups,
+/// as in the Qt app: up to each step of the speed trainer while it is on, otherwise as many as the
+/// time signature's top number, from where this rhythm started.
+///
+/// The second beat of a count-in in 3/4 gives "Count 2 of 3". The sixth bar of 4/4 gives
+/// "Bar 2 of 4".
+String countShown(Playhead playhead, {required int? barsPerStep}) {
+  final beat = playhead.beat;
+  if (beat.isCountIn) {
+    return 'Count ${beat.note + 1} of ${playhead.bar.beatsPerBar}';
+  }
+  final (bar, group) = switch (barsPerStep) {
+    final barsPerStep? => (beat.bar, barsPerStep),
+    null => (beat.rhythmBar, playhead.section.timeTop),
+  };
+  return 'Bar ${bar % group + 1} of $group';
+}
