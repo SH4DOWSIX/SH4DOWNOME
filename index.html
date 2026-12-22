@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>SH4DOWNOME | Metronome for Windows & Android</title>
-  <meta name="description" content="SH4DOWNOME is a practice-focused metronome for Windows and Android with pieces, sections, custom subdivisions, polyrhythms, speed training, count-in, tap tempo, and a dedicated Beat Window." />
+  <meta name="description" content="SH4DOWNOME is a metronome for Windows and Android, built for structured practice: pieces made of sections, rhythms written as sheet music, polyrhythms, a speed trainer, and a Beat Window for OBS." />
 
   <link rel="icon" href="favicon.ico" />
   <link rel="stylesheet" href="style.css" />
@@ -39,14 +39,15 @@
           <span>routines.</span>
         </h1>
         <p class="hero-text">
-          Create a piece for the music or exercise you are working on, add sections for each part,
-          then save the tempo, time signature, subdivision, accents, or polyrhythm for each section.
+          Create a piece for the music or exercise you are working on, add a section for each part,
+          and give each one its own tempo, time signature, accents, subdivision or polyrhythm.
+          Switch sections while playing, without a gap.
         </p>
 
         <div class="hero-status" aria-label="Build availability">
-          <span>Windows builds</span>
-          <span>Android APKs</span>
-          <span>Open source</span>
+          <span>Windows</span>
+          <span>Android</span>
+          <span>Free and open source</span>
         </div>
 
         <div class="hero-actions">
@@ -56,23 +57,23 @@
 
         <div class="hero-metrics" aria-label="Practice tools">
           <div>
-            <strong>Build routines</strong>
-            <span>Organize songs and exercises into sections</span>
+            <strong>Every click on time</strong>
+            <span>Within one audio sample of where it belongs, with no drift</span>
           </div>
           <div>
-            <strong>Shape the rhythm</strong>
-            <span>Use subdivisions, accents, and polyrhythms</span>
+            <strong>Real notation</strong>
+            <span>Rhythms written and edited as sheet music</span>
           </div>
           <div>
             <strong>See the pulse</strong>
-            <span>Use beat circles, grids, and the Beat Window</span>
+            <span>A Beat Window in eight styles, ready for OBS</span>
           </div>
         </div>
       </div>
 
       <div class="app-preview" aria-label="SH4DOWNOME screenshots">
-        <img class="preview-main" src="img/main-screen.png" alt="SH4DOWNOME main Android interface" />
-        <img class="preview-side" src="img/subdivision-picker.png" alt="SH4DOWNOME subdivision picker" />
+        <img class="preview-main" src="img/screens/main.png" alt="The main screen: the dial with the tempo, and the list of sections" />
+        <img class="preview-side" src="img/screens/pattern-editor.png" alt="The pattern editor, with a rhythm written as sheet music" />
       </div>
     </section>
 
@@ -87,48 +88,48 @@
           <div class="feature-visual visual-sections" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
           </div>
-          <h3>Routine builder</h3>
-          <p>Create a piece, add labelled sections for the parts you are working on, reorder them, rename them, or bulk-create tempo ramps.</p>
+          <h3>Pieces and sections</h3>
+          <p>Name, reorder and rename the sections of a piece, or add a whole range of tempos at once for slow practice. Call them pieces, songs or presets.</p>
         </article>
 
         <article>
           <div class="feature-visual visual-subdivision" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span>
           </div>
-          <h3>Subdivision library</h3>
-          <p>Pick standard, compound, mixed, and tuplet patterns including triplets, quintuplets, septuplets, dotted values, and rests.</p>
+          <h3>Rhythm</h3>
+          <p>Simple and compound time, accents and silenced notes on each beat, and every common subdivision and tuplet, shown as real notes.</p>
         </article>
 
         <article>
           <div class="feature-visual visual-custom" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <h3>Custom pattern editor</h3>
-          <p>Build reusable subdivisions with notes, rests, accents, dotted notes, and custom pulse groupings.</p>
+          <h3>Pattern editor</h3>
+          <p>Write a rhythm of your own as sheet music, with beams, rests, dots and tuplets, and hear it while you write it.</p>
         </article>
 
         <article>
           <div class="feature-visual visual-poly" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <h3>Polyrhythm mode</h3>
-          <p>Set ratios like 3:2, 5:4, or 7:4, choose per-beat or per-bar scope, and see the relationship while it plays.</p>
+          <h3>Polyrhythms</h3>
+          <p>Any ratio from 2:2 to 16:16, fitted into each beat or the whole bar, and drawn around the dial as it plays.</p>
         </article>
 
         <article>
           <div class="feature-visual visual-speed" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
           </div>
-          <h3>Practice automation</h3>
-          <p>Use tap tempo, count-in, countdown timer, and speed trainer with bars-per-step, BPM step, and maximum tempo controls.</p>
+          <h3>Practice tools</h3>
+          <p>Tap tempo, count-in, a timer, and a speed trainer that raises the tempo every few bars, up to a limit. Each can be changed while playing.</p>
         </article>
 
         <article>
           <div class="feature-visual visual-window" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
-          <h3>Visual feedback</h3>
-          <p>Follow beat circles, subdivision pulses, polyrhythm grids, timer remaining, and detachable Beat Window styles.</p>
+          <h3>Beat Window</h3>
+          <p>A large view of the beat in eight styles. On Windows it can also open in a window of its own, always on top, to capture in OBS.</p>
         </article>
       </div>
     </section>
@@ -138,26 +139,27 @@
         <p class="eyebrow">Setup</p>
         <h2>Keep your practice setup portable.</h2>
         <p>
-          SH4DOWNOME saves pieces, custom subdivisions, sound choices, visual preferences, and
-          Beat Window settings between sessions.
+          Pieces, patterns and settings are saved as you go. Coming from version 4? On Windows, the new
+          app reads your pieces and settings the first time it opens, and never changes the old files.
+          On Android, use Backup in version 4, then Import pieces in the new app.
         </p>
       </div>
 
       <div class="workflow-list">
         <div>
           <strong>1</strong>
-          <span>Backup & restore</span>
-          <small>Export selected pieces and custom subdivisions, then import them later.</small>
+          <span>Export and import</span>
+          <small>Save the pieces you choose, with your patterns, to a file, and import them on another device.</small>
         </div>
         <div>
           <strong>2</strong>
           <span>Personal settings</span>
-          <small>Choose sound set, accent colour, terminology, and Beat Window auto-open.</small>
+          <small>Ten click sounds, volume, accent colour, and visual sync to line the picture up with Bluetooth headphones.</small>
         </div>
         <div>
           <strong>3</strong>
           <span>Desktop extras</span>
-          <small>Use always-on-top and keyboard shortcuts for faster section control.</small>
+          <small>Keyboard shortcuts to start, stop and change sections. Each window opens where you left it.</small>
         </div>
       </div>
     </section>
@@ -169,54 +171,54 @@
       </div>
 
       <div class="screenshot-viewer">
-        <button class="screenshot-main" type="button" data-src="img/main-screen.png" data-caption="Main metronome screen" data-description="Main practice view with section list, tempo, subdivision, timer, speed trainer, and live beat display.">
-          <img src="img/main-screen.png" alt="Main metronome screen" />
+        <button class="screenshot-main" type="button" data-src="img/screens/main.png" data-caption="Main screen" data-description="The dial with the tempo, the time signature and subdivision, the tempo ruler, the sections of the piece, and the timer and speed trainer.">
+          <img src="img/screens/main.png" alt="Main screen" />
         </button>
 
         <div class="screenshot-copy">
-          <h3 id="screenshot-title">Main metronome screen</h3>
-          <p id="screenshot-description">Main practice view with section list, tempo, subdivision, timer, speed trainer, and live beat display.</p>
+          <h3 id="screenshot-title">Main screen</h3>
+          <p id="screenshot-description">The dial with the tempo, the time signature and subdivision, the tempo ruler, the sections of the piece, and the timer and speed trainer.</p>
           <small>Click the large screenshot to open it full-size.</small>
         </div>
 
         <div class="screenshot-thumbs" aria-label="Screenshot thumbnails">
-          <button class="screenshot-thumb active" type="button" data-src="img/main-screen.png" data-caption="Main metronome screen" data-description="Main practice view with section list, tempo, subdivision, timer, speed trainer, and live beat display.">
-            <img src="img/main-screen.png" alt="Main metronome screen" />
+          <button class="screenshot-thumb active" type="button" data-src="img/screens/main.png" data-caption="Main screen" data-description="The dial with the tempo, the time signature and subdivision, the tempo ruler, the sections of the piece, and the timer and speed trainer.">
+            <img src="img/screens/main.png" alt="Main screen" />
             <span>Main</span>
           </button>
 
-          <button class="screenshot-thumb" type="button" data-src="img/beat-window.png" data-caption="Beat Window" data-description="A separate visual display for focused practice, streaming, recording, or keeping the pulse visible on another screen.">
-            <img src="img/beat-window.png" alt="Beat Window" />
-            <span>Beat Window</span>
+          <button class="screenshot-thumb" type="button" data-src="img/screens/main-wide.png" data-caption="In a wide window" data-description="On a computer or a phone on its side, the sections sit beside the dial. Screens that open stay on the left, so the dial and Start stay in reach.">
+            <img src="img/screens/main-wide.png" alt="In a wide window" />
+            <span>Wide window</span>
           </button>
 
-          <button class="screenshot-thumb" type="button" data-src="img/piece-selector.png" data-caption="Piece selector" data-description="Switch between saved pieces, songs, exercises, or routines without rebuilding your setup.">
-            <img src="img/piece-selector.png" alt="Piece selector" />
-            <span>Pieces</span>
+          <button class="screenshot-thumb" type="button" data-src="img/screens/rhythm.png" data-caption="Rhythm" data-description="Choose a subdivision, written as real notes, and set accents and silenced notes for each beat.">
+            <img src="img/screens/rhythm.png" alt="Rhythm" />
+            <span>Rhythm</span>
           </button>
 
-          <button class="screenshot-thumb" type="button" data-src="img/subdivision-picker.png" data-caption="Subdivision picker" data-description="Choose standard, compound, mixed, tuplet, and custom subdivision patterns.">
-            <img src="img/subdivision-picker.png" alt="Subdivision picker" />
-            <span>Subdivisions</span>
+          <button class="screenshot-thumb" type="button" data-src="img/screens/pattern-editor.png" data-caption="Pattern editor" data-description="Write a rhythm of your own as sheet music, with beams, rests, dots and tuplets. It plays as you write it.">
+            <img src="img/screens/pattern-editor.png" alt="Pattern editor" />
+            <span>Patterns</span>
           </button>
 
-          <button class="screenshot-thumb" type="button" data-src="img/custom-subdivision.png" data-caption="Custom subdivision editor" data-description="Create reusable subdivision patterns with notes, rests, accents, and dotted values.">
-            <img src="img/custom-subdivision.png" alt="Custom subdivision editor" />
-            <span>Custom</span>
-          </button>
-
-          <button class="screenshot-thumb" type="button" data-src="img/polyrhythm.png" data-caption="Polyrhythm setup" data-description="Set a ratio, choose per-beat or per-bar behavior, and save it to the current section.">
-            <img src="img/polyrhythm.png" alt="Polyrhythm setup" />
+          <button class="screenshot-thumb" type="button" data-src="img/screens/polyrhythm.png" data-caption="Polyrhythm" data-description="Set a ratio from 2:2 to 16:16, fitted into each beat or the whole bar.">
+            <img src="img/screens/polyrhythm.png" alt="Polyrhythm" />
             <span>Polyrhythm</span>
           </button>
 
-          <button class="screenshot-thumb" type="button" data-src="img/beat-window-styles.png" data-caption="Beat Window styles" data-description="Pick a visual style that suits the current rhythm mode and the way you want to practice.">
-            <img src="img/beat-window-styles.png" alt="Beat Window styles" />
-            <span>Styles</span>
+          <button class="screenshot-thumb" type="button" data-src="img/screens/practice.png" data-caption="Timer and speed trainer" data-description="A timer, a speed trainer that raises the tempo every few bars, and a count-in. Each can be changed while playing.">
+            <img src="img/screens/practice.png" alt="Timer and speed trainer" />
+            <span>Practice</span>
           </button>
 
-          <button class="screenshot-thumb" type="button" data-src="img/settings.png" data-caption="Settings" data-description="Change sound sets, accent color, terminology, update checks, backup, restore, and Beat Window behavior.">
-            <img src="img/settings.png" alt="Settings" />
+          <button class="screenshot-thumb" type="button" data-src="img/screens/beat-window-styles.png" data-caption="Beat Window styles" data-description="Dial, Score, Classic, Pulse, Sweep, LCD, Stage and Polyrhythm. Choose one style for plain rhythms and another for polyrhythms.">
+            <img src="img/screens/beat-window-styles.png" alt="Beat Window styles" />
+            <span>Beat Window</span>
+          </button>
+
+          <button class="screenshot-thumb" type="button" data-src="img/screens/settings.png" data-caption="Settings" data-description="Click sound, volume, visual sync, accent colour, Beat Window styles, keyboard shortcuts, export and import, and updates.">
+            <img src="img/screens/settings.png" alt="Settings" />
             <span>Settings</span>
           </button>
         </div>
@@ -228,8 +230,8 @@
         <p class="eyebrow">Download</p>
         <h2>Get the latest build from GitHub Releases.</h2>
         <p>
-          Windows and Android builds are available from the releases page. Pick the package that matches
-          your device, then report anything broken or awkward on GitHub.
+          Version 5 is a new app, rebuilt from the ground up. Pick the file for your device from the
+          releases page, and report anything broken or awkward on GitHub.
         </p>
       </div>
 
@@ -244,7 +246,7 @@
             </svg>
           </span>
           <strong>Windows</strong>
-          <span>Download, extract, and run SH4DOWNOME.exe.</span>
+          <span>Windows 10 or 11, 64-bit. Unzip it anywhere and run sh4downome.exe. Nothing else to install.</span>
         </div>
 
         <div class="download-card">
@@ -259,7 +261,7 @@
             </svg>
           </span>
           <strong>Android</strong>
-          <span>Debug APKs are unsigned. Install warnings are expected.</span>
+          <span>Android 8 or later, 64-bit. One APK, which installs beside version 4.</span>
         </div>
 
         <div class="download-actions">

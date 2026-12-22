@@ -1,6 +1,6 @@
-# SH4DOWNOME GitHub Pages Website
+# SH4DOWNOME website
 
-Ready-to-go static website for:
+The website is published by GitHub Pages from the root of `main`:
 
 `https://sh4dowsix.github.io/SH4DOWNOME/`
 
@@ -12,38 +12,28 @@ style.css
 favicon.ico
 img/
   app-icon.png
-  main-screen.png
-  piece-selector.png
-  subdivision-picker.png
-  custom-subdivision.png
-  polyrhythm.png
-  beat-window.png
-  beat-window-styles.png
-  settings.png
+  screens/          the app's screens, also used by README.md
 ```
+
+## Screens
+
+Each screen is a saved image of the app's screen tests, copied from `app/test/images/`:
+
+| Website | Saved image |
+|---|---|
+| `main.png` | `player_narrow.png` |
+| `main-wide.png` | `player_wide.png` |
+| `rhythm.png` | `rhythm_subdivision.png` |
+| `pattern-editor.png` | `pattern_editor_narrow.png` |
+| `polyrhythm.png` | `rhythm_polyrhythm.png` |
+| `practice.png` | `practice_narrow.png` |
+| `settings.png` | `settings_narrow.png` |
+| `beat-window-score.png` | `beat_window_score.png` |
+
+`beat-window-styles.png` puts every `beat_window_*.png` but `in_app` and `own` together, three to a row, with each style's name in the app's font. Copy them again when a screen changes.
 
 ## How to publish
 
-Copy all files/folders into the root of your `SH4DOWNOME` GitHub repo.
+In the repository's settings on GitHub, under **Pages**, choose **Deploy from a branch**, then the branch **main** and the folder **/ (root)**.
 
-Then:
-
-1. Go to the repo on GitHub.
-2. Open **Settings**.
-3. Open **Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Branch: **main**
-6. Folder: **/ root**
-7. Save.
-
-GitHub should publish it here:
-
-`https://sh4dowsix.github.io/SH4DOWNOME/`
-
-## Notes
-
-The website calls the separate visual display **Beat Window**, not OBS Beat Window.
-
-The download button points to:
-
-`https://github.com/SH4DOWSIX/SH4DOWNOME/releases`
+The download buttons point to `https://github.com/SH4DOWSIX/SH4DOWNOME/releases`.
