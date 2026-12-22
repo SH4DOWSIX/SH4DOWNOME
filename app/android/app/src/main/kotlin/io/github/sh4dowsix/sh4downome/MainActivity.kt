@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.RoundedCorner
 import android.window.OnBackInvokedDispatcher
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -26,8 +27,18 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
     }
 
-    // Where pieces and settings are kept, as Windows keeps them in APPDATA.
-    override fun getDartEntrypointArgs(): List<String> = listOf(filesDir.path)
+    /**
+     * Where pieces and settings are kept, as Windows keeps them in APPDATA, and the radius of the
+     * screen's rounded corners in points, which the app fills right up to.
+     */
+    override fun getDartEntrypointArgs(): List<String> = listOf(filesDir.path, cornerRadius().toString())
+
+    /** 0 for square corners, and where Android cannot tell, before Android 12. */
+    private fun cornerRadius(): Float {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return 0f
+        val corner = display?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT) ?: return 0f
+        return corner.radius / resources.displayMetrics.density
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

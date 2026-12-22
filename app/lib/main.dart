@@ -12,6 +12,7 @@ import 'data/settings_editor.dart';
 import 'data/settings_store.dart';
 import 'engine/engine.dart';
 import 'engine/rust_engine.dart';
+import 'shared/window_frame.dart';
 
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,10 @@ Future<void> main(List<String> arguments) async {
         loadedLibraryProvider.overrideWithValue(loaded),
         settingsStoreProvider.overrideWithValue(settingsFolder),
         loadedSettingsProvider.overrideWithValue(settings),
+        if (Platform.isAndroid)
+          topClearanceProvider.overrideWithValue(
+            clearOfCorners(double.parse(arguments[1])),
+          ),
       ],
       child: const MainWindow(),
     ),

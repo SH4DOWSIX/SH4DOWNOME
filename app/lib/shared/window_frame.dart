@@ -1,6 +1,18 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'theme.dart';
+
+/// How much room to keep free at the top, in place of the strip the system keeps for the camera.
+/// Null keeps that strip free. Set on Android, where the app fills the whole screen and only has
+/// to keep clear of its rounded corners.
+final topClearanceProvider = Provider<double?>((ref) => null);
+
+/// How far rounded corners of this radius reach in, measured where they curve at 45°. Content
+/// that keeps at least as far from the sides stays inside the curve.
+double clearOfCorners(double radius) => radius * (1 - sqrt1_2);
 
 /// What every window of the app has in common.
 class WindowFrame extends StatelessWidget {
@@ -9,6 +21,7 @@ class WindowFrame extends StatelessWidget {
     required this.child,
     this.background = AppColors.background,
     this.accent = AppColors.accent,
+    this.topClearance,
     super.key,
   });
 
@@ -17,10 +30,14 @@ class WindowFrame extends StatelessWidget {
 
   /// The one the user chose.
   final Color accent;
+
+  /// See [topClearanceProvider].
+  final double? topClearance;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final clearance = topClearance;
     return WidgetsApp(
       title: title,
       color: accent,
@@ -36,7 +53,17 @@ class WindowFrame extends StatelessWidget {
         colour: accent,
         child: ColoredBox(
           color: background,
-          child: SafeArea(child: navigator!),
+          child: clearance == null
+              ? SafeArea(child: navigator!)
+              : Padding(
+                  padding: EdgeInsets.only(top: clearance),
+                  // Also for the lists, which would keep the strip free themselves.
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: SafeArea(top: false, child: navigator!),
+                  ),
+                ),
         ),
       ),
       // Lets the keyboard in without a click first.

@@ -31,6 +31,7 @@ class BeatWindow extends ConsumerWidget {
       statusProvider.select((status) => status.value?.accentRgb),
     );
     return WindowFrame(
+      topClearance: ref.watch(topClearanceProvider),
       title: 'SH4DOWNOME Beat Window',
       background: AppColors.beatWindow,
       accent: accentRgb == null ? AppColors.accent : Color(_opaque | accentRgb),
@@ -104,6 +105,7 @@ class _MainWindowState extends ConsumerState<MainWindow> {
   @override
   Widget build(BuildContext context) {
     return WindowFrame(
+      topClearance: ref.watch(topClearanceProvider),
       title: 'SH4DOWNOME',
       accent: ref.watch(settingsProvider.select((s) => s.accent)),
       child: const _MainScreens(),
