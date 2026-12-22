@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.window.OnBackInvokedDispatcher
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,6 +16,13 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Engine.giveContext(applicationContext)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Flutter takes back only while it has something to close. Otherwise Android would
+            // close the app, which ends playback. Flutter registers after this, so it comes first.
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
+                moveTaskToBack(true)
+            }
+        }
         super.onCreate(savedInstanceState)
     }
 
@@ -47,7 +55,7 @@ class MainActivity : FlutterActivity() {
 
     /**
      * Back with nothing left to close puts the app out of sight, as Android does for other apps,
-     * so that playback goes on.
+     * so that playback goes on. Before Android 13, back comes this way.
      */
     override fun popSystemNavigator(): Boolean {
         moveTaskToBack(true)
