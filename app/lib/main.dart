@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +15,10 @@ import 'engine/rust_engine.dart';
 
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isAndroid) {
+    // The whole screen, without the status and navigation bars. A swipe from the edge shows them.
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
   final engine = await RustEngine.load();
   final folder = AppFolder.ofUser(arguments);
   final pieces = LibraryFolder(folder);
