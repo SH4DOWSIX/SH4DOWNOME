@@ -43,6 +43,14 @@ class DialMarks {
     bar.notes.lastIndexWhere((note) => note.position <= position + _same),
   );
 
+  /// Of these clicks of a polyrhythm, the one heard last when [note] is heard.
+  int? heardPulse(List<double> pulses, int note) {
+    final now = bar.notes.elementAtOrNull(note)?.position;
+    if (now == null) return null;
+    final index = pulses.lastIndexWhere((pulse) => pulse <= now + _same);
+    return index < 0 ? null : index;
+  }
+
   /// Fine marks between the notes, spread so that every note is on one of them.
   late final List<double> graduations = _graduations();
 

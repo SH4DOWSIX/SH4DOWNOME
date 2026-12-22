@@ -281,5 +281,26 @@ void main() {
         );
       });
     }
+
+    testWidgets('Dial lights the polyrhythm clicks heard last', (tester) async {
+      final engine = await openOwnWindow(
+        tester,
+        section: _rhythms['3:2 over the bar'],
+        style: BeatStyle.dial,
+        polyrhythmStyle: BeatStyle.dial,
+        isPlaying: true,
+      );
+      // The second of the three main clicks. The first of the two others was heard last.
+      engine
+        ..time = 1000
+        ..report(beatAt(1000, note: 1, bpm: 43));
+      for (var frame = 0; frame < 3; frame++) {
+        await tester.pump();
+      }
+      await expectLater(
+        find.byType(BeatWindow),
+        matchesGoldenFile('../images/beat_window_dial_polyrhythm.png'),
+      );
+    });
   });
 }

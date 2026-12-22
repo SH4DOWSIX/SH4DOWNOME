@@ -13,6 +13,7 @@ class Dial extends StatelessWidget {
     required this.size,
     this.beat = 0,
     this.note = 0,
+    this.isPlaying = false,
     this.isGraduated = false,
     this.accentColor,
     this.onBeatPressed,
@@ -34,6 +35,9 @@ class Dial extends StatelessWidget {
   /// The note that is lit.
   final int note;
 
+  /// Whether [note] is being heard. A polyrhythm then lights the clicks heard last, as Classic does.
+  final bool isPlaying;
+
   /// Whether there are fine marks between the notes, as on the main screen and in the Beat Window.
   final bool isGraduated;
 
@@ -53,6 +57,7 @@ class Dial extends StatelessWidget {
       marks: DialMarks(section, bar),
       beat: beat,
       note: note,
+      isPlaying: isPlaying,
       isGraduated: isGraduated,
       accentColor: accentColor ?? Accent.of(context),
     );

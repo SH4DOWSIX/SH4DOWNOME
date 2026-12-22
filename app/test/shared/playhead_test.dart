@@ -77,6 +77,21 @@ Future<void> main() async {
     expect(beatAfter(9 * _beatUs), 2);
   });
 
+  test('of each kind of polyrhythm click, the one heard last is lit', () {
+    final section = dialSamples[6].section;
+    final marks = marksOf(section);
+    for (final pulses in [marks.bar.mainPulses, marks.bar.secondaryPulses]) {
+      expect(pulses.first, 0, reason: 'both start the bar');
+      for (final (note, now) in marks.bar.notes.indexed) {
+        final heard = marks.heardPulse(pulses, note)!;
+        expect(pulses[heard], lessThanOrEqualTo(now.position + 1e-6));
+        final next = pulses.elementAtOrNull(heard + 1);
+        if (next != null) expect(next, greaterThan(now.position + 1e-6));
+      }
+    }
+    expect(marks.heardPulse(marks.bar.mainPulses, 99), isNull);
+  });
+
   test('beats go on between the clicks of a polyrhythm', () {
     final section = dialSamples[6].section;
     final positions = engine.barOf(section).notes.map((note) => note.position);

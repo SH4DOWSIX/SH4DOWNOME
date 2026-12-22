@@ -41,6 +41,7 @@ class TempoDial extends ConsumerWidget {
             size: size.size,
             beat: playhead?.beatOfBar ?? 0,
             note: playhead?.note ?? 0,
+            isPlaying: playhead != null,
             isGraduated: true,
           ),
           Positioned(

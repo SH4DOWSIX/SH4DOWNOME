@@ -44,6 +44,7 @@ class RhythmDial extends ConsumerWidget {
                 size: size,
                 beat: heard?.beatOfBar ?? 0,
                 note: heard?.note ?? 0,
+                isPlaying: heard != null,
                 onBeatPressed: onBeatPressed,
                 onNotePressed: onNotePressed,
               );

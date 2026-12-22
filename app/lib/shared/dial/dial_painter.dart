@@ -12,6 +12,7 @@ class DialPainter extends CustomPainter {
     required this.marks,
     required this.beat,
     required this.note,
+    required this.isPlaying,
     required this.isGraduated,
     required this.accentColor,
   });
@@ -45,6 +46,7 @@ class DialPainter extends CustomPainter {
   final DialMarks marks;
   final int beat;
   final int note;
+  final bool isPlaying;
   final bool isGraduated;
   final Color accentColor;
 
@@ -191,29 +193,42 @@ class DialPainter extends CustomPainter {
   void _drawPulses(Canvas canvas) {
     final radius = isGraduated ? 112.0 : 114.0;
     final ring = isGraduated ? 8.0 : 8.5;
-    void draw(List<double> pulses, double size, Paint paint) {
-      for (final position in pulses) {
-        _at(
-          canvas,
-          marks.turnAt(position),
-          () => canvas.drawCircle(Offset(0, -radius), size, paint),
-        );
-      }
-    }
+    void draw(double position, double size, Paint paint) => _at(
+      canvas,
+      marks.turnAt(position),
+      () => canvas.drawCircle(Offset(0, -radius), size, paint),
+    );
 
-    draw(
-      marks.bar.mainPulses,
-      _mainPulseRadius,
-      Paint()..color = AppColors.light,
-    );
-    draw(
-      marks.bar.secondaryPulses,
-      ring,
-      Paint()
-        ..color = accentColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _pulseLine,
-    );
+    // While playing, only the clicks heard last stand out, as in the Classic style.
+    final heardMain = isPlaying
+        ? marks.heardPulse(marks.bar.mainPulses, note)
+        : null;
+    final heardSecondary = isPlaying
+        ? marks.heardPulse(marks.bar.secondaryPulses, note)
+        : null;
+    final (main, mainHeard) = isPlaying
+        ? (AppColors.grid, accentColor)
+        : (AppColors.light, AppColors.light);
+    final (secondary, secondaryHeard) = isPlaying
+        ? (AppColors.grid, AppColors.white)
+        : (accentColor, accentColor);
+    for (final (index, position) in marks.bar.mainPulses.indexed) {
+      draw(
+        position,
+        _mainPulseRadius,
+        Paint()..color = index == heardMain ? mainHeard : main,
+      );
+    }
+    for (final (index, position) in marks.bar.secondaryPulses.indexed) {
+      draw(
+        position,
+        ring,
+        Paint()
+          ..color = index == heardSecondary ? secondaryHeard : secondary
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _pulseLine,
+      );
+    }
   }
 
   /// Draws as if at the top of the dial, turned to its place.
@@ -237,6 +252,7 @@ class DialPainter extends CustomPainter {
       old.marks.bar != marks.bar ||
       old.beat != beat ||
       old.note != note ||
+      old.isPlaying != isPlaying ||
       old.isGraduated != isGraduated ||
       old.accentColor != accentColor;
 }
