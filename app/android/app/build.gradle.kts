@@ -1,3 +1,4 @@
+import java.util.Properties
 import javax.inject.Inject
 
 plugins {
@@ -11,6 +12,18 @@ val oldestAndroid = 26
 
 // The phone and the emulator. The app is built for these only, as the engine is.
 val phoneKinds = listOf("arm64-v8a", "x86_64")
+
+// A release for others is signed with the release key, which is never in the repository. This
+// names its `key.properties`, whose `storeFile` is next to it. Without it, release builds are
+// signed with the debug key, as the app on the test phone is, so that it still installs over it.
+val releaseKey: Properties? = System.getenv("SH4DOWNOME_SIGNING")?.let { path ->
+    val file = File(path)
+    if (!file.isFile) throw GradleException("SH4DOWNOME_SIGNING names $path, which is not there")
+    Properties().apply {
+        file.inputStream().use { load(it) }
+        setProperty("storeFile", file.parentFile.resolve(getProperty("storeFile")).path)
+    }
+}
 
 android {
     namespace = "io.github.sh4dowsix.sh4downome"
@@ -37,10 +50,20 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseKey != null) {
+            create("release") {
+                storeFile = File(releaseKey.getProperty("storeFile"))
+                storePassword = releaseKey.getProperty("storePassword")
+                keyAlias = releaseKey.getProperty("keyAlias")
+                keyPassword = releaseKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Until phase 6, which makes a properly signed release.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
         }
     }
 }

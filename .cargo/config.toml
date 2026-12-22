@@ -9,3 +9,8 @@ timing-check = "run --quiet --release --manifest-path engine/Cargo.toml --packag
 [env]
 FLUTTER_ROOT = "D:/flutter"
 ANDROID_HOME = "D:/Android/Sdk"
+
+# The C runtime is built into the engine, as it is into the rest of the Windows app, so that the app
+# runs on a computer without the Visual C++ Redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

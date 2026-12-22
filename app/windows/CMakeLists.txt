@@ -1,5 +1,7 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
+# So that CMAKE_MSVC_RUNTIME_LIBRARY below is followed. It has to be set before project().
+cmake_policy(SET CMP0091 NEW)
 project(sh4downome LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
@@ -9,6 +11,10 @@ set(BINARY_NAME "sh4downome")
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
+
+# The C++ runtime is built into each program and library, as it is into the engine, so that the app
+# runs on a computer without the Visual C++ Redistributable.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Define build configuration option.
 get_property(IS_MULTICONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)

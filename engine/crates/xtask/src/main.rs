@@ -5,6 +5,7 @@ mod check;
 mod commands;
 mod phone;
 mod proof;
+mod release;
 mod whole_app;
 
 use std::process::{Command, ExitCode};
@@ -26,6 +27,10 @@ usage:
   cargo xtask whole-app emulator
                         the same on an Android emulator that is already running
   cargo xtask gallery   show the app's shared parts on their own
+  cargo xtask release   build a release: the Windows zip and the APK signed with the release key,
+                        in build/release
+  cargo xtask release <tag>
+                        the same, after making sure that the tag, such as v5.0.0, is this version's
   cargo xtask bridge    write the generated code again, after changing api.rs or section.rs in engine/crates/bridge/src";
 
 fn main() -> ExitCode {
@@ -40,6 +45,8 @@ fn main() -> ExitCode {
         ["whole-app"] => whole_app::on_windows(),
         ["whole-app", "emulator"] => whole_app::on_emulator(),
         ["gallery"] => run(&mut commands::flutter(commands::RUN_GALLERY)),
+        ["release"] => release::build(None),
+        ["release", tag] => release::build(Some(tag)),
         ["bridge"] => bridge::generate(),
         _ => {
             eprintln!("{HELP}");

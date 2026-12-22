@@ -1,0 +1,50 @@
+name: Release
+
+# Pushing a tag such as v5.0.0 builds that version, after every check, and makes a draft release
+# with its files. The owner writes the notes and publishes it: as a full release, the app and the
+# Qt app both offer it as an update.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      # The same set-up as in check.yml.
+      - run: rustup toolchain install
+      - run: cargo install cargo-ndk@4.1.2 --locked
+      - run: git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter "$env:RUNNER_TEMP/flutter"
+      - run: echo "FLUTTER_ROOT=$env:RUNNER_TEMP/flutter" >> $env:GITHUB_ENV
+      - run: cargo xtask check
+      # The release key, from the repository's secrets. It is only on this machine while it builds.
+      - name: Release key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if (-not $env:KEYSTORE -or -not $env:PASSWORD) { throw 'The secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD are missing' }
+          $key = Join-Path $env:RUNNER_TEMP 'signing'
+          New-Item -ItemType Directory -Force $key | Out-Null
+          [IO.File]::WriteAllBytes((Join-Path $key 'sh4downome-release.jks'), [Convert]::FromBase64String($env:KEYSTORE))
+          @(
+            'storeFile=sh4downome-release.jks'
+            "storePassword=$env:PASSWORD"
+            'keyAlias=sh4downome'
+            "keyPassword=$env:PASSWORD"
+          ) | Set-Content -Encoding ascii (Join-Path $key 'key.properties')
+          echo "SH4DOWNOME_SIGNING=$(Join-Path $key 'key.properties')" >> $env:GITHUB_ENV
+      # Fails if the tag is not the version in app/pubspec.yaml.
+      - run: cargo xtask release "$env:TAG"
+        env:
+          TAG: ${{ github.ref_name }}
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$env:TAG" --draft --title "SH4DOWNOME $env:TAG" (Get-ChildItem build/release).FullName

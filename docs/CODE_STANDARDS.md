@@ -57,7 +57,7 @@ engine/                     Rust workspace
       report.rs             Writes and saves the reports
       computer.rs           The version measured, and keeping the computer busy
     timing-check/examples/  `cargo listen`, to judge the sounds by ear
-    xtask/                  The command that runs every check
+    xtask/                  The command that runs every check, and builds releases
 app/                        Flutter
   lib/
     main.dart               Where the app starts
@@ -131,7 +131,7 @@ One command runs all of these, from the top folder. GitHub runs the same command
 cargo xtask check
 ```
 
-Seven more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask phone speed` times the audio callback on that phone, as `check` does on this computer, `cargo xtask phone proof` has the app on the phone check its own sound while it plays with the screen off, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, `cargo xtask whole-app` runs the whole-app tests on this computer, in a window of their own for a few seconds, and `cargo xtask whole-app emulator` on an Android emulator that is already running, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
+Eight more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask phone speed` times the audio callback on that phone, as `check` does on this computer, `cargo xtask phone proof` has the app on the phone check its own sound while it plays with the screen off, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, `cargo xtask whole-app` runs the whole-app tests on this computer, in a window of their own for a few seconds, and `cargo xtask whole-app emulator` on an Android emulator that is already running, `cargo xtask release` builds the Windows zip and the APK signed with the release key into `build/release`, as the README explains, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
 
 Saved images of screens are compared on Windows. After a wanted change, run `flutter test --update-goldens` in `app/`, and look at the new images before committing them.
 
