@@ -5,7 +5,7 @@ use crate::bar_queue::{BarQueue, Waiting};
 use crate::beats::Beats;
 use crate::meter::Accents;
 use crate::pattern::Stroke;
-use crate::practice::{BarCounter, Practice, SpeedTrainer};
+use crate::practice::{BarCounter, Practice, SpeedTrainer, counted_bar};
 use crate::timeline::{SamplePosition, SampleRate, Tempo, Timeline};
 
 /// Plays bars one after another, and hands out each note with the sample where it starts.
@@ -85,7 +85,8 @@ pub enum Place {
     /// A note or rest in the [`BarPlan`].
     Bar {
         /// Whole bars since playback started or the speed trainer last stepped up. A custom
-        /// pattern can start in the middle of one, or cover several.
+        /// pattern that fits the bar evenly can start in the middle of one, or cover several.
+        /// One that does not counts each play as a bar.
         bar: u64,
         /// Whole bars since this rhythm started playing: since playback started, or another
         /// section or rhythm took over. Counted as `bar` is, but a speed trainer step does not
@@ -332,10 +333,9 @@ impl Run {
     fn enter_next_bar(&mut self, position: Beats, bars: &mut BarQueue) {
         if let Next::Bar { .. } = self.next {
             let bar = bars.playing();
-            self.bar_count = self.bar_count.after(bar.length(), bar.beats_per_bar());
-            self.rhythm_bar_count = self
-                .rhythm_bar_count
-                .after(bar.length(), bar.beats_per_bar());
+            let counted = counted_bar(bar.length(), bar.beats_per_bar());
+            self.bar_count = self.bar_count.after(bar.length(), counted);
+            self.rhythm_bar_count = self.rhythm_bar_count.after(bar.length(), counted);
         }
         match bars.advance() {
             Waiting::Nothing => {}
@@ -405,13 +405,10 @@ impl Run {
             Next::Bar { note } => {
                 self.next = Next::Bar { note: note + 1 };
                 let PlannedNote { position, stroke } = bar.note(note)?;
-                let beats_per_bar = bar.beats_per_bar();
+                let counted = counted_bar(bar.length(), bar.beats_per_bar());
                 let place = Place::Bar {
-                    bar: self.bar_count.after(position, beats_per_bar).whole_bars(),
-                    rhythm_bar: self
-                        .rhythm_bar_count
-                        .after(position, beats_per_bar)
-                        .whole_bars(),
+                    bar: self.bar_count.after(position, counted).whole_bars(),
+                    rhythm_bar: self.rhythm_bar_count.after(position, counted).whole_bars(),
                     note,
                 };
                 Some((place, stroke))

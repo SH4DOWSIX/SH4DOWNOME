@@ -201,33 +201,50 @@ fn the_speed_trainer_counts_in_before_each_step_but_not_at_the_highest_tempo() {
     }
 }
 
-/// Four bars of 4/4 are 16 beats, so the step comes the first time the pattern starts after that.
+/// Four bars of 4/4 are 16 beats, so a pattern that fits the bar steps up after 32 eighths.
 #[test]
-fn the_speed_trainer_counts_real_bars_for_custom_patterns() {
+fn the_speed_trainer_counts_real_bars_for_custom_patterns_that_fit_the_bar() {
     // The pattern's length in eighth notes, and how many plays reach 32 of them.
-    for (length, plays) in [(1, 32), (3, 11), (6, 6), (8, 4), (20, 2), (40, 1)] {
-        let step = length * plays;
-        let bar = custom_bar(4, 4, eighths(length));
-        let notes = started(bar, 300, trainer(4, 20, 280), LONG_ENOUGH);
-        assert!(notes.iter().all(|note| note.tempo.bpm() == 300));
+    for (length, plays) in [(1, 32), (2, 16), (8, 4), (16, 2), (40, 1)] {
+        assert_custom_pattern_counts(4, length, plays, 8);
+    }
+}
 
-        let bar = custom_bar(4, 4, eighths(length));
-        let notes = started(bar, 200, trainer(4, 20, 240), LONG_ENOUGH);
-        let at_highest = notes.len() - 2 * step;
-        assert_stretches(
-            &notes,
-            &[(step, 2, 200), (step, 2, 220), (at_highest, 2, 240)],
+/// A pattern that does not fit the bar counts each play as a bar, so every step starts with the
+/// pattern, as "Bar 1".
+#[test]
+fn the_speed_trainer_counts_plays_of_custom_patterns_that_do_not_fit_the_bar() {
+    for (beats_per_bar, length) in [(4, 3), (4, 6), (4, 20), (32, 10)] {
+        assert_custom_pattern_counts(beats_per_bar, length, 4, length);
+    }
+}
+
+/// Plays a pattern of `length` eighths with a speed trainer of every 4 bars. Each step should take
+/// `plays` of the pattern, with a counted bar of `bar` eighths.
+fn assert_custom_pattern_counts(beats_per_bar: u8, length: usize, plays: usize, bar: usize) {
+    let step = length * plays;
+    let pattern = || custom_bar(beats_per_bar, 4, eighths(length));
+    let notes = started(pattern(), 300, trainer(4, 20, 280), LONG_ENOUGH);
+    assert!(notes.iter().all(|note| note.tempo.bpm() == 300));
+
+    let notes = started(pattern(), 200, trainer(4, 20, 240), LONG_ENOUGH);
+    let at_highest = notes.len() - 2 * step;
+    assert_stretches(
+        &notes,
+        &[(step, 2, 200), (step, 2, 220), (at_highest, 2, 240)],
+    );
+
+    for (index, note) in notes[..2 * step].iter().enumerate() {
+        let since_step = index % step;
+        let place = Place::Bar {
+            bar: (since_step / bar) as u64,
+            rhythm_bar: (index / bar) as u64,
+            note: since_step % length,
+        };
+        assert_eq!(
+            note.place, place,
+            "note {index}, pattern of {length} in {beats_per_bar}/4"
         );
-
-        for (index, note) in notes[..2 * step].iter().enumerate() {
-            let since_step = index % step;
-            let place = Place::Bar {
-                bar: since_step as u64 / 8,
-                rhythm_bar: index as u64 / 8,
-                note: since_step % length,
-            };
-            assert_eq!(note.place, place, "note {index}, pattern of {length}");
-        }
     }
 }
 
@@ -293,10 +310,10 @@ fn all_practice_tools_work_together_whatever_the_block_size() {
     let expected = events_with(1);
     let end = SamplePosition(30 * u64::from(RATE));
     assert_eq!(expected.last(), Some(&TransportEvent::TimerEnded(end)));
-    // Two plays of the pattern make one bar and a bit, so each step is 4 beats and 10 eighths.
+    // The pattern does not fit the bar, so each play is a bar, and each step is 4 beats and 5 eighths.
     assert_stretches(
         &notes(&expected),
-        &[(4, 1, 97), (10, 2, 97), (4, 1, 106), (10, 2, 106)],
+        &[(4, 1, 97), (5, 2, 97), (4, 1, 106), (5, 2, 106)],
     );
     for block in [2, 64, 441, 8_192, LONG_ENOUGH.0] {
         assert_eq!(events_with(block), expected, "blocks of {block}");

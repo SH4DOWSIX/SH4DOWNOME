@@ -36,6 +36,22 @@ impl SpeedTrainer {
     }
 }
 
+/// How long one counted bar is, for a rhythm of this length.
+///
+/// A custom pattern counts real bars if it fits them evenly: whole plays fill a bar, or one play
+/// is a whole number of bars. Otherwise one play counts as one bar, so the count changes only
+/// when the pattern starts again, as the dial starts a new turn.
+pub(crate) fn counted_bar(length: Beats, beats_per_bar: u8) -> Beats {
+    let bar = Beats::whole(u32::from(beats_per_bar));
+    let (short, long) = if length < bar {
+        (length, bar)
+    } else {
+        (bar, length)
+    };
+    let fits = long.ticks().checked_rem(short.ticks()) == Some(0);
+    if fits { bar } else { length }
+}
+
 /// Counts bars by how long has been played, because a custom pattern can be longer or shorter
 /// than a bar.
 #[derive(Clone, Copy, Debug, Default)]
@@ -58,8 +74,8 @@ impl BarCounter {
 
     /// The count after playing for this much longer.
     #[must_use]
-    pub(crate) fn after(self, played: Beats, beats_per_bar: u8) -> Self {
-        let bar = Beats::whole(u32::from(beats_per_bar)).ticks();
+    pub(crate) fn after(self, played: Beats, bar: Beats) -> Self {
+        let bar = bar.ticks();
         let ticks = (self.part + played).ticks();
         Self {
             whole_bars: self
@@ -101,10 +117,54 @@ mod tests {
         let mut counter = BarCounter::default();
         let mut counts = Vec::new();
         for _ in 0..8 {
-            counter = counter.after(Beats::whole(3), 4);
+            counter = counter.after(Beats::whole(3), Beats::whole(4));
             counts.push(counter.whole_bars());
         }
         assert_eq!(counts, [0, 1, 2, 3, 3, 4, 5, 6]);
-        assert_eq!(counter.after(Beats::whole(40), 4).whole_bars(), 16);
+        assert_eq!(
+            counter
+                .after(Beats::whole(40), Beats::whole(4))
+                .whole_bars(),
+            16
+        );
+    }
+
+    #[test]
+    fn a_rhythm_that_fits_the_bar_counts_real_bars_and_one_that_does_not_counts_plays() {
+        let eighths = |count: u32| Beats::whole(count).divided_by(2).unwrap();
+        // Lengths in eighth notes, in 4/4 and in 32/4.
+        for (length, beats_per_bar, fits) in [
+            (8, 4, true),
+            (1, 4, true),
+            (2, 4, true),
+            (4, 4, true),
+            (16, 4, true),
+            (40, 4, true),
+            (3, 4, false),
+            (6, 4, false),
+            (12, 4, false),
+            (20, 4, false),
+            (10, 32, false),
+            (16, 32, true),
+            (128, 32, true),
+            (96, 32, false),
+        ] {
+            let expected = if fits {
+                Beats::whole(u32::from(beats_per_bar))
+            } else {
+                eighths(length)
+            };
+            assert_eq!(
+                counted_bar(eighths(length), beats_per_bar),
+                expected,
+                "{length} eighths in {beats_per_bar}/4"
+            );
+        }
+        let triplet = Beats::whole(1).divided_by(3).unwrap();
+        assert_eq!(counted_bar(triplet, 4), Beats::whole(4));
+        assert_eq!(
+            counted_bar(Beats::whole(4) + triplet, 4),
+            Beats::whole(4) + triplet
+        );
     }
 }

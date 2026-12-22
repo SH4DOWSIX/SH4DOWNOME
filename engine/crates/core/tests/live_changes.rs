@@ -442,14 +442,18 @@ impl Model {
         true
     }
 
-    /// Adds up each run of equal bars, and rounds each run down to whole bars.
+    /// Adds up each run of equal bars, and rounds each run down to whole bars. A pattern that
+    /// does not fit the bar evenly counts each play as a bar.
     fn bars_since_step(&self) -> u128 {
         self.played
             .split(|&(_, beats_per_bar)| beats_per_bar == 0)
             .filter_map(|run| {
-                let beats_per_bar = u128::from(run.first()?.1);
-                let played: u128 = run.iter().map(|&(length, _)| count_units(length)).sum();
-                Some(played / (beats_per_bar * u128::from(UNITS_PER_BEAT)))
+                let (length, beats_per_bar) = *run.first()?;
+                let bar = u128::from(beats_per_bar) * u128::from(UNITS_PER_BEAT);
+                let length = count_units(length);
+                let fits = bar.is_multiple_of(length) || length.is_multiple_of(bar);
+                let plays = run.len() as u128;
+                Some(if fits { plays * length / bar } else { plays })
             })
             .sum()
     }
