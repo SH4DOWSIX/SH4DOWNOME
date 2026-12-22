@@ -169,6 +169,7 @@ fn overlapping_clicks_do_not_distort() {
     let len = hz as usize;
     // Turning down over 2 ms or longer cannot be heard as distortion.
     let fastest_change = 1.0 / (delay(hz) + 1) as f32;
+    let mut limited = 0;
     for set in SoundSet::ALL {
         for (bar, clicks) in [
             (sixty_fourths(), sixty_fourth_clicks(hz, len)),
@@ -178,8 +179,18 @@ fn overlapping_clicks_do_not_distort() {
             mixer.start(Practice::default());
             let sound = render(&mut mixer, len);
             let unlimited = plain_sum(sounds(hz), set, &clicks, len);
-            assert!(peak(&unlimited) > 1.0, "{set:?} does not test the limiter");
             assert!(peak(&sound) <= CEILING, "{set:?}");
+            if peak(&unlimited) <= CEILING {
+                // The sounds are levelled, so some sets never need the limiter. Those pass as
+                // they are.
+                for (out, sum) in sound[delay(hz)..].iter().zip(&unlimited) {
+                    assert!((out - sum).abs() < 0.000_01, "{set:?}");
+                }
+                continue;
+            }
+            if peak(&unlimited) > 1.0 {
+                limited += 1;
+            }
 
             // The sound keeps its shape: it is the plain sum, turned down smoothly.
             let mut last: Option<(usize, f32)> = None;
@@ -197,6 +208,10 @@ fn overlapping_clicks_do_not_distort() {
             }
         }
     }
+    assert!(
+        limited > 0,
+        "no sound set goes over full scale, so the limiter is not tested"
+    );
 }
 
 /// Stops 64th notes at 300 BPM after this many samples, and gives what comes out after that.

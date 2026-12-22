@@ -37,6 +37,7 @@ Automatic, on every push. The engine writes to memory instead of a sound card, a
 - The output is identical whatever size of audio block the device asks for, from 1 to 8,192 samples, including sizes that keep changing.
 - Accent and normal attacks line up. This would catch the late Hihat and Wooden 2 clicks in the current app.
 - No distortion when clicks overlap at 300 BPM with 64th notes. No pop on stop.
+- Every sound set is equally loud, and every accent 6 dB louder than its normal click, within 0.5 dB, measured as ITU-R BS.1770 does over the first 100 ms of each click. No sound reaches full scale.
 
 ## 3. Audio thread safety
 

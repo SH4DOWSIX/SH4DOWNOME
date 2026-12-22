@@ -4,6 +4,8 @@ The timing report that phase 6 asks for, before release. This copy is from 22 De
 
 It passes only when every row passes for the exact files being released. Run it again on the tagged build.
 
+The Windows recordings below were made before the click sounds were levelled, later the same day. They are to be made again with the levelled sounds, once the owner has heard them.
+
 ## Automatic checks
 
 `cargo xtask check` passes on this computer, on commit `c4508f2` with the changes of this report. That covers "Timing calculations", "Rendered audio" and "Audio thread safety" in [TESTING.md](../TESTING.md), and the deliberate errors of `cargo timing-check prove`, which are all found.
