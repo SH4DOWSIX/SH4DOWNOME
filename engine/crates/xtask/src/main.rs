@@ -14,6 +14,8 @@ usage:
   cargo xtask check     run every check
   cargo xtask app       build the app and open it
   cargo xtask phone     build the app for Android, install it on the phone and open it
+  cargo xtask phone speed
+                        time the audio callback on the phone, as check does on this computer
   cargo xtask gallery   show the app's shared parts on their own
   cargo xtask bridge    write the generated code again, after changing api.rs or section.rs in engine/crates/bridge/src";
 
@@ -24,6 +26,7 @@ fn main() -> ExitCode {
         ["check"] => check::run_all(),
         ["app"] => open_app(),
         ["phone"] => phone::install(),
+        ["phone", "speed"] => phone::time_callback(),
         ["gallery"] => run(&mut commands::flutter(commands::RUN_GALLERY)),
         ["bridge"] => bridge::generate(),
         _ => {

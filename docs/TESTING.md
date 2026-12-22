@@ -43,7 +43,7 @@ Automatic, on every push. The engine writes to memory instead of a sound card, a
 Automatic, on every push.
 
 - A test fails if the audio callback allocates or frees memory.
-- The callback finishes in under a quarter of the time available, in the worst case measured at 300 BPM with the densest pattern. This one runs on a real computer, because shared GitHub machines are too uneven to time.
+- The callback finishes in under a quarter of the time available, in the worst case measured at 300 BPM with the densest pattern. This one runs on a real computer, because shared GitHub machines are too uneven to time. `cargo xtask phone speed` runs the same test on the phone, optimised, with the same limit.
 - Commands sent as fast as possible from another thread never block playback or get lost.
 
 ## 4. Real output

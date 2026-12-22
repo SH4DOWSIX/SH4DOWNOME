@@ -1,12 +1,33 @@
-//! Puts the app on the phone.
+//! Puts the app on the phone, and times the audio callback there.
 
 use std::env;
 use std::path::PathBuf;
 use std::process::Command;
 
-use crate::commands::{BUILD_ANDROID_APP, Outcome, flutter, project_dir, run};
+use crate::commands::{BUILD_ANDROID_APP, Outcome, cargo, flutter, project_dir, run};
 
 const PACKAGE: &str = "io.github.sh4dowsix.sh4downome";
+
+/// How cargo-ndk builds for the phone, for Android 8 as the engine is built for the app. It prints
+/// one `export NAME="value"` line for each setting.
+const PHONE_BUILD_SETTINGS: &[&str] = &["ndk-env", "--target", "arm64-v8a", "--platform", "26"];
+
+/// Optimised, as in the finished app. cargo-ndk's runner copies the test onto the phone, runs it
+/// there, deletes it again, and passes its result on.
+const CALLBACK_SPEED_CHECK_ON_PHONE: &[&str] = &[
+    "test",
+    "--target",
+    "aarch64-linux-android",
+    "--release",
+    "--locked",
+    "--package",
+    "sh4downome-audio",
+    "--test",
+    "callback_speed",
+    "--",
+    "--ignored",
+    "--nocapture",
+];
 
 /// adb names emulators like this, and real phones in other ways.
 const EMULATOR: &str = "emulator-";
@@ -25,6 +46,52 @@ pub fn install() -> Outcome {
         "-n",
         &format!("{PACKAGE}/.MainActivity"),
     ]))
+}
+
+/// Runs the callback speed test on the phone, with the same limit as on this computer.
+pub fn time_callback() -> Outcome {
+    let phone = find_phone()?;
+    let output = cargo(PHONE_BUILD_SETTINGS)
+        .output()
+        .map_err(|error| format!("could not start cargo-ndk: {error}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "cargo-ndk could not say how to build for the phone: {}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+    let settings = settings_in(&String::from_utf8_lossy(&output.stdout));
+    run(cargo(CALLBACK_SPEED_CHECK_ON_PHONE)
+        .envs(settings)
+        .env("CARGO_NDK_ADB_SERIAL", phone))
+}
+
+/// The settings in what `cargo ndk-env` prints. Its values are quoted as Rust strings are. Paths
+/// and options need no escapes but `\\` and `\"`.
+fn settings_in(printed: &str) -> Vec<(String, String)> {
+    printed
+        .lines()
+        .filter_map(|line| line.strip_prefix("export "))
+        .filter_map(|setting| setting.split_once('='))
+        .filter_map(|(name, quoted)| {
+            let value = quoted.strip_prefix('"')?.strip_suffix('"')?;
+            Some((name.to_owned(), unescaped(value)))
+        })
+        .collect()
+}
+
+fn unescaped(value: &str) -> String {
+    let mut chars = value.chars();
+    let mut plain = String::with_capacity(value.len());
+    while let Some(char) = chars.next() {
+        let char = if char == '\\' {
+            chars.next().unwrap_or(char)
+        } else {
+            char
+        };
+        plain.push(char);
+    }
+    plain
 }
 
 fn find_phone() -> Result<String, String> {
@@ -68,7 +135,35 @@ fn adb_program() -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::phone_in;
+    use super::{phone_in, settings_in};
+
+    #[test]
+    fn reads_the_settings_for_building_for_the_phone() {
+        let printed = "export CC_aarch64_linux_android=\"D:/Android/Sdk/ndk/28/bin/clang\"\n\
+                       export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUNNER=\"C:\\\\cargo\\\\cargo-ndk-runner\"\n\
+                       export SAYS=\"a \\\"quoted\\\" word\"\n\
+                       \n\
+                       # To import with bash/zsh/etc:\n\
+                       #     source <(cargo ndk-env)\n";
+        let expected = [
+            (
+                "CC_aarch64_linux_android",
+                "D:/Android/Sdk/ndk/28/bin/clang",
+            ),
+            (
+                "CARGO_TARGET_AARCH64_LINUX_ANDROID_RUNNER",
+                r"C:\cargo\cargo-ndk-runner",
+            ),
+            ("SAYS", r#"a "quoted" word"#),
+        ]
+        .map(|(name, value)| (name.to_owned(), value.to_owned()));
+        assert_eq!(settings_in(printed), expected);
+    }
+
+    #[test]
+    fn reads_no_settings_from_nothing() {
+        assert!(settings_in("").is_empty());
+    }
 
     #[test]
     fn finds_the_phone_and_not_the_emulator() {
