@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/beat_note.dart';
 import '../data/tempo_marking.dart';
 import '../engine/engine.dart';
 import 'controls/number_field.dart';
 import 'dial/dial.dart';
+import 'notation/notation.dart';
 import 'playhead.dart';
 import 'playhead_builder.dart';
 import 'theme.dart';
@@ -30,7 +32,8 @@ class TempoDial extends ConsumerWidget {
     final hasTrainerTempo = ref.watch(
       statusProvider.select((status) => status.value?.hasTrainerTempo ?? false),
     );
-    final stoppedBar = ref.read(engineProvider).barOf(section);
+    final engine = ref.read(engineProvider);
+    final stoppedBar = engine.barOf(section);
     return PlayheadBuilder(
       builder: (context, playhead) => Stack(
         alignment: Alignment.topCenter,
@@ -52,6 +55,7 @@ class TempoDial extends ConsumerWidget {
                 playhead,
                 hasTrainerTempo: hasTrainerTempo,
               ),
+              beat: _beatOf(engine, playhead?.section ?? section),
               size: size,
               onTyped: onTempoTyped,
             ),
@@ -65,9 +69,17 @@ class TempoDial extends ConsumerWidget {
 /// The text keeps its size when the user asks for larger text, because it is large already and has
 /// to fit into the dial.
 class _Tempo extends StatelessWidget {
-  const _Tempo({required this.bpm, required this.size, required this.onTyped});
+  const _Tempo({
+    required this.bpm,
+    required this.beat,
+    required this.size,
+    required this.onTyped,
+  });
 
   final int bpm;
+
+  /// The note the tempo counts, such as a dotted quarter in 6/8.
+  final Note beat;
   final DialSize size;
   final ValueChanged<int>? onTyped;
 
@@ -84,7 +96,7 @@ class _Tempo extends StatelessWidget {
               child: onTyped == null
                   ? Text(
                       '$bpm',
-                      semanticsLabel: '$bpm beats per minute',
+                      semanticsLabel: '$bpm ${_namesOf(beat)} per minute',
                       style: size.numberStyle,
                     )
                   : NumberField(
@@ -97,13 +109,32 @@ class _Tempo extends StatelessWidget {
                     ),
             ),
             const SizedBox(height: DialSize.markingGap),
-            Text(
-              tempoMarking(bpm),
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: size.markingSize,
-                color: AppColors.quietText,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: size.markingSize * .3,
+              children: [
+                // As a score writes it: the note that counts, then the speed
+                Semantics(
+                  label: 'Counting ${_namesOf(beat)}',
+                  excludeSemantics: true,
+                  child: Transform.translate(
+                    offset: Offset(0, size.markingSize * _noteDrop),
+                    child: Notation(
+                      [beat],
+                      height: size.markingSize * _noteHeight,
+                      color: AppColors.quietText,
+                    ),
+                  ),
+                ),
+                Text(
+                  tempoMarking(bpm),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: size.markingSize,
+                    color: AppColors.quietText,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -111,3 +142,25 @@ class _Tempo extends StatelessWidget {
     );
   }
 }
+
+/// The note is drawn this many times the height of the marking's text, and lowered this much,
+/// so that its head sits on the line of the text.
+const _noteHeight = 2.0;
+const _noteDrop = -0.2;
+
+/// Such as "dotted quarter notes" or "half notes".
+String _namesOf(Note note) {
+  final value = switch (note.value) {
+    NoteValue.whole => 'whole',
+    NoteValue.half => 'half',
+    NoteValue.quarter => 'quarter',
+    NoteValue.eighth => 'eighth',
+    NoteValue.sixteenth => '16th',
+    NoteValue.thirtySecond => '32nd',
+    NoteValue.sixtyFourth => '64th',
+  };
+  return '${note.isDotted ? 'dotted ' : ''}$value notes';
+}
+
+Note _beatOf(Engine engine, Section section) =>
+    beatNoteOf(engine, section.timeTop, section.timeBottom);

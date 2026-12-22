@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
+import 'beat_note.dart';
 import 'library.dart';
 import 'piece.dart';
 import 'piece_editor.dart';
@@ -67,9 +68,7 @@ class RhythmEditor {
     return null;
   }
 
-  /// The note that lasts one beat, which the first built-in subdivision is.
-  Note _beatNote(int top, int bottom) =>
-      _engine.subdivisionsIn(top, bottom).first.notes.single;
+  Note _beatNote(int top, int bottom) => beatNoteOf(_engine, top, bottom);
 
   /// Plays these notes on every beat, also when a polyrhythm took their place before.
   void useSubdivision(List<Note> notes) => _useNotes(notes, isCustom: false);
