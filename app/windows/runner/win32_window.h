@@ -5,7 +5,10 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
+
+#include "window_place.h"
 
 // A class abstraction for a high DPI-aware Win32 Window. Intended to be
 // inherited from by classes that wish to specialize with custom
@@ -59,6 +62,10 @@ class Win32Window {
   // If true, closing this window will quit the application.
   void SetQuitOnClose(bool quit_on_close);
 
+  // Opens where the window was when it last closed, and saves that in
+  // |file_name| when it closes. Call it before |Create|.
+  void RememberPlaceIn(const wchar_t* file_name);
+
   // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
@@ -97,7 +104,15 @@ class Win32Window {
   // Update the window frame's theme to match the system theme.
   static void UpdateTheme(HWND const window);
 
+  // Keeps where the window is when neither maximized nor minimized.
+  void FollowNormalFrame();
+  void SavePlace();
+
   bool quit_on_close_ = false;
+
+  std::optional<WindowPlace> place_;
+  bool show_maximized_ = false;
+  RECT normal_frame_{};
 
   Size minimum_size_{0, 0};
 

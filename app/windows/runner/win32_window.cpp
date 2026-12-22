@@ -158,6 +158,12 @@ bool Win32Window::Create(const std::wstring& title,
   if (GetMonitorInfo(monitor, &monitor_info)) {
     frame = FitInto(monitor_info.rcWork, frame);
   }
+  // In pixels already, so it opens on its own monitor at its own size.
+  if (auto saved = place_ ? place_->Read() : std::nullopt) {
+    frame = saved->frame;
+    show_maximized_ = saved->is_maximized;
+  }
+  normal_frame_ = frame;
 
   HWND window = CreateWindow(
       window_class, title.c_str(), WS_OVERLAPPEDWINDOW, frame.left, frame.top,
@@ -174,7 +180,8 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  return ShowWindow(window_handle_,
+                    show_maximized_ ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
 }
 
 // static
@@ -204,6 +211,7 @@ Win32Window::MessageHandler(HWND hwnd,
                             LPARAM const lparam) noexcept {
   switch (message) {
     case WM_DESTROY:
+      SavePlace();
       window_handle_ = nullptr;
       Destroy();
       if (quit_on_close_) {
@@ -232,7 +240,12 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
     }
 
+    case WM_MOVE:
+      FollowNormalFrame();
+      break;
+
     case WM_SIZE: {
+      FollowNormalFrame();
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {
         // Size and position the child window.
@@ -300,6 +313,31 @@ void Win32Window::SetMinimumSize(const Size& size) {
 
 void Win32Window::SetQuitOnClose(bool quit_on_close) {
   quit_on_close_ = quit_on_close;
+}
+
+void Win32Window::RememberPlaceIn(const wchar_t* file_name) {
+  place_.emplace(file_name);
+}
+
+void Win32Window::FollowNormalFrame() {
+  if (window_handle_ && IsWindowVisible(window_handle_) &&
+      !IsIconic(window_handle_) && !IsZoomed(window_handle_)) {
+    GetWindowRect(window_handle_, &normal_frame_);
+  }
+}
+
+void Win32Window::SavePlace() {
+  if (!place_) {
+    return;
+  }
+  WINDOWPLACEMENT placement{};
+  placement.length = sizeof(placement);
+  GetWindowPlacement(window_handle_, &placement);
+  // Minimized, it opens as it was before.
+  bool is_maximized = IsIconic(window_handle_)
+                          ? (placement.flags & WPF_RESTORETOMAXIMIZED) != 0
+                          : IsZoomed(window_handle_) != FALSE;
+  place_->Save({normal_frame_, is_maximized});
 }
 
 bool Win32Window::OnCreate() {

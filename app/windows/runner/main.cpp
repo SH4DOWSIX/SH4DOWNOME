@@ -22,6 +22,7 @@ constexpr wchar_t kBeatWindowClass[] = L"SH4DOWNOME_BEAT_WINDOW";
 
 std::unique_ptr<Win32Window> OpenMainWindow(flutter::DartProject& project) {
   auto window = std::make_unique<FlutterWindow>(project);
+  window->RememberPlaceIn(L"main-window.ini");
   bool is_open = window->Create(L"SH4DOWNOME", Win32Window::Point(10, 10),
                                 Win32Window::Size(1180, 800));
   // app/test/features/player/fitting_test.dart checks that everything fits.
@@ -34,6 +35,7 @@ std::unique_ptr<Win32Window> OpenBeatWindow(flutter::DartProject& project) {
   project.set_dart_entrypoint("beatWindowMain");
   Win32Window::SetClassName(kBeatWindowClass);
   auto window = std::make_unique<BeatWindow>(project);
+  window->RememberPlaceIn(L"beat-window.ini");
   // Just right of where the main window opens, in the shape of the design.
   bool is_open = window->Create(kBeatWindowTitle, Win32Window::Point(1200, 10),
                                 Win32Window::Size(420, 680));
