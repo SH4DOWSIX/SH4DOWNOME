@@ -3,7 +3,7 @@ description: "A metronome for Windows and Android."
 publish_to: 'none'
 # Also in lib/data/updates.dart, which a test keeps the same. The number after + is Android's
 # version code, which must go up with every release.
-version: 5.0.1+2
+version: 5.0.2+3
 
 environment:
   sdk: ^3.14.3
