@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'settings_editor.dart';
 
 /// This app's version. The same as in `pubspec.yaml`, which a test checks.
-const appVersion = Version(5, 0, 0);
+const appVersion = Version(5, 0, 1);
 
 /// A version as releases are numbered: major, minor and patch.
 class Version implements Comparable<Version> {
