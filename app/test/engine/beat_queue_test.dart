@@ -34,4 +34,17 @@ void main() {
       ..clear();
     expect(queue.at(5000), isNull);
   });
+
+  test(
+    'a start forgets the beats heard before it, and keeps those to come',
+    () {
+      final queue = BeatQueue()
+        ..add(first)
+        ..add(second);
+      expect(queue.at(1500), first);
+      queue.startAt(1500);
+      expect(queue.at(1500), isNull);
+      expect(queue.at(2000), second);
+    },
+  );
 }

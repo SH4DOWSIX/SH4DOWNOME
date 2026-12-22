@@ -22,19 +22,19 @@ class _PlayheadBuilderState extends ConsumerState<PlayheadBuilder>
     with SingleTickerProviderStateMixin {
   static const _usPerMs = 1000;
 
-  final _queue = BeatQueue();
+  late final BeatQueue _queue;
 
   /// The section that is heard, and those that take over soon, by [Status.barId].
   final _sections = <int, (Section, Bar)>{};
   late final Engine _engine = ref.read(engineProvider);
   late final Ticker _everyFrame = createTicker((_) => _showNow());
-  late final StreamSubscription<Beat> _beats;
   Playhead? _playhead;
 
   @override
   void initState() {
     super.initState();
-    _beats = _engine.watchBeats().listen(_queue.add);
+    // Now, so that it already hears the beats when playback starts.
+    _queue = ref.read(beatQueueProvider);
     ref
       ..listenManual(statusProvider, (_, status) {
         if (status.value case final status?) _remember(status);
@@ -48,7 +48,6 @@ class _PlayheadBuilderState extends ConsumerState<PlayheadBuilder>
 
   @override
   void dispose() {
-    unawaited(_beats.cancel());
     _everyFrame.dispose();
     super.dispose();
   }
@@ -61,7 +60,6 @@ class _PlayheadBuilderState extends ConsumerState<PlayheadBuilder>
   }
 
   void _follow({required bool isPlaying}) {
-    _queue.clear();
     if (isPlaying) {
       unawaited(_everyFrame.start());
     } else {

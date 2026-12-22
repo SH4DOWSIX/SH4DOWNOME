@@ -212,6 +212,26 @@ void main() {
       }
     });
 
+    testWidgets('shows the first beat, also when it comes before the start', (
+      tester,
+    ) async {
+      // Beats and the status come by different ways, and the first beat is reported at once.
+      final engine = FakeEngine();
+      await openApp(tester, engine);
+      engine
+        ..time = 500
+        ..report(beatAt(1000, note: 0));
+      await tester.pump();
+      engine.start(const Practice(hasCountIn: false));
+      await tester.pump();
+      await tester.pump();
+      engine.time = 1000;
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Bar 1 of 4'), findsOneWidget);
+      expect(dial(tester).beat, 0);
+    });
+
     testWidgets('counts the bars to each step of the speed trainer', (
       tester,
     ) async {
