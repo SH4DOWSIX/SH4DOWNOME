@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 
 use sh4downome_core::SampleRate;
 
+use crate::checkup::Checkup;
 use crate::controls::PlayerEvent;
 use crate::output::OutputError;
 use crate::renderer::Renderer;
@@ -32,9 +33,15 @@ pub struct LentRenderer {
     /// Only empty while it is being given back.
     renderer: Option<Renderer>,
     home: mpsc::Sender<Renderer>,
+    checkup: Checkup,
 }
 
 impl LentRenderer {
+    /// See [`Renderer::checkup`]. The sound card reports its dropouts there.
+    pub fn checkup(&self) -> Checkup {
+        self.checkup.clone()
+    }
+
     /// See [`Renderer::fill`].
     pub fn fill(&mut self, buffer: &mut [f32], channels: usize, heard_at: Instant) {
         if let Some(renderer) = &mut self.renderer {
@@ -140,6 +147,7 @@ impl<O: Output> Supervisor<O> {
         alarm: &Alarm,
     ) -> Result<<O::Device as OutputDevice>::Stream, OutputError> {
         let mut lent = LentRenderer {
+            checkup: renderer.checkup(),
             renderer: Some(renderer),
             home: home.clone(),
         };

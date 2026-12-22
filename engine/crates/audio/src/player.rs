@@ -5,6 +5,7 @@ use std::thread::{self, JoinHandle};
 
 use sh4downome_core::{BarPlan, SampleRate, Tempo};
 
+use crate::checkup::Checkup;
 use crate::controls::{Command, Controls, PlayerEvent};
 use crate::fade::Volume;
 use crate::mixer::Mixer;
@@ -22,6 +23,7 @@ pub struct Player {
     /// About the sound device. Everything about playback comes through `controls`.
     device_events: mpsc::Receiver<PlayerEvent>,
     closing: Arc<AtomicBool>,
+    checkup: Checkup,
     /// Only empty while closing.
     supervisor: Option<JoinHandle<()>>,
 }
@@ -53,6 +55,7 @@ impl Player {
         mixer: Mixer,
     ) -> Result<Self, OutputError> {
         let (controls, renderer) = Controls::connect(mixer);
+        let checkup = renderer.checkup();
         let (events, device_events) = mpsc::channel();
         let closing = Arc::new(AtomicBool::new(false));
         let supervisor = Supervisor::new(output, events, closing.clone());
@@ -64,8 +67,15 @@ impl Player {
             controls,
             device_events,
             closing,
+            checkup,
             supervisor: Some(supervisor),
         })
+    }
+
+    /// How well the sound card has been kept supplied. Stays the same from one sound card to the
+    /// next.
+    pub fn checkup(&self) -> Checkup {
+        self.checkup.clone()
     }
 
     /// See [`Controls::send`].

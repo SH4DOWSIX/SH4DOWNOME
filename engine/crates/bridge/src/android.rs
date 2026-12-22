@@ -7,7 +7,7 @@
 use std::sync::Once;
 
 use jni::errors::ThrowRuntimeExAndDefault;
-use jni::objects::JObject;
+use jni::objects::{JObject, JString};
 use jni::{Env, EnvUnowned};
 
 use crate::api;
@@ -51,6 +51,18 @@ pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_Engine_close<'caller>
     _engine: JObject<'caller>,
 ) {
     api::close_player();
+}
+
+/// `Engine.checkup`: how well the sound card was kept supplied since it was last asked, for
+/// `cargo xtask phone proof`.
+#[allow(unsafe_code, reason = "Java finds the function by its name")]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_sh4dowsix_sh4downome_Engine_checkup<'caller>(
+    mut env: EnvUnowned<'caller>,
+    _engine: JObject<'caller>,
+) -> JString<'caller> {
+    env.with_env(|env| JString::from_str(env, api::take_checkup()))
+        .resolve::<ThrowRuntimeExAndDefault>()
 }
 
 fn give(env: &Env<'_>, context: &JObject<'_>) -> jni::errors::Result<()> {

@@ -210,3 +210,32 @@ fn the_end_of_the_timer_is_reported_even_if_nobody_was_listening() {
     assert_eq!(late.len(), 1);
     assert!(matches!(late[0].event, TransportEvent::TimerEnded(_)));
 }
+
+#[test]
+fn the_checkup_counts_every_callback_and_the_sound_it_made() {
+    let (mut controls, mut renderer) = quiet_quarters();
+    let checkup = renderer.checkup();
+    controls.send(Command::Start(Practice::default()));
+    let mut buffer = vec![0.0; 2 * 96];
+    for _ in 0..1_000 {
+        renderer.fill(&mut buffer, 2, Instant::now());
+    }
+    let report = checkup.take();
+    assert_eq!(report.callbacks, 1_000);
+    // 96 samples at 48 kHz last 2 ms.
+    assert_eq!(report.sound, Duration::from_secs(2));
+    assert!(report.worst_share > 0.0);
+    assert_eq!(report.dropouts, 0);
+}
+
+#[test]
+fn the_checkup_starts_again_once_read() {
+    let (_controls, mut renderer) = quiet_quarters();
+    let checkup = renderer.checkup();
+    fill_mono(&mut renderer, 4_800, 480);
+    assert_eq!(checkup.take().callbacks, 10);
+    fill_mono(&mut renderer, 960, 480);
+    let report = checkup.take();
+    assert_eq!(report.callbacks, 2);
+    assert_eq!(report.sound, Duration::from_millis(20));
+}

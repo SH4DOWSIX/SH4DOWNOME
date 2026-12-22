@@ -33,6 +33,7 @@ engine/                     Rust workspace
       renderer.rs           The audio callback: follows commands, fills the buffer
       controls.rs           The other side: sends commands, receives events
       reports.rs            Tells the interface what is played, and when it is heard
+      checkup.rs            Counts callbacks, how long they take, and dropouts
       queue.rs              Carries both between threads without waiting
       output.rs             The system's default sound device
       supervisor.rs         Moves to another device when one is lost or changed
@@ -129,7 +130,7 @@ One command runs all of these, from the top folder. GitHub runs the same command
 cargo xtask check
 ```
 
-Five more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask phone speed` times the audio callback on that phone, as `check` does on this computer, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
+Six more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask phone speed` times the audio callback on that phone, as `check` does on this computer, `cargo xtask phone proof` has the app on the phone check its own sound while it plays with the screen off, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
 
 Saved images of screens are compared on Windows. After a wanted change, run `flutter test --update-goldens` in `app/`, and look at the new images before committing them.
 

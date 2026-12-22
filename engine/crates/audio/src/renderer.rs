@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 
 use sh4downome_core::{BarPlan, SampleRate};
 
+use crate::checkup::Checkup;
 use crate::controls::{Command, PlayerEvent};
 use crate::fade::StopFade;
 use crate::mixer::Mixer;
@@ -26,6 +27,7 @@ pub struct Renderer {
     reports: Reports,
     finished_bars: Sender<BarPlan>,
     link: Arc<Link>,
+    checkup: Checkup,
     route: Route,
     /// When the mixer's next sample leaves the sound card.
     next_heard_at: Option<Instant>,
@@ -76,6 +78,7 @@ impl Renderer {
             reports: Reports::new(events),
             finished_bars,
             link: Arc::default(),
+            checkup: Checkup::default(),
             route: Route::Playing,
             next_heard_at: None,
         }
@@ -83,6 +86,12 @@ impl Renderer {
 
     pub(crate) fn link(&self) -> Arc<Link> {
         self.link.clone()
+    }
+
+    /// Counts each fill, and how long it took. They stay with the renderer from one sound card to
+    /// the next.
+    pub fn checkup(&self) -> Checkup {
+        self.checkup.clone()
     }
 
     /// Gets ready for another sound card. Not for the audio thread, because this can load sounds.
@@ -99,6 +108,7 @@ impl Renderer {
     ///
     /// `heard_at` is when the first sample leaves the sound card.
     pub fn fill(&mut self, buffer: &mut [f32], channels: usize, mut heard_at: Instant) {
+        let began = Instant::now();
         self.link.fills.fetch_add(1, Ordering::Relaxed);
         let channels = channels.max(1);
         let mut mono = [0.0; Self::BLOCK];
@@ -114,6 +124,8 @@ impl Renderer {
             let length = duration_of(sound.len() as u64, self.mixer.sample_rate());
             heard_at = later(heard_at, length);
         }
+        let sound = duration_of((buffer.len() / channels) as u64, self.mixer.sample_rate());
+        self.checkup.count_callback(began.elapsed(), sound);
     }
 
     /// Keeps the beat going up to this moment while there is no sound card.

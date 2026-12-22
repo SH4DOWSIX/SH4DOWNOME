@@ -93,13 +93,16 @@ impl OutputDevice for SystemDevice {
 
     fn play(&self, mut renderer: LentRenderer, alarm: Alarm) -> Result<Stream, OutputError> {
         let channels = usize::from(self.config.channels);
+        let checkup = renderer.checkup();
         let stream = self.device.build_output_stream(
             self.config,
             move |buffer: &mut [f32], info: &OutputCallbackInfo| {
                 renderer.fill(buffer, channels, first_heard_at(info));
             },
             move |error| {
-                if needs_new_stream(error.kind()) {
+                if matches!(error.kind(), ErrorKind::Xrun) {
+                    checkup.count_dropout();
+                } else if needs_new_stream(error.kind()) {
                     alarm.raise();
                 }
             },

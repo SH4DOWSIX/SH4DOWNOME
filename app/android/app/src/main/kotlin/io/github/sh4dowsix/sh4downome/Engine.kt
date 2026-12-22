@@ -16,4 +16,10 @@ object Engine {
 
     /** Fades out and lets go of the sound card. Takes a moment, so not on the main thread. */
     external fun close()
+
+    /**
+     * How well the sound card was kept supplied since the last time this was asked, one
+     * `name=value` on each line, for `cargo xtask phone proof`.
+     */
+    external fun checkup(): String
 }

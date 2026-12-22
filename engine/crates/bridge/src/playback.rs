@@ -1,9 +1,14 @@
+use std::fmt::Write;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::{self, TryRecvError};
+use std::sync::{Arc, OnceLock};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
-use sh4downome_audio::{Command, HeardEvent, OutputError, Player, PlayerEvent, SoundSet, Volume};
+use sh4downome_audio::{
+    Checkup, CheckupReport, Command, HeardEvent, MOST_OF_CALLBACK_TIME, OutputError, Player,
+    PlayerEvent, SoundSet, Volume,
+};
 use sh4downome_core::{BarPlan, Place, PlayedNote, RhythmError, Tempo, TransportEvent};
 
 use crate::api::{Beat, Status, us_on_clock};
@@ -19,6 +24,8 @@ pub struct Playback {
     thread: Option<JoinHandle<()>>,
     /// The [`Status::bar_id`] of the last section.
     bar_id: AtomicU32,
+    /// Once the player is open.
+    checkup: Arc<OnceLock<Checkup>>,
 }
 
 /// Something for the player to do, and what the status says from then on.
@@ -50,12 +57,17 @@ impl Playback {
             status.bar_id = Self::FIRST_BAR_ID;
         });
         let (orders, received) = mpsc::channel();
+        let checkup = Arc::new(OnceLock::new());
+        let found = checkup.clone();
         let thread = thread::Builder::new()
             .name("playback".to_owned())
             .spawn(move || {
                 // Loading the sounds takes a moment. Orders wait in the channel until then.
                 match Player::open(sound, volume, bar, tempo) {
-                    Ok(player) => run(player, &received, &news),
+                    Ok(player) => {
+                        let _ = found.set(player.checkup());
+                        run(player, &received, &news);
+                    }
                     Err(problem) => {
                         news.change_status(|status| status.message = Some(no_sound(&problem)));
                     }
@@ -66,7 +78,14 @@ impl Playback {
             orders: Some(orders),
             thread: Some(thread),
             bar_id: AtomicU32::new(Self::FIRST_BAR_ID),
+            checkup,
         })
+    }
+
+    /// How well the sound card was kept supplied since the last time this was asked. Nothing
+    /// until the player is open.
+    pub fn take_checkup(&self) -> Option<CheckupReport> {
+        self.checkup.get().map(Checkup::take)
     }
 
     /// Starts from the first beat.
@@ -282,5 +301,63 @@ fn beat(note: PlayedNote, heard_at_us: i64) -> Beat {
         note: u32::try_from(place).unwrap_or(u32::MAX),
         stroke: note.stroke.into(),
         bpm: note.tempo.bpm(),
+    }
+}
+
+/// A checkup as `cargo xtask phone proof` reads it, one `name=value` on each line.
+#[cfg_attr(
+    not(target_os = "android"),
+    allow(dead_code, reason = "only the Android app asks for it")
+)]
+pub fn checkup_in_lines(report: Option<CheckupReport>) -> String {
+    let Some(report) = report else {
+        return "player=none\n".to_owned();
+    };
+    let mut lines = String::new();
+    // Writing to a string cannot fail.
+    let _ = write!(
+        lines,
+        "player=open\n\
+         callbacks={}\n\
+         sound_ms={}\n\
+         worst_share={:.4}\n\
+         limit={}\n\
+         slow_callbacks={}\n\
+         dropouts={}\n",
+        report.callbacks,
+        report.sound.as_millis(),
+        report.worst_share,
+        MOST_OF_CALLBACK_TIME,
+        report.slow_callbacks,
+        report.dropouts,
+    );
+    lines
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+
+    #[test]
+    fn writes_a_checkup_in_lines() {
+        let report = CheckupReport {
+            callbacks: 300_000,
+            sound: Duration::from_micros(600_012_345),
+            worst_share: 0.063_12,
+            slow_callbacks: 0,
+            dropouts: 2,
+        };
+        assert_eq!(
+            checkup_in_lines(Some(report)),
+            "player=open\ncallbacks=300000\nsound_ms=600012\nworst_share=0.0631\nlimit=0.25\n\
+             slow_callbacks=0\ndropouts=2\n"
+        );
+    }
+
+    #[test]
+    fn says_when_there_is_no_player() {
+        assert_eq!(checkup_in_lines(None), "player=none\n");
     }
 }

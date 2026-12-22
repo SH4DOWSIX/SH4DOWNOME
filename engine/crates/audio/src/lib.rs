@@ -3,6 +3,7 @@
 #![warn(missing_docs)]
 #![warn(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
+mod checkup;
 mod controls;
 mod fade;
 mod limiter;
@@ -18,6 +19,7 @@ mod supervisor;
 mod voices;
 mod wav;
 
+pub use checkup::{Checkup, CheckupReport, MOST_OF_CALLBACK_TIME};
 pub use controls::{Command, Controls, HeardEvent, PlayerEvent};
 pub use fade::Volume;
 pub use mixer::{Mixer, MixerEvent, OutputPosition};

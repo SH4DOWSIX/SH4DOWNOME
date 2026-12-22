@@ -168,6 +168,14 @@ pub fn change_practice(practice: Practice) -> Result<(), String> {
     }
 }
 
+/// How well the sound card was kept supplied since the last time this was asked, in lines that
+/// `cargo xtask phone proof` reads. For the app's Android code, not for Dart.
+#[cfg(target_os = "android")]
+pub(crate) fn take_checkup() -> String {
+    let report = lock(&PLAYBACK).as_ref().and_then(Playback::take_checkup);
+    crate::playback::checkup_in_lines(report)
+}
+
 /// Stops with a short fade.
 #[frb(sync)]
 pub fn stop() {

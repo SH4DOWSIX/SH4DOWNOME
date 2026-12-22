@@ -4,6 +4,7 @@ mod bridge;
 mod check;
 mod commands;
 mod phone;
+mod proof;
 
 use std::process::{Command, ExitCode};
 
@@ -16,6 +17,9 @@ usage:
   cargo xtask phone     build the app for Android, install it on the phone and open it
   cargo xtask phone speed
                         time the audio callback on the phone, as check does on this computer
+  cargo xtask phone proof
+                        have the app check its sound while it plays with the screen off, for 10
+                        minutes with battery saver off and 10 with it on
   cargo xtask gallery   show the app's shared parts on their own
   cargo xtask bridge    write the generated code again, after changing api.rs or section.rs in engine/crates/bridge/src";
 
@@ -27,6 +31,7 @@ fn main() -> ExitCode {
         ["app"] => open_app(),
         ["phone"] => phone::install(),
         ["phone", "speed"] => phone::time_callback(),
+        ["phone", "proof"] => proof::prove(),
         ["gallery"] => run(&mut commands::flutter(commands::RUN_GALLERY)),
         ["bridge"] => bridge::generate(),
         _ => {

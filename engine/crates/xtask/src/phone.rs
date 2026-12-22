@@ -6,7 +6,7 @@ use std::process::Command;
 
 use crate::commands::{BUILD_ANDROID_APP, Outcome, cargo, flutter, project_dir, run};
 
-const PACKAGE: &str = "io.github.sh4dowsix.sh4downome";
+pub const PACKAGE: &str = "io.github.sh4dowsix.sh4downome";
 
 /// How cargo-ndk builds for the phone, for Android 8 as the engine is built for the app. It prints
 /// one `export NAME="value"` line for each setting.
@@ -94,7 +94,7 @@ fn unescaped(value: &str) -> String {
     plain
 }
 
-fn find_phone() -> Result<String, String> {
+pub fn find_phone() -> Result<String, String> {
     if let Some(serial) = env::var_os("ANDROID_SERIAL") {
         return Ok(serial.to_string_lossy().into_owned());
     }
@@ -120,7 +120,7 @@ fn phone_in(devices: &str) -> Option<&str> {
         .map(|(serial, _)| serial)
 }
 
-fn adb(serial: &str) -> Command {
+pub fn adb(serial: &str) -> Command {
     let mut command = Command::new(adb_program());
     command.args(["-s", serial]);
     command

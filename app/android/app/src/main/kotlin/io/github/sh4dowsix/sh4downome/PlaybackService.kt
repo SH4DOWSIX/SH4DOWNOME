@@ -11,6 +11,8 @@ import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
+import java.io.FileDescriptor
+import java.io.PrintWriter
 
 /**
  * Keeps the app playing with the screen off, from Start to Stop. Android lets an app in the
@@ -38,6 +40,14 @@ class PlaybackService : Service() {
     /** The app was swiped away. Then playback stops, and the notification goes. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         stopPlaying()
+    }
+
+    /**
+     * `adb shell dumpsys activity service` asks this while playing. `cargo xtask phone proof` uses
+     * it to learn, with the screen off, whether the sound card was kept supplied.
+     */
+    override fun dump(fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
+        writer.print(Engine.checkup())
     }
 
     override fun onDestroy() {
