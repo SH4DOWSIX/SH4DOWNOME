@@ -1,6 +1,7 @@
 package io.github.sh4dowsix.sh4downome
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +15,8 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     /** What plays, to name it again once notifications are allowed. Null while stopped. */
     private var playing: Pair<String, String>? = null
+
+    private val saveTo = SaveTo(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Engine.giveContext(applicationContext)
@@ -62,6 +65,12 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sh4downome/files").setMethodCallHandler(saveTo)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (saveTo.onActivityResult(requestCode, resultCode, data)) return
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     /**

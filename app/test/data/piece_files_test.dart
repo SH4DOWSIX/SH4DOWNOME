@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/data/library.dart';
 import 'package:sh4downome/data/piece.dart';
@@ -71,5 +72,51 @@ void main() {
       );
     }
     expect(readExportedPieces('{"other": 1}', engine).pieces, isEmpty);
+  });
+
+  group("Android's own screen to save to", () {
+    const files = AndroidFiles();
+    const channel = MethodChannel('sh4downome/files');
+    late List<MethodCall> asked;
+
+    void answer(Object? Function() answer) {
+      asked = [];
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            asked.add(call);
+            return answer();
+          });
+    }
+
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    test('is given the text, and a name that says it is JSON', () async {
+      answer(() => true);
+      expect(
+        await files.save('{}', suggestedName: 'SH4DOWNOME pieces'),
+        isTrue,
+      );
+      expect(asked.single.method, 'save');
+      expect(asked.single.arguments, {
+        'name': 'SH4DOWNOME pieces.json',
+        'text': '{}',
+      });
+    });
+
+    test('saves nothing when no place is chosen', () async {
+      answer(() => false);
+      expect(await files.save('{}', suggestedName: 'x'), isFalse);
+    });
+
+    test('says so when the file could not be written', () async {
+      answer(() => throw PlatformException(code: 'unsaved'));
+      expect(
+        files.save('{}', suggestedName: 'x'),
+        throwsA(isA<PlatformException>()),
+      );
+    });
   });
 }

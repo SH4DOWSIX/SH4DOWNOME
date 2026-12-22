@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
@@ -20,13 +21,16 @@ abstract interface class PieceFiles {
 }
 
 /// Tests put another in its place.
-final pieceFilesProvider = Provider<PieceFiles>((ref) => const ChosenFiles());
+final pieceFilesProvider = Provider<PieceFiles>(
+  (ref) => Platform.isAndroid ? const AndroidFiles() : const ChosenFiles(),
+);
+
+const _extension = 'json';
 
 /// Chosen with the system's own file dialogs.
 class ChosenFiles implements PieceFiles {
   const ChosenFiles();
 
-  static const _extension = 'json';
   static const _types = [
     XTypeGroup(label: 'SH4DOWNOME', extensions: [_extension]),
   ];
@@ -49,6 +53,30 @@ class ChosenFiles implements PieceFiles {
   @override
   Future<String?> open() async {
     final file = await openFile(acceptedTypeGroups: _types);
+    return file?.readAsString();
+  }
+}
+
+/// Chosen with Android's own screens. `file_selector` cannot ask where to save there, so `SaveTo.kt`
+/// does.
+class AndroidFiles implements PieceFiles {
+  const AndroidFiles();
+
+  static const _channel = MethodChannel('sh4downome/files');
+
+  @override
+  Future<bool> save(String text, {required String suggestedName}) async =>
+      await _channel.invokeMethod<bool>('save', {
+        'name': '$suggestedName.$_extension',
+        'text': text,
+      }) ??
+      false;
+
+  /// Any file, as a backup of the Qt app, or a file that came through another app, may not be
+  /// known as JSON there. A file without pieces is said to be one.
+  @override
+  Future<String?> open() async {
+    final file = await openFile();
     return file?.readAsString();
   }
 }
