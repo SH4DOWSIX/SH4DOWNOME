@@ -19,4 +19,19 @@ void main() {
       );
     });
   }
+
+  testWidgets('a phone on its side has the wide main screen', (tester) async {
+    final engine = FakeEngine(status: statusWith(section: designPiece.section));
+    await openApp(
+      tester,
+      engine,
+      size: phoneOnItsSide,
+      piece: designPiece,
+      hasOwnWindows: false,
+    );
+    await expectLater(
+      find.byType(MainWindow),
+      matchesGoldenFile('../../images/player_phone_on_its_side.png'),
+    );
+  });
 }

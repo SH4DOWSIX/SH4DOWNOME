@@ -25,7 +25,12 @@ class Score extends StatelessWidget {
     super.key,
   });
 
-  static const _padding = EdgeInsets.fromLTRB(16, 14, 16, 6);
+  static const _above = 14.0;
+  static const _below = 6.0;
+  static const _padding = EdgeInsets.fromLTRB(16, _above, 16, _below);
+
+  /// One line of notes.
+  static const smallestHeight = ScoreLayout.lineHeight + _above + _below;
 
   final List<Note> notes;
 

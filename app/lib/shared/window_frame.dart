@@ -10,6 +10,10 @@ import 'theme.dart';
 /// to keep clear of its rounded corners.
 final topClearanceProvider = Provider<double?>((ref) => null);
 
+/// Whether the Beat Window can open in a window of its own. Not on Android, where it only opens
+/// inside the app.
+final hasOwnWindowsProvider = Provider<bool>((ref) => true);
+
 /// How far rounded corners of this radius reach in, measured where they curve at 45°. Content
 /// that keeps at least as far from the sides stays inside the curve.
 double clearOfCorners(double radius) => radius * (1 - sqrt1_2);

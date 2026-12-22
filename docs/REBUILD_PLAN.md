@@ -130,7 +130,7 @@ The phone is the owner's OnePlus CPH2747, on Android 17. Each step is finished, 
 
 Then phases 4 and 5 on Android:
 
-- Every screen on the phone, in the narrow layout, around the camera cut-out and the gesture bar. The back gesture does what X does.
+- Every screen on the phone, in the narrow layout upright and the wide one on its side, around the camera cut-out and the gesture bar. The back gesture does what X does.
 - The Beat Window opens inside the app only. Settings has neither "Open in its own window" nor Keyboard.
 - Export uses Android's own "save to" screen, through a small piece of Android code, because `file_selector` cannot ask where to save. Import uses `file_selector`.
 - Pieces of the Qt app come over through its Backup, then Import. Tested with a copy of a backup of the owner's real pieces, never the pieces themselves.
@@ -267,6 +267,7 @@ Also to carry over: tap tempo, tempo markings, volume, all ten sound sets, custo
 - On Android, back with nothing left to close puts the app out of sight, as Android does for other apps, and playback goes on. Swiping the app away stops playback, takes the notification away and lets go of the sound card, as closing the window does on Windows. The owner chose this.
 - On Android, the app fills the whole screen, without the status and navigation bars. A swipe from the edge shows them for a moment. Only the screen's rounded corners are kept clear, not the strip around the camera, which may cover a little of the top. The owner asked for this, for more room.
 - The notification while playing asks for permission once, the first time playback starts. Without it, the app still plays with the screen off.
+- A window wider than it is tall has the wide layout, also when it is narrower than the design's 941 points, as a phone on its side is. The narrow layout was far too low there. The sections get a third of what is missing, the dial two thirds. A screen that does not fit the height there scrolls, and the pattern editor then keeps one line of the score. On Android, the Beat Window button has the full-screen icon, because the Beat Window only opens inside the app. The owner asked for this when trying the app.
 - Settings has a "Keyboard" heading before "Your data", on Windows only, with a "Shortcuts" row. It lists each key and what it does. They cannot be changed.
 - On Windows, the app and the Beat Window in its own window each open where they were when they last closed, at the same size, and maximized if they were. Each keeps that in a file of its own next to `pieces.json`, `main-window.ini` and `beat-window.ini`, because the two are separate programs that can close at the same moment. If the place is no longer on a screen, as when a monitor was unplugged, the window opens where it first did. The owner asked for this when trying the app.
 - In the list of sections, the time signature and the notes or ratio each have a column of their own, and are centred in it, so that they line up from row to row. The notes are the same size in every row, and only a rhythm too long for its column is drawn smaller. The owner asked for this when trying the app.

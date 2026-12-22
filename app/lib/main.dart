@@ -41,10 +41,12 @@ Future<void> main(List<String> arguments) async {
         loadedLibraryProvider.overrideWithValue(loaded),
         settingsStoreProvider.overrideWithValue(settingsFolder),
         loadedSettingsProvider.overrideWithValue(settings),
-        if (Platform.isAndroid)
+        if (Platform.isAndroid) ...[
           topClearanceProvider.overrideWithValue(
             clearOfCorners(double.parse(arguments[1])),
           ),
+          hasOwnWindowsProvider.overrideWithValue(false),
+        ],
       ],
       child: const MainWindow(),
     ),

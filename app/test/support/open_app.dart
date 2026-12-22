@@ -14,11 +14,15 @@ import 'package:sh4downome/data/settings.dart';
 import 'package:sh4downome/data/settings_editor.dart';
 import 'package:sh4downome/data/settings_store.dart';
 import 'package:sh4downome/engine/engine.dart';
+import 'package:sh4downome/shared/window_frame.dart';
 
 import 'fake_engine.dart';
 
 const narrowWindow = Size(390, 844);
 const wideWindow = Size(1180, 800);
+
+/// The owner's phone, in points, turned on its side.
+const phoneOnItsSide = Size(924, 424);
 
 const _sixteenth = Note(
   value: NoteValue.sixteenth,
@@ -160,6 +164,7 @@ Future<void> openApp(
   FakeSettingsStore? settingsStore,
   FakePieceFiles? pieceFiles,
   FakeBackgroundPlay? background,
+  bool hasOwnWindows = true,
 }) async {
   tester.view
     ..physicalSize = size
@@ -178,6 +183,7 @@ Future<void> openApp(
         backgroundPlayProvider.overrideWithValue(
           background ?? FakeBackgroundPlay(),
         ),
+        hasOwnWindowsProvider.overrideWithValue(hasOwnWindows),
         loadedLibraryProvider.overrideWithValue(
           LoadedLibrary(
             library ??

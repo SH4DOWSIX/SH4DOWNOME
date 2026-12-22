@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -104,38 +105,56 @@ class _PatternEditorScreenState extends ConsumerState<PatternEditorScreen> {
         editor.save();
         widget.onClose();
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _NameRow(
-            draft: draft,
-            length: bar?.length ?? 0,
-            onRename: () => unawaited(_rename(editor, draft.name)),
-            onUndo: editor.undo,
-            onClear: editor.clear,
-          ),
-          Expanded(
-            child: PlayheadBuilder(
-              builder: (context, playhead) => Score(
-                notes: draft.notes,
-                bar: bar,
-                timeTop: section.timeTop,
-                timeBottom: section.timeBottom,
-                beatsInBar: engine.beatsInBar(
-                  section.timeTop,
-                  section.timeBottom,
+      // In a low window, as on a phone on its side, everything scrolls, and the score keeps one line.
+      child: CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _NameRow(
+                  draft: draft,
+                  length: bar?.length ?? 0,
+                  onRename: () => unawaited(_rename(editor, draft.name)),
+                  onUndo: editor.undo,
+                  onClear: editor.clear,
                 ),
-                selected: draft.selected,
-                heard: _heardNote(playhead, draft.notes),
-                showsCursor: draft.selected == null && !isPlaying,
-                onSelect: editor.select,
-                onDeselect: editor.deselect,
-                controller: _scroll,
-              ),
+                Expanded(
+                  child: _AtLeast(
+                    Score.smallestHeight,
+                    child: PlayheadBuilder(
+                      builder: (context, playhead) => Score(
+                        notes: draft.notes,
+                        bar: bar,
+                        timeTop: section.timeTop,
+                        timeBottom: section.timeBottom,
+                        beatsInBar: engine.beatsInBar(
+                          section.timeTop,
+                          section.timeBottom,
+                        ),
+                        selected: draft.selected,
+                        heard: _heardNote(playhead, draft.notes),
+                        showsCursor: draft.selected == null && !isPlaying,
+                        onSelect: editor.select,
+                        onDeselect: editor.deselect,
+                        controller: _scroll,
+                      ),
+                    ),
+                  ),
+                ),
+                NotePanel(
+                  draft: draft,
+                  editor: editor,
+                  canWrite: engine.canWrite,
+                ),
+                _PlayButton(
+                  isPlaying: isPlaying,
+                  canPlay: draft.notes.isNotEmpty,
+                ),
+              ],
             ),
           ),
-          NotePanel(draft: draft, editor: editor, canWrite: engine.canWrite),
-          _PlayButton(isPlaying: isPlaying, canPlay: draft.notes.isNotEmpty),
         ],
       ),
     );
@@ -255,4 +274,33 @@ class _PlayButton extends ConsumerWidget {
   }
 
   static const _paleText = 0.4;
+}
+
+/// Takes the room it is given, and at least [height]. Tells the scrolling around it that it needs
+/// [height], which the score cannot tell, because it lays out its lines to fit the room.
+class _AtLeast extends SingleChildRenderObjectWidget {
+  const _AtLeast(this.height, {required super.child});
+
+  final double height;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderAtLeast(height);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderAtLeast renderObject) =>
+      renderObject.additionalConstraints = BoxConstraints(minHeight: height);
+}
+
+class _RenderAtLeast extends RenderConstrainedBox {
+  _RenderAtLeast(double height)
+    : super(additionalConstraints: BoxConstraints(minHeight: height));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      additionalConstraints.minHeight;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      additionalConstraints.minHeight;
 }
