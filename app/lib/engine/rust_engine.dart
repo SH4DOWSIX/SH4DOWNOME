@@ -18,10 +18,14 @@ class RustEngine implements Engine {
       : 'sh4downome_bridge.dll';
   static const _largestByte = 255;
 
+  /// The library is loaded the first time only. After [close], another engine can be loaded, as
+  /// when the whole-app tests open the app again.
   static Future<RustEngine> load({String? library}) async {
-    await RustLib.init(
-      externalLibrary: ExternalLibrary.open(library ?? _library),
-    );
+    if (!RustLib.instance.initialized) {
+      await RustLib.init(
+        externalLibrary: ExternalLibrary.open(library ?? _library),
+      );
+    }
     return RustEngine._();
   }
 

@@ -21,7 +21,22 @@ Future<void> main(List<String> arguments) async {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
   final engine = await RustEngine.load();
-  final folder = AppFolder.ofUser(arguments);
+  runApp(
+    await loadMainWindow(
+      engine,
+      AppFolder.ofUser(arguments),
+      cornerRadius: Platform.isAndroid ? double.parse(arguments[1]) : 0,
+    ),
+  );
+}
+
+/// The main window, with the pieces and settings in this folder, and the engine ready to play.
+/// The [cornerRadius] of the screen is in points.
+Future<Widget> loadMainWindow(
+  RustEngine engine,
+  AppFolder folder, {
+  double cornerRadius = 0,
+}) async {
   final pieces = LibraryFolder(folder);
   final loaded = await pieces.load(engine);
   final settingsFolder = SettingsFolder(folder);
@@ -33,23 +48,19 @@ Future<void> main(List<String> arguments) async {
       volumePercent: settings.settings.volumePercent,
     )
     ..keepBeatWindowOnTop(settings.settings.isBeatWindowOnTop);
-  runApp(
-    ProviderScope(
-      overrides: [
-        engineProvider.overrideWithValue(engine),
-        libraryStoreProvider.overrideWithValue(pieces),
-        loadedLibraryProvider.overrideWithValue(loaded),
-        settingsStoreProvider.overrideWithValue(settingsFolder),
-        loadedSettingsProvider.overrideWithValue(settings),
-        if (Platform.isAndroid) ...[
-          topClearanceProvider.overrideWithValue(
-            clearOfCorners(double.parse(arguments[1])),
-          ),
-          hasOwnWindowsProvider.overrideWithValue(false),
-        ],
+  return ProviderScope(
+    overrides: [
+      engineProvider.overrideWithValue(engine),
+      libraryStoreProvider.overrideWithValue(pieces),
+      loadedLibraryProvider.overrideWithValue(loaded),
+      settingsStoreProvider.overrideWithValue(settingsFolder),
+      loadedSettingsProvider.overrideWithValue(settings),
+      if (Platform.isAndroid) ...[
+        topClearanceProvider.overrideWithValue(clearOfCorners(cornerRadius)),
+        hasOwnWindowsProvider.overrideWithValue(false),
       ],
-      child: const MainWindow(),
-    ),
+    ],
+    child: const MainWindow(),
   );
 }
 

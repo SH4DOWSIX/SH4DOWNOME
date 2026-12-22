@@ -71,6 +71,7 @@ app/                        Flutter
     shared/                 Theme, controls, notation, dial
   fonts/                    Barlow Semi Condensed, and its licence
   test/                     Fast tests, some with the real engine, played silently
+  integration_test/         The whole-app tests, with the real engine and files of their own
     images/                 What screens should look like
   windows/                  The Windows program around it. Also builds the engine
   android/                  The Android program around it. Also builds the engine, and plays
@@ -124,13 +125,13 @@ This is a starting point. Split or merge files when it makes the code clearer.
 | Test | `cargo test` | `flutter test` |
 | State | | `riverpod`, one approach throughout |
 
-One command runs all of these, from the top folder. GitHub runs the same command on every push, except for the speed of the audio callback:
+One command runs all of these, from the top folder. GitHub runs the same command on every push, except for the speed of the audio callback. The whole-app tests are not part of it, because they open a window or need an emulator:
 
 ```
 cargo xtask check
 ```
 
-Six more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask phone speed` times the audio callback on that phone, as `check` does on this computer, `cargo xtask phone proof` has the app on the phone check its own sound while it plays with the screen off, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
+Seven more commands: `cargo xtask app` builds and opens the app, `cargo xtask phone` builds it for Android, installs it on the phone connected with adb and opens it, `cargo xtask phone speed` times the audio callback on that phone, as `check` does on this computer, `cargo xtask phone proof` has the app on the phone check its own sound while it plays with the screen off, `cargo xtask gallery` shows the buttons, notation, dials and other shared parts on their own, `cargo xtask whole-app` runs the whole-app tests on this computer, in a window of their own for a few seconds, and `cargo xtask whole-app emulator` on an Android emulator that is already running, and `cargo xtask bridge` writes the code between Dart and Rust again after a change to `api.rs` or `section.rs`.
 
 Saved images of screens are compared on Windows. After a wanted change, run `flutter test --update-goldens` in `app/`, and look at the new images before committing them.
 

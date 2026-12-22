@@ -76,7 +76,7 @@ Each run saves a short report in `docs/timing-reports/`: device, app version, se
 - **Logic tests:** sections, accents, tap tempo, pattern editing, undo, import and export.
 - **Import tests:** current, older and damaged `presets.json` files. Nothing lost, original untouched.
 - **Screen tests:** each screen in its narrow and wide size, with long names, large text and empty lists. Compared with saved images.
-- **Whole-app tests:** on Windows and an Android emulator, build a piece, play it, edit it while playing, close, reopen, and check nothing changed.
+- **Whole-app tests:** on Windows and an Android emulator, build a piece, play it, edit it while playing, close, reopen, and check nothing changed. `cargo xtask whole-app` and `cargo xtask whole-app emulator` run them, with pieces and settings in a folder of their own, silently.
 - **Accessibility:** works with keyboard only and with a screen reader. Text contrast is checked.
 
 ## 6. By hand, before each release

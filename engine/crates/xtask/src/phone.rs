@@ -30,7 +30,7 @@ const CALLBACK_SPEED_CHECK_ON_PHONE: &[&str] = &[
 ];
 
 /// adb names emulators like this, and real phones in other ways.
-const EMULATOR: &str = "emulator-";
+pub const EMULATOR: &str = "emulator-";
 
 /// Builds the app as it will be released, installs it on the phone, and opens it. The pieces and
 /// settings on the phone are kept.
@@ -127,7 +127,7 @@ pub fn adb(serial: &str) -> Command {
 }
 
 /// `.cargo/config.toml` says where the Android SDK is.
-fn adb_program() -> PathBuf {
+pub fn adb_program() -> PathBuf {
     PathBuf::from(env::var_os("ANDROID_HOME").unwrap_or_default())
         .join("platform-tools/adb")
         .with_extension(env::consts::EXE_EXTENSION)
