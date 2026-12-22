@@ -77,7 +77,6 @@ app/                        Flutter
   android/                  The Android program around it. Also builds the engine, and plays
                             with the screen off
 docs/
-src/                        The old Qt app. Reference only
 ```
 
 This is a starting point. Split or merge files when it makes the code clearer.

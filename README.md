@@ -82,7 +82,6 @@ Most rhythms play as before. Two differences are deliberate:
 |---|---|---|
 | Timing engine | `engine/` | Rust, with `cpal` for audio |
 | App | `app/` | Flutter, linked to the engine with `flutter_rust_bridge` |
-| Qt app, versions 1 to 4 | `src/` | Qt 6, kept for comparison |
 
 You need:
 
@@ -109,14 +108,7 @@ The APK is signed with the release key, which is never in this repository. GitHu
 
 ### The old Qt app
 
-`src/` holds the Qt app of version 4.0.1, unchanged, to compare its timing and behaviour with the new one. It needs Qt 6.11.1 with MinGW 64-bit, CMake 3.16 or newer, and Ninja:
-
-```bash
-cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64
-cmake --build build
-```
-
-Replace `D:/Qt/6.11.1/mingw_64` with your own Qt path. The MinGW `bin` folder and the Ninja folder from `Qt/Tools` need to be on your `PATH`. Qt Creator is easiest for its Android build.
+Versions 1 to 4, the Qt app, are on the [`qt`](../../tree/qt) branch, with their build steps.
 
 ## Licence
 

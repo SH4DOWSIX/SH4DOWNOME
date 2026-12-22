@@ -1,6 +1,6 @@
 # How the Qt app behaves
 
-What version 4.0.1 does, taken from reading its code. The new app keeps this behaviour except where "What changes" says otherwise. File names are in `src/`.
+What version 4.0.1 does, taken from reading its code. The new app keeps this behaviour except where "What changes" says otherwise. File names are in `src/` on the `qt` branch.
 
 ## Rhythm rules
 
