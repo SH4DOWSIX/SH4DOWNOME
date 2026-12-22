@@ -8,6 +8,7 @@ import '../../data/library.dart';
 import '../../data/piece_files.dart';
 import '../../data/settings.dart';
 import '../../data/settings_editor.dart';
+import '../../data/updates.dart';
 import '../../engine/engine.dart';
 import '../../shared/controls/setting_row.dart';
 import '../../shared/controls/sheet.dart';
@@ -19,8 +20,8 @@ import 'export_screen.dart';
 import 'import_screen.dart';
 import 'shortcuts_screen.dart';
 
-/// Sound, look and the Beat Window with its styles, the keyboard shortcuts, and the way to export and import
-/// pieces. Changes to settings are heard and seen straight away, and X puts back what there was. Imported pieces
+/// Sound, look and the Beat Window with its styles, the keyboard shortcuts, the way to export and import
+/// pieces, and to check for a newer version. Changes to settings are heard and seen straight away, and X puts back what there was. Imported pieces
 /// stay.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({required this.onClose, super.key});
@@ -236,5 +237,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       label: 'Import ${settings.wording.manyInText}',
       onPressed: () => unawaited(_chooseImport()),
     ),
+    LinkRow(
+      label: 'Check for updates',
+      value: _updateValue(ref.watch(updatesProvider)),
+      onPressed: _checkForUpdates,
+    ),
   ];
+
+  /// Opens the download page once there is a newer version. Until then, checks again.
+  void _checkForUpdates() {
+    final updates = ref.read(updatesProvider.notifier);
+    unawaited(
+      ref.read(updatesProvider) is UpdateAvailable
+          ? updates.open()
+          : updates.check(),
+    );
+  }
 }
+
+String _updateValue(UpdateState state) => switch (state) {
+  NotChecked() => 'Version $appVersion',
+  Checking() => 'Checking',
+  UpToDate() => 'Up to date, $appVersion',
+  CouldNotCheck() => 'Could not check',
+  UpdateAvailable(:final release) => '${release.version} available',
+};

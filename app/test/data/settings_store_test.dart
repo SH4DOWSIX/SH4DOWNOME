@@ -52,11 +52,12 @@ void main() {
 
   test('everything comes back as it was saved', () async {
     await folder.save(const Settings());
-    await folder.save(_changed);
+    final changed = _changed.copyWith(ignoredUpdate: '5.0.1');
+    await folder.save(changed);
     expect(files(), ['settings.json']);
     final loaded = await folder.load();
     expect(loaded.problem, isNull);
-    expect(loaded.settings, _changed);
+    expect(loaded.settings, changed);
   });
 
   test('without any file, the settings are as they start', () async {

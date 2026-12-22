@@ -76,6 +76,7 @@ class Settings {
     this.isBeatWindowOnTop = false,
     this.style = BeatStyle.dial,
     this.polyrhythmStyle = BeatStyle.dial,
+    this.ignoredUpdate,
   });
 
   static const mostVolumePercent = 100;
@@ -110,6 +111,9 @@ class Settings {
   /// How the Beat Window draws a polyrhythm. One of [polyrhythmStyles].
   final BeatStyle polyrhythmStyle;
 
+  /// The newer version that the user chose not to hear about when the app starts, such as `5.0.1`.
+  final String? ignoredUpdate;
+
   Settings copyWith({
     SoundSet? sound,
     int? volumePercent,
@@ -120,6 +124,7 @@ class Settings {
     bool? isBeatWindowOnTop,
     BeatStyle? style,
     BeatStyle? polyrhythmStyle,
+    String? ignoredUpdate,
   }) => Settings(
     sound: sound ?? this.sound,
     volumePercent: volumePercent ?? this.volumePercent,
@@ -130,6 +135,7 @@ class Settings {
     isBeatWindowOnTop: isBeatWindowOnTop ?? this.isBeatWindowOnTop,
     style: style ?? this.style,
     polyrhythmStyle: polyrhythmStyle ?? this.polyrhythmStyle,
+    ignoredUpdate: ignoredUpdate ?? this.ignoredUpdate,
   );
 
   @override
@@ -143,7 +149,8 @@ class Settings {
       other.opensBeatWindow == opensBeatWindow &&
       other.isBeatWindowOnTop == isBeatWindowOnTop &&
       other.style == style &&
-      other.polyrhythmStyle == polyrhythmStyle;
+      other.polyrhythmStyle == polyrhythmStyle &&
+      other.ignoredUpdate == ignoredUpdate;
 
   @override
   int get hashCode => Object.hash(
@@ -156,6 +163,7 @@ class Settings {
     isBeatWindowOnTop,
     style,
     polyrhythmStyle,
+    ignoredUpdate,
   );
 }
 

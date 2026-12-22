@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sh4downome/app.dart';
 import 'package:sh4downome/data/background_play.dart';
@@ -150,7 +151,8 @@ class FakeBackgroundPlay implements BackgroundPlay {
   void end() => told.add('end');
 }
 
-/// Opens a window of the app at this size, with this piece or these pieces.
+/// Opens a window of the app at this size, with this piece or these pieces, and anything else that
+/// [overrides] says.
 Future<void> openApp(
   WidgetTester tester,
   FakeEngine engine, {
@@ -165,6 +167,7 @@ Future<void> openApp(
   FakePieceFiles? pieceFiles,
   FakeBackgroundPlay? background,
   bool hasOwnWindows = true,
+  List<Override> overrides = const [],
 }) async {
   tester.view
     ..physicalSize = size
@@ -191,6 +194,7 @@ Future<void> openApp(
             problem,
           ),
         ),
+        ...overrides,
       ],
       child: app,
     ),

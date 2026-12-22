@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'data/background_play.dart';
 import 'data/library_editor.dart';
 import 'data/settings_editor.dart';
+import 'data/updates.dart';
 import 'engine/engine.dart';
 import 'features/beat_window/beat_window_screen.dart';
 import 'features/beat_window/follow_main_window.dart';
@@ -52,6 +53,10 @@ class MainWindow extends ConsumerStatefulWidget {
 
 class _MainWindowState extends ConsumerState<MainWindow> {
   late final AppLifecycleListener _lifecycle;
+  Timer? _updateCheck;
+
+  /// As in the Qt app, so that starting up comes first.
+  static const _updateCheckDelay = Duration(seconds: 3);
 
   @override
   void initState() {
@@ -86,11 +91,20 @@ class _MainWindowState extends ConsumerState<MainWindow> {
         fireImmediately: true,
       );
     _lifecycle = AppLifecycleListener(onExitRequested: _fadeOutAndExit);
+    if (ref.read(checksForUpdatesAtStartProvider)) {
+      _updateCheck = Timer(
+        _updateCheckDelay,
+        () => unawaited(
+          ref.read(updatesProvider.notifier).check(isAtStart: true),
+        ),
+      );
+    }
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _updateCheck?.cancel();
     super.dispose();
   }
 

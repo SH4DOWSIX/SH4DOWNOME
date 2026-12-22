@@ -60,7 +60,12 @@ class SettingsEditor extends Notifier<Settings> {
       ? state.copyWith(polyrhythmStyle: style)
       : state.copyWith(style: style);
 
-  /// Puts back settings from before, as X does. Only what changed is sent to the engine.
+  /// Not to hear about this newer version when the app starts.
+  void ignoreUpdate(String version) =>
+      state = state.copyWith(ignoredUpdate: version);
+
+  /// Puts back settings from before, as X does. An ignored update stays ignored, because it is not
+  /// chosen in Settings. Only what changed is sent to the engine.
   void putBack(Settings settings) {
     final now = state;
     if (settings.sound != now.sound) _engine.changeSound(settings.sound);
@@ -70,7 +75,7 @@ class SettingsEditor extends Notifier<Settings> {
     if (settings.isBeatWindowOnTop != now.isBeatWindowOnTop) {
       _engine.keepBeatWindowOnTop(settings.isBeatWindowOnTop);
     }
-    state = settings;
+    state = settings.copyWith(ignoredUpdate: now.ignoredUpdate);
   }
 }
 

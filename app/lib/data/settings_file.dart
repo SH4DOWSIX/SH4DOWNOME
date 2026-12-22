@@ -18,6 +18,7 @@ String writeSettingsFile(Settings settings) => jsonEncode({
   'beatWindowOnTop': settings.isBeatWindowOnTop,
   'style': settings.style.name,
   'polyrhythmStyle': settings.polyrhythmStyle.name,
+  'ignoredUpdate': ?settings.ignoredUpdate,
 });
 
 /// Reads what [writeSettingsFile] wrote. A value that cannot be read is left as it starts.
@@ -46,6 +47,10 @@ Settings readSettingsFile(String text) {
     polyrhythmStyle:
         _named(polyrhythmStyles, json['polyrhythmStyle']) ??
         start.polyrhythmStyle,
+    ignoredUpdate: switch (json['ignoredUpdate']) {
+      final String version => version,
+      _ => null,
+    },
   );
 }
 

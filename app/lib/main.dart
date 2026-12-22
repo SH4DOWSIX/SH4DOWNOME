@@ -10,6 +10,7 @@ import 'data/library_editor.dart';
 import 'data/library_store.dart';
 import 'data/settings_editor.dart';
 import 'data/settings_store.dart';
+import 'data/updates.dart';
 import 'engine/engine.dart';
 import 'engine/rust_engine.dart';
 import 'shared/window_frame.dart';
@@ -26,16 +27,19 @@ Future<void> main(List<String> arguments) async {
       engine,
       AppFolder.ofUser(arguments),
       cornerRadius: Platform.isAndroid ? double.parse(arguments[1]) : 0,
+      checksForUpdates: true,
     ),
   );
 }
 
 /// The main window, with the pieces and settings in this folder, and the engine ready to play.
-/// The [cornerRadius] of the screen is in points.
+/// The [cornerRadius] of the screen is in points. Tests leave [checksForUpdates] off, to stay
+/// offline.
 Future<Widget> loadMainWindow(
   RustEngine engine,
   AppFolder folder, {
   double cornerRadius = 0,
+  bool checksForUpdates = false,
 }) async {
   final pieces = LibraryFolder(folder);
   final loaded = await pieces.load(engine);
@@ -55,6 +59,7 @@ Future<Widget> loadMainWindow(
       loadedLibraryProvider.overrideWithValue(loaded),
       settingsStoreProvider.overrideWithValue(settingsFolder),
       loadedSettingsProvider.overrideWithValue(settings),
+      checksForUpdatesAtStartProvider.overrideWithValue(checksForUpdates),
       if (Platform.isAndroid) ...[
         topClearanceProvider.overrideWithValue(clearOfCorners(cornerRadius)),
         hasOwnWindowsProvider.overrideWithValue(false),
