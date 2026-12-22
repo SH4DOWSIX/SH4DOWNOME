@@ -150,9 +150,14 @@ fn length(seconds: f64) -> String {
 pub fn save(name: &str, title: &str, report: &str) -> io::Result<PathBuf> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../docs/timing-reports");
     fs::create_dir_all(&folder)?;
-    let path = folder.join(name).with_extension("md");
+    let path = folder.join(file_name(name));
     fs::write(&path, format!("# {title}\n\n{report}"))?;
     path.canonicalize()
+}
+
+/// The report's file name. A name may hold dots, as a version number does.
+fn file_name(name: &str) -> String {
+    format!("{name}.md")
 }
 
 pub fn today() -> String {
@@ -195,6 +200,11 @@ mod tests {
         assert_eq!(date(11_017), "2000-03-01");
         assert_eq!(date(20_818), "2026-12-31");
         assert_eq!(date(20_819), "2027-01-01");
+    }
+
+    #[test]
+    fn a_name_with_a_version_keeps_all_of_it() {
+        assert_eq!(file_name("windows-5.0-default"), "windows-5.0-default.md");
     }
 
     #[test]
